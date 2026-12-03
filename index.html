@@ -34,7 +34,8 @@
         <li><a href="#publicaciones">Publicaciones</a></li>
       </ul>
 
-      <div class="nav-actions">
+      <!-- Se completa desde ui.js según haya sesión o no -->
+      <div class="nav-actions" data-sesion>
         <a href="login.html" class="btn btn-outline">Iniciar sesión</a>
         <a href="registro.html" class="btn">Registrarse</a>
       </div>
@@ -51,7 +52,7 @@
           <p>Una comunidad que se une para reencontrar a cada mascota perdida con su familia. Buscá en tu zona o publicá a tu compañero.</p>
           <div class="hero-buttons">
             <a href="#publicaciones" class="btn btn-light btn-lg">Ver publicaciones</a>
-            <a href="#" class="btn btn-ghost btn-lg">Publicar mascota</a>
+            <a href="publicar.html" class="btn btn-ghost btn-lg">Publicar mascota</a>
           </div>
         </div>
 
@@ -145,9 +146,10 @@
     </div>
   </footer>
 
-  <!-- El orden importa: primero los datos y la api, al final main.js -->
+  <!-- El orden importa: datos, api, ui y al final main.js -->
   <script src="js/mockData.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

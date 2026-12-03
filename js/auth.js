@@ -1,46 +1,20 @@
 // Lógica de las páginas de inicio de sesión y registro (email + contraseña).
 //
-// Por ahora no hay backend: los usuarios se guardan en localStorage del navegador
-// para poder probar el flujo. Cuando exista la API, sólo hay que reemplazar
-// las funciones loginUsuario() y registrarUsuario() por llamadas fetch().
+// Las llamadas al backend (registrarUsuario, iniciarSesion) están en api.js.
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-// ---------------------------------------------------------
-// "API" simulada (reemplazar por fetch al backend)
-// ---------------------------------------------------------
-function obtenerUsuarios() {
-  return JSON.parse(localStorage.getItem("usuarios") || "[]");
+// Página a la que volver después del login (ej: login.html?volver=publicar.html).
+// Sólo se aceptan páginas propias, para que nadie arme un link que redirija a otro sitio.
+function paginaDeVuelta() {
+  const volver = new URLSearchParams(location.search).get("volver") || "";
+  return /^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(volver) ? volver : "index.html";
 }
 
-async function registrarUsuario(email, password) {
-  // Ejemplo con backend:
-  // const res = await fetch("/api/auth/registro", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify({ email, password })
-  // });
-  const usuarios = obtenerUsuarios();
-  if (usuarios.some(u => u.email === email)) {
-    throw new Error("Ya existe una cuenta con ese email.");
-  }
-  // OJO: guardar la contraseña así es sólo para la simulación.
-  // En el backend real se guarda hasheada.
-  usuarios.push({ email, password });
-  localStorage.setItem("usuarios", JSON.stringify(usuarios));
-  return { email };
-}
-
-async function loginUsuario(email, password) {
-  // Ejemplo con backend:
-  // const res = await fetch("/api/auth/login", { method: "POST", ... });
-  const usuario = obtenerUsuarios().find(u => u.email === email && u.password === password);
-  if (!usuario) {
-    throw new Error("Email o contraseña incorrectos.");
-  }
-  localStorage.setItem("sesion", JSON.stringify({ email: usuario.email }));
-  return { email: usuario.email };
+// Si ya hay sesión, no tiene sentido mostrar login / registro
+if (usuarioActual()) {
+  location.replace(paginaDeVuelta());
 }
 
 // ---------------------------------------------------------
@@ -95,9 +69,9 @@ if (formLogin) {
     if (errorEmail || errorPassword) return;
 
     try {
-      await loginUsuario(email, password);
+      await iniciarSesion(email, password);
       mostrarMensaje("¡Bienvenido! Redirigiendo...", "ok");
-      setTimeout(() => (window.location.href = "index.html"), 800);
+      setTimeout(() => (window.location.href = paginaDeVuelta()), 800);
     } catch (err) {
       mostrarMensaje(err.message, "error");
     }

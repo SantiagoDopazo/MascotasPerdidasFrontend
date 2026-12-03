@@ -1,4 +1,5 @@
 // Lógica de la página principal: leer filtros y mostrar publicaciones.
+// escapar(), crearTarjeta() y activarBorrado() vienen de ui.js.
 
 const grid = document.getElementById("pets-grid");
 const contador = document.getElementById("results-count");
@@ -6,33 +7,7 @@ const inputTexto = document.getElementById("filtro-texto");
 const selectTipo = document.getElementById("filtro-tipo");
 const selectEstado = document.getElementById("filtro-estado");
 
-// Evita que texto escrito por usuarios se interprete como HTML (seguridad)
-function escapar(texto) {
-  const div = document.createElement("div");
-  div.textContent = texto;
-  return div.innerHTML;
-}
-
-function crearTarjeta(pet) {
-  const emoji = pet.tipo === "perro" ? "🐶" : "🐱";
-  const foto = pet.foto
-    ? `<img src="${escapar(pet.foto)}" alt="Foto de ${escapar(pet.nombre)}">`
-    : emoji;
-
-  return `
-    <article class="pet-card">
-      <div class="pet-photo">
-        ${foto}
-        <span class="badge badge-${pet.estado}">${pet.estado}</span>
-      </div>
-      <div class="pet-info">
-        <h3>${escapar(pet.nombre)}</h3>
-        <p class="pet-zona">📍 ${escapar(pet.zona)}</p>
-        <p class="pet-desc">${escapar(pet.descripcion)}</p>
-      </div>
-    </article>
-  `;
-}
+let ultimaBusqueda = 0;
 
 async function mostrarPublicaciones() {
   const filtros = {
@@ -41,20 +16,28 @@ async function mostrarPublicaciones() {
     estado: selectEstado.value
   };
 
+  // Si se escribe rápido, puede llegar antes la respuesta de una búsqueda vieja:
+  // sólo se muestra la última que se pidió
+  const busqueda = ++ultimaBusqueda;
   const pets = await obtenerPublicaciones(filtros);
+  if (busqueda !== ultimaBusqueda) return;
   contador.textContent = `${pets.length} publicación(es) encontrada(s)`;
 
   if (pets.length === 0) {
     grid.innerHTML = '<p class="empty-message">No se encontraron publicaciones.</p>';
     return;
   }
-  grid.innerHTML = pets.map(crearTarjeta).join("");
+  // Con sesión, en las publicaciones propias (o todas si es admin) aparecen Editar / Eliminar
+  const usuario = usuarioActual();
+  grid.innerHTML = pets.map(pet => crearTarjeta(pet, usuario)).join("");
 }
 
 // Cada vez que cambia un filtro, se vuelve a buscar
 inputTexto.addEventListener("input", mostrarPublicaciones);
 selectTipo.addEventListener("change", mostrarPublicaciones);
 selectEstado.addEventListener("change", mostrarPublicaciones);
+
+activarBorrado(grid, mostrarPublicaciones);
 
 // Carga inicial
 mostrarPublicaciones();
