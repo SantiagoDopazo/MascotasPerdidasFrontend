@@ -12,87 +12,78 @@ const descripcion = document.getElementById("descripcion");
 
 const idEdicion = new URLSearchParams(location.search).get("id");
 
-// Reglas de las fotos.
-// PENDIENTE: confirmar con Juli (IA) y Santi (validaciones) el formato y tamaño final.
-const MAX_FOTOS = 5;
-const MAX_MB = 10;
-const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
-const LADO_MAXIMO = 1024; // px: las fotos se achican antes de enviarlas
-const CALIDAD_JPEG = 0.8;
+// Máximo de fotos por publicación (acordado con el equipo).
+// La conversión a JPG, la compresión y el borrado de metadatos están en fotos.js.
+const MAX_FOTOS = 10;
 
-let fotos = []; // fotos ya procesadas (data URLs en JPEG)
+// Cada foto es { archivo, src }:
+//  - foto nueva:      archivo = Blob JPG ya convertido, src = URL temporal para la miniatura
+//  - foto ya guardada (modo edición): archivo = null, src = URL que vino del backend
+let fotos = [];
+let fotosProcesando = 0; // cuántas se están convirtiendo en este momento
 
 // ---------------------------------------------------------
 // Fotos: elegir, arrastrar, previsualizar y quitar
 // ---------------------------------------------------------
-
-// Achica la foto y la convierte a JPEG (pesa mucho menos y queda en un formato único)
-function procesarFoto(archivo) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(archivo);
-    const img = new Image();
-    img.onload = () => {
-      const escala = Math.min(1, LADO_MAXIMO / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * escala);
-      canvas.height = Math.round(img.height * escala);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", CALIDAD_JPEG));
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error(`No se pudo leer "${archivo.name}".`));
-    };
-    img.src = url;
-  });
-}
-
 async function agregarFotos(archivos) {
   mostrarError("fotos", "");
   const errores = [];
 
-  for (const archivo of archivos) {
-    if (fotos.length >= MAX_FOTOS) {
-      errores.push(`Máximo ${MAX_FOTOS} fotos.`);
-      break;
-    }
-    if (!TIPOS_PERMITIDOS.includes(archivo.type)) {
-      errores.push(`"${archivo.name}" no es JPG, PNG ni WEBP.`);
-      continue;
-    }
-    if (archivo.size > MAX_MB * 1024 * 1024) {
-      errores.push(`"${archivo.name}" pesa más de ${MAX_MB} MB.`);
-      continue;
-    }
+  const lugaresLibres = MAX_FOTOS - fotos.length - fotosProcesando;
+  if (archivos.length > lugaresLibres) {
+    errores.push(`Máximo ${MAX_FOTOS} fotos por publicación: se agregaron sólo ${Math.max(0, lugaresLibres)}.`);
+    archivos = archivos.slice(0, Math.max(0, lugaresLibres));
+  }
+
+  // Se convierten todas a la vez; cada una aparece apenas está lista
+  fotosProcesando += archivos.length;
+  renderFotos();
+
+  await Promise.all(archivos.map(async (archivo) => {
     try {
-      fotos.push(await procesarFoto(archivo));
-      renderFotos();
+      const jpg = await convertirAJpg(archivo);
+      fotos.push({ archivo: jpg, src: URL.createObjectURL(jpg) });
     } catch (err) {
       errores.push(err.message);
+    } finally {
+      fotosProcesando--;
+      renderFotos();
     }
-  }
+  }));
+
   if (errores.length) mostrarError("fotos", errores.join(" "));
+}
+
+function quitarFoto(indice) {
+  const [quitada] = fotos.splice(indice, 1);
+  if (quitada.archivo) URL.revokeObjectURL(quitada.src); // libera la memoria de la miniatura
+  renderFotos();
 }
 
 function renderFotos() {
   const miniaturas = fotos.map((foto, i) => `
     <div class="photo-item">
-      <img src="${foto}" alt="Foto ${i + 1}">
+      <img src="${escapar(foto.src)}" alt="Foto ${i + 1}">
       ${i === 0 ? '<span class="photo-cover">Portada</span>' : ""}
       <button type="button" class="photo-remove" data-quitar="${i}" aria-label="Quitar foto ${i + 1}">×</button>
     </div>
   `).join("");
 
-  const botonAgregar = fotos.length < MAX_FOTOS
+  const cargando = '<div class="photo-item photo-loading"><span class="spinner"></span></div>'.repeat(fotosProcesando);
+
+  const total = fotos.length + fotosProcesando;
+  const botonAgregar = total < MAX_FOTOS
     ? `<button type="button" class="photo-add" id="btn-agregar-foto">
          <span class="photo-add-icon">📷</span>
-         <span>${fotos.length ? "Agregar más" : "Elegí o arrastrá fotos"}</span>
-         <small>${fotos.length} / ${MAX_FOTOS}</small>
+         <span>${total ? "Agregar más" : "Elegí o arrastrá fotos"}</span>
+         <small>${total} / ${MAX_FOTOS}</small>
        </button>`
     : "";
 
-  gridFotos.innerHTML = miniaturas + botonAgregar;
+  gridFotos.innerHTML = miniaturas + cargando + botonAgregar;
+
+  // No se puede enviar mientras se están convirtiendo fotos
+  btnEnviar.disabled = fotosProcesando > 0;
 }
 
 gridFotos.addEventListener("click", (e) => {
@@ -101,10 +92,7 @@ gridFotos.addEventListener("click", (e) => {
     return;
   }
   const quitar = e.target.closest("[data-quitar]");
-  if (quitar) {
-    fotos.splice(Number(quitar.dataset.quitar), 1);
-    renderFotos();
-  }
+  if (quitar) quitarFoto(Number(quitar.dataset.quitar));
 });
 
 inputFotos.addEventListener("change", () => {
@@ -162,7 +150,8 @@ function leerFormulario() {
     nombre: form.nombre.value.trim(),
     zona: form.zona.value.trim(),
     descripcion: form.descripcion.value.trim(),
-    fotos: [...fotos]
+    // Fotos nuevas como Blob JPG; las que ya estaban guardadas, como su URL
+    fotos: fotos.map(foto => foto.archivo || foto.src)
   };
 }
 
@@ -262,7 +251,7 @@ async function cargarParaEditar() {
     form.nombre.value = pub.nombre === "Sin nombre" ? "" : pub.nombre;
     form.zona.value = pub.zona;
     form.descripcion.value = pub.descripcion;
-    fotos = [...(pub.fotos || [])];
+    fotos = (pub.fotos || []).map(src => ({ archivo: null, src }));
   } catch (err) {
     mostrarErrorPagina(err.message);
   } finally {

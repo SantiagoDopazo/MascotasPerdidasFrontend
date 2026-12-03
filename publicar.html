@@ -128,13 +128,13 @@
           <fieldset class="form-section">
             <legend>Fotos</legend>
             <p class="form-hint">
-              Subí hasta 5 fotos (JPG, PNG o WEBP). La primera es la portada.
+              Subí hasta 10 fotos, en cualquier formato. La primera es la portada.
               Fotos claras de la cara y el cuerpo ayudan al reconocimiento con IA.
             </p>
 
             <div class="photo-uploader" id="photo-uploader">
               <div class="photo-grid" id="photo-grid"></div>
-              <input type="file" id="input-fotos" accept="image/jpeg,image/png,image/webp" multiple hidden>
+              <input type="file" id="input-fotos" accept="image/*,.heic,.heif" multiple hidden>
             </div>
             <small class="form-error" id="error-fotos"></small>
           </fieldset>
@@ -164,6 +164,7 @@
   <script src="js/mockData.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/fotos.js"></script>
   <script src="js/publicar.js"></script>
 </body>
 </html>

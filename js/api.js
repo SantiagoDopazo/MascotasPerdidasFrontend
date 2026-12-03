@@ -166,14 +166,46 @@ async function obtenerMisPublicaciones() {
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
 
-// datos: { nombre, tipo, estado, zona, descripcion, fotos: [dataURL, ...] }
+// En datos.fotos cada elemento es:
+//  - un Blob JPG (foto nueva, ya convertida y sin metadatos por fotos.js), o
+//  - un string con la URL de una foto que ya estaba guardada (al editar).
+//
+// Con backend real se mandaría como multipart/form-data, por ejemplo:
+//   const body = new FormData();
+//   body.append("datos", JSON.stringify({ nombre, tipo, estado, zona, descripcion, fotosQueQuedan }));
+//   fotosNuevas.forEach((jpg, i) => body.append("fotos", jpg, `foto-${i + 1}.jpg`));
+//   await fetch("/api/publicaciones", { method: "POST", body, headers: { Authorization: ... } });
+// (el formato exacto hay que acordarlo con Fran)
+
+// SÓLO PARA LA SIMULACIÓN: localStorage tiene ~5 MB, así que guardamos una copia
+// chica de cada foto como texto (data URL). Al backend real van los JPG completos.
+async function fotosParaSimulacion(fotos) {
+  return Promise.all(fotos.map(async (foto) => {
+    if (typeof foto === "string") return foto;
+    const imagen = await createImageBitmap(foto);
+    const escala = Math.min(1, 800 / Math.max(imagen.width, imagen.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(imagen.width * escala);
+    canvas.height = Math.round(imagen.height * escala);
+    canvas.getContext("2d").drawImage(imagen, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.7);
+  }));
+}
+
+// datos: { nombre, tipo, estado, zona, descripcion, fotos: [Blob | url, ...] }
 async function crearPublicacion(datos) {
-  // Backend: POST /api/publicaciones  (multipart/form-data con las fotos)
+  // Backend: POST /api/publicaciones  (multipart/form-data con las fotos, ver arriba)
   await esperarRed();
   const actual = usuarioActual();
   if (!actual) throw new Error("Tenés que iniciar sesión para publicar.");
 
-  const nueva = { ...datos, id: generarId(), autorId: actual.id, fecha: new Date().toISOString() };
+  const nueva = {
+    ...datos,
+    fotos: await fotosParaSimulacion(datos.fotos),
+    id: generarId(),
+    autorId: actual.id,
+    fecha: new Date().toISOString()
+  };
   const publicaciones = leerDatos("publicaciones");
   publicaciones.push(nueva);
   guardarDatos("publicaciones", publicaciones);
@@ -181,7 +213,7 @@ async function crearPublicacion(datos) {
 }
 
 async function actualizarPublicacion(id, datos) {
-  // Backend: PUT /api/publicaciones/:id
+  // Backend: PUT /api/publicaciones/:id  (multipart/form-data, igual que al crear)
   await esperarRed();
   const publicaciones = leerDatos("publicaciones");
   const publicacion = publicaciones.find(p => p.id === id);
@@ -189,7 +221,7 @@ async function actualizarPublicacion(id, datos) {
   if (!puedeEditar(publicacion, usuarioActual())) {
     throw new Error("No tenés permiso para editar esta publicación.");
   }
-  Object.assign(publicacion, datos);
+  Object.assign(publicacion, datos, { fotos: await fotosParaSimulacion(datos.fotos) });
   guardarDatos("publicaciones", publicaciones);
   return publicacion;
 }
