@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import HomeIntro from "./HomeIntro.jsx";
 import PublicationDetail from "./publications/PublicationDetail.jsx";
 import PublicationFeed from "./publications/PublicationFeed.jsx";
 import { plainClick } from "./publications/navigation.js";
@@ -31,26 +30,15 @@ export default function PublicApp() {
   const returning = detail && location.state?.fromFeed && saved.current !== null;
 
   useEffect(() => {
-    // The header and footer are shared with the pages that still use plain HTML.
-    function followHomeLink(event) {
-      const link = event.target.closest("a");
-      if (!link || event.defaultPrevented || !plainClick(event) || link.target || link.origin !== window.location.origin) return;
-      if (link.pathname === "/index.html") {
-        event.preventDefault();
-        navigate(link.pathname + link.search + link.hash);
-      }
-    }
     const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    document.addEventListener("click", followHomeLink);
     return () => {
-      document.removeEventListener("click", followHomeLink);
       history.scrollRestoration = previous;
     };
-  }, [navigate]);
+  }, []);
 
   useLayoutEffect(() => {
-    document.title = detail ? "Detalle de publicación | Mascotas Perdidas" : "Mascotas perdidas y encontradas";
+    document.title = detail ? "Detalle de publicación | Mascotas Perdidas" : "Publicaciones | Mascotas Perdidas";
     if (returning) {
       window.scrollTo({ top: saved.current.y, behavior: "instant" });
       return;
@@ -76,11 +64,9 @@ export default function PublicApp() {
 
   return <>
     {(!detail || returning) && <div onClickCapture={rememberCard}>
-      <HomeIntro />
-      <section className="section publicaciones" id="publicaciones">
+      <section className="section publicaciones" aria-labelledby="search-title">
         <div className="container">
-          <h2 className="section-title">Publicaciones recientes</h2>
-          <p className="section-subtitle">Buscá entre las mascotas perdidas y encontradas.</p>
+          <h1 className="search-title" id="search-title">Buscá mascotas en tu zona</h1>
           <div id="publication-feed">
             <PublicationFeed search={feedSearch} />
           </div>

@@ -8,17 +8,17 @@ export default function HomeIntro() {
           <h1>Ayudamos a las mascotas a volver a casa</h1>
           <p>Una comunidad que se une para reencontrar a cada mascota perdida con su familia. Buscá en tu zona o publicá a tu compañero.</p>
           <div className="hero-buttons">
-            <a href="#publicaciones" className="btn btn-light btn-lg">Ver publicaciones</a>
+            <a href="publicaciones.html" className="btn btn-light btn-lg">Ver publicaciones</a>
             <a href="publicar.html" className="btn btn-ghost btn-lg">Publicar mascota</a>
           </div>
         </div>
 
         <div className="hero-card">
-          <h3>¿Por qué usar Mascotas Perdidas?</h3>
+          <h2>¿Por qué usar Mascotas Perdidas?</h2>
           <ul className="check-list">
             <li>Publicá en pocos minutos</li>
-            <li>Buscá por zona, tipo y estado</li>
-            <li>Reconocimiento de mascotas con IA</li>
+            <li>Buscá por zona, especie y situación</li>
+            <li>Consultá los avisos en el mapa</li>
             <li>Gratis y colaborativo</li>
           </ul>
         </div>
@@ -40,12 +40,12 @@ export default function HomeIntro() {
           <div className="step">
             <div className="step-icon">🔍</div>
             <h3>2. Buscá</h3>
-            <p>Filtrá por zona, tipo de animal y estado para encontrar coincidencias.</p>
+            <p>Filtrá por zona, especie y situación para encontrar avisos relevantes.</p>
           </div>
           <div className="step">
             <div className="step-icon">🏠</div>
             <h3>3. Reencontrate</h3>
-            <p>Contactá a la otra persona y ayudá a que vuelva a casa.</p>
+            <p>Compartí el aviso para ayudar a que vuelva a casa.</p>
           </div>
         </div>
       </div>

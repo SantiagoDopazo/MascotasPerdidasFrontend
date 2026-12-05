@@ -2,21 +2,23 @@
    13. RESPONSIVE
    ========================================================= */
 @media (max-width: 860px) {
+  .navbar .container:has(.nav-menu) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: .25rem;
+    padding-bottom: 0;
+  }
+  .navbar .nav-actions { grid-column: 2; grid-row: 1; }
   .nav-menu {
-    display: none;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: .75rem;
   }
-
-  .hero {
-    padding: 3rem 0;
-  }
-
-  .hero-content {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
-  .hero h1 {
-    font-size: 2.1rem;
+  .nav-menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .25rem .5rem;
   }
 
   .section {
@@ -58,13 +60,20 @@
     font-size: 1.25rem;
   }
 
+  .navbar .container { gap: .5rem; padding: .6rem .75rem; }
+  .navbar .logo { min-width: 0; font-size: 1rem; line-height: 1.15; gap: .3rem; }
+  .navbar .logo svg { flex: 0 0 1.5rem; }
+  .nav-actions { flex-shrink: 0; gap: .25rem; }
   .nav-actions .btn {
-    padding: 0.45rem 0.9rem;
+    padding: .5rem .48rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
     font-size: 0.85rem;
   }
 
   /* en celular "Salir" queda en la página de perfil */
-  .nav-logout {
+  .nav-actions .nav-logout {
     display: none;
   }
 

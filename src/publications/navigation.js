@@ -1,6 +1,6 @@
 export function feedLink(params) {
   const query = params.toString();
-  return "/index.html" + (query ? "?" + query : "") + "#publicaciones";
+  return "/publicaciones.html" + (query ? "?" + query : "") + "#publicaciones";
 }
 
 export function plainClick(event) {

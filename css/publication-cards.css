@@ -2,40 +2,66 @@
    7. PUBLICACIONES (filtros + tarjetas)
    ========================================================= */
 .publicaciones {
-  background-color: var(--color-mint);
+  background-color: var(--color-bg);
+  padding-block: clamp(1.75rem, 4vw, 3.5rem);
 }
-
 .filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  background-color: var(--color-white);
-  padding: 1rem;
+  padding: clamp(.9rem, 2vw, 1.5rem);
+  border: 1px solid var(--color-sage);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  background: var(--color-white);
 }
-
-.filters input,
-.filters select {
-  padding: 0.7rem 1rem;
-  border: 2px solid var(--color-sage);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-white);
-  font-family: inherit;
-  font-size: 0.95rem;
+.zone-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .65rem;
+}
+.filters label {
+  display: grid;
+  gap: .35rem;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.filters input, .filters select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border: 1px solid var(--color-text-soft);
+  border-radius: .55rem;
+  background: var(--color-white);
+  font: inherit;
+  font-weight: 400;
   color: var(--color-teal-dark);
 }
-
-.filters input:focus,
-.filters select:focus {
-  outline: none;
-  border-color: var(--color-teal);
+.filters input::placeholder { color: var(--color-text-soft); }
+.zone-search .btn { min-height: 44px; }
+.filters details { margin-top: .5rem; }
+.filters summary {
+  width: fit-content;
+  padding: .55rem 0;
+  color: var(--color-teal-dark);
+  font-weight: 600;
+  cursor: pointer;
 }
-
-.filters input {
-  flex: 1;
-  min-width: 220px;
+.filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .8rem;
+  padding-top: .25rem;
 }
+.feed-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  flex-wrap: wrap;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.feed-heading h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
+.feed-heading .feed-views { margin: 0; gap: .25rem; }
+.feed-views .btn { padding: .4rem .9rem; min-height: 44px; }
 
 .results-count {
   margin-top: 1.25rem;
@@ -139,7 +165,8 @@
 }
 
 .badge-encontrado {
-  background-color: var(--color-teal-light);
+  background-color: var(--color-mint);
+  color: var(--color-teal-dark);
 }
 
 .empty-message {
