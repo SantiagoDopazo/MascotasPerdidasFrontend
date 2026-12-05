@@ -1,6 +1,7 @@
 import { CardSkeletons, MapSkeleton } from "./PublicationSkeletons.jsx";
 import { lazy, Suspense, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import DateFilter from "./DateFilter.jsx";
 import PublicationCard from "./PublicationCard.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
 import ZonePicker from "./ZonePicker.jsx";
@@ -84,7 +85,7 @@ export default function PublicationFeed({ search }) {
             <option value="">Perdidos y encontrados</option><option value="LOST">Perdidos</option><option value="FOUND">Encontrados</option>
           </select></label>
 
-          <label>Fecha del hecho desde<input type="date" name="dateFrom" value={filters.dateFrom} onChange={event => applyFilters(event.currentTarget.form)} /></label>
+          <DateFilter type={filters.type} value={filters.dateFrom} onChange={(form, dateFrom) => applyFilters(form, { dateFrom })} />
         </div>
       </details>
     </form>
