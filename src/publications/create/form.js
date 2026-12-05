@@ -1,8 +1,8 @@
-import { crearPublicacion } from "./api.js";
-import { borradoresDe, marcarPublicado } from "./borradores.js";
-import { avisarAlCargar, escapar, requerirSesion } from "./ui.js";
+import { crearPublicacion } from "../user-api.js";
+import { borradoresDe, marcarPublicado } from "../drafts.js";
+import { avisarAlCargar, escapar, requerirSesion } from "../../shared/ui.js";
 import { initLocationPicker } from "./location-picker.js";
-import { convertirAJpg } from "./fotos.js";
+import { convertirAJpg } from "./photos.js";
 
 // Alta pública y recuperación de avisos guardados en este navegador.
 
@@ -25,7 +25,7 @@ let enviando = false;
 let locationPoint = null;
 
 // Máximo de fotos por publicación (acordado con el equipo).
-// La conversión a JPG, la compresión y el borrado de metadatos están en fotos.js.
+// La conversión a JPG, la compresión y el borrado de metadatos están en photos.js.
 const MAX_FOTOS = 10;
 
 let fotos = [];

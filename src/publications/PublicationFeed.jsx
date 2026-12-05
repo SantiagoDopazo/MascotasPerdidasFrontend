@@ -2,7 +2,7 @@ import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import PublicationCard from "./PublicationCard.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
-import { listUrl } from "./api.js";
+import { listUrl } from "./public-api.js";
 import { feedLink } from "./navigation.js";
 import { speciesNames } from "./presentation.js";
 

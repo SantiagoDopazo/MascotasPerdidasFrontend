@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { closePublication, obtenerMisPublicaciones } from "../../js/api.js";
-import PublicationCard from "./PublicationCard.jsx";
+import { closePublication, obtenerMisPublicaciones } from "../publications/user-api.js";
+import PublicationCard from "../publications/PublicationCard.jsx";
 
 export default function MyPublications() {
   const [items, setItems] = useState([]);

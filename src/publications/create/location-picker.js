@@ -1,4 +1,4 @@
-import { addMapTiles } from "./map-tiles.js";
+import { addMapTiles } from "../map-tiles.js";
 
 const initialCenter = { lat: -34.6037, lng: -58.438 };
 const zoom = 12;

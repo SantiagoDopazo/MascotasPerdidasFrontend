@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { addMapTiles } from "../../js/map-tiles.js";
+import { addMapTiles } from "./map-tiles.js";
 import { PetPhoto } from "./PetMedia.jsx";
 
 export default function PublicationMap({ items, search }) {
