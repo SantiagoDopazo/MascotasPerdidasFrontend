@@ -16,7 +16,7 @@ const { pathname, search, hash } = window.location;
 const home = pathname === "/" || pathname.endsWith("/index.html");
 const params = new URLSearchParams(search);
 const oldFeedLink = ["#publicaciones", "#busqueda"].includes(hash)
-  || ["zone", "species", "type", "dateFrom", "dateTo", "view", "page"].some(key => params.has(key));
+  || ["zoneId", "species", "type", "dateFrom", "dateTo", "view", "page"].some(key => params.has(key));
 
 if (home && oldFeedLink) {
   window.location.replace("/publicaciones.html" + search + hash);

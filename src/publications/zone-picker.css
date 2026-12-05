@@ -1,0 +1,22 @@
+.zone-picker { position: relative; }
+.zone-picker input[type="search"] { width: 100%; }
+.zone-picker [role="listbox"] {
+  position: absolute;
+  z-index: 8;
+  inset-inline: 0;
+  top: 100%;
+  margin: .25rem 0 0;
+  padding: .25rem;
+  list-style: none;
+  max-height: min(16rem, 35vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-white, white);
+  color: var(--color-teal-dark);
+  border: 1px solid var(--color-sage);
+  border-radius: .6rem;
+  box-shadow: 0 .4rem 1rem #173e3520;
+}
+.zone-picker [role="option"] { padding: .5rem .65rem; cursor: pointer; border-radius: .35rem; }
+.zone-picker [role="option"]:is(:hover, [aria-selected="true"]) { background: var(--color-bg); }
+.zone-picker [role="option"] small { display: block; }
