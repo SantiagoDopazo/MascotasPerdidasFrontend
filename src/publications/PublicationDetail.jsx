@@ -1,3 +1,4 @@
+import { DetailSkeleton } from "./PublicationSkeletons.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
@@ -19,7 +20,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
         navigate(-1);
       }
     }}>Volver al listado</Link>
-    {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={detailUrl(id)} preview={preview}>{p => <article className="panel publication-detail">
+    {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={detailUrl(id)} preview={preview} fallback={<DetailSkeleton />}>{p => <article className="panel publication-detail">
       <PhotoGallery photos={p.photos} title={p.title} species={p.species} />
       <div className="publication-facts">
         <Situation type={p.type} />

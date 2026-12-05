@@ -48,7 +48,9 @@ export async function initLocationPicker(onSelect) {
     onSelect({ latitude, longitude });
     status.textContent = "Ubicación marcada. Tocá otro punto para cambiarla.";
   };
-  function ready(markCenter) {
+  function ready(container, markCenter) {
+    container.classList.remove("skeleton");
+    container.setAttribute("aria-busy", "false");
     button.onclick = markCenter;
     button.disabled = false;
     status.textContent = "Elegí el lugar donde se perdió o apareció la mascota.";
@@ -56,10 +58,14 @@ export async function initLocationPicker(onSelect) {
   async function fallback() {
     window.gm_authFailure = undefined;
     const container = element.cloneNode(false);
+    container.classList.add("skeleton");
+    container.setAttribute("aria-busy", "true");
     element.replaceWith(container);
     try {
-      ready(await openStreetMap(container, select, status));
+      ready(container, await openStreetMap(container, select, status));
     } catch {
+      container.classList.remove("skeleton");
+      container.setAttribute("aria-busy", "false");
       status.textContent = "No se pudo cargar el mapa. Revisá la conexión y recargá la página.";
     }
   }
@@ -74,7 +80,7 @@ export async function initLocationPicker(onSelect) {
   window.gm_authFailure = switchToFallback;
   try {
     const markCenter = await googleMap(element, key, select);
-    if (!switching) ready(markCenter);
+    if (!switching) ready(element, markCenter);
   } catch {
     await switchToFallback();
   }

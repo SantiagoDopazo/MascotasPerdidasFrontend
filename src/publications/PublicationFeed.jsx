@@ -1,3 +1,4 @@
+import { CardSkeletons, MapSkeleton } from "./PublicationSkeletons.jsx";
 import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import PublicationCard from "./PublicationCard.jsx";
@@ -84,10 +85,10 @@ export default function PublicationFeed({ search }) {
       <Link className={"btn" + (isMap ? "" : " btn-outline")} aria-current={isMap ? "page" : undefined}
         to={feedLink(isMap ? search : alternate)}>Mapa</Link>
     </nav>
-    <PublicationRequest key={url} url={url}>{({ content, totalElements, number, totalPages }) => <>
+    <PublicationRequest key={url} url={url} fallback={isMap ? <MapSkeleton /> : <CardSkeletons />}>{({ content, totalElements, number, totalPages }) => <>
       {content.length ? <>
         <p className="results-count">{totalElements} {totalElements === 1 ? "publicación" : "publicaciones"}</p>
-        {isMap ? <Suspense fallback={<p role="status">Cargando mapa…</p>}>
+        {isMap ? <Suspense fallback={<MapSkeleton />}>
           {totalPages > 1 && <p>En el mapa se muestran los {content.length} avisos de esta página.</p>}
           <PublicationMap items={content} search={search} />
         </Suspense> : <div className="pets-grid">{content.map(p => <PublicationCard key={p.id} publication={p} search={search} />)}</div>}

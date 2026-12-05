@@ -1,3 +1,4 @@
+import { CardSkeletons } from "../publications/PublicationSkeletons.jsx";
 import { useEffect, useState } from "react";
 import { closePublication, obtenerMisPublicaciones } from "../publications/user-api.js";
 import PublicationCard from "../publications/PublicationCard.jsx";
@@ -63,7 +64,7 @@ export default function MyPublications() {
         </button>}
       </PublicationCard>)}
     </div>
-    {loading && <p role="status">Cargando…</p>}
+    {loading && <CardSkeletons compact />}
     {error && <div><p role="alert">{error}</p><button className="btn btn-outline"
       onClick={() => setAttempt(attempt + 1)}>Reintentar</button></div>}
     {!loading && !error && (more ? <button className="btn btn-outline" onClick={() => setPage(page + 1)}>Ver más</button>

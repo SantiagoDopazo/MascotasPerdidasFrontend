@@ -92,7 +92,7 @@ function renderFotos() {
     </div>
   `).join("");
 
-  const cargando = '<div class="photo-item photo-loading"><span class="spinner"></span></div>'.repeat(pendingPhotoCount());
+  const cargando = '<div class="photo-item skeleton" aria-hidden="true"></div>'.repeat(pendingPhotoCount());
 
   const total = fotos.length + pendingPhotoCount();
   const botonAgregar = total < MAX_FOTOS
@@ -103,6 +103,7 @@ function renderFotos() {
        </button>`
     : "";
 
+  gridFotos.setAttribute("aria-busy", String(pendingPhotoCount() > 0));
   gridFotos.innerHTML = miniaturas + cargando + botonAgregar;
 
   // No se puede enviar mientras se están convirtiendo fotos
