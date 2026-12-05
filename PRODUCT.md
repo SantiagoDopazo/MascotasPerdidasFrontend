@@ -14,7 +14,7 @@ La persona que perdió un perro o un gato quiere reconocerlo entre los avisos de
 
 ## Product Purpose
 
-Ayudar a reunir mascotas con sus familias. La prioridad confirmada por el equipo para el inicio móvil es que la persona pueda buscar avisos cerca de su zona. Un recorrido exitoso le permite indicar una zona, revisar los avisos y abrir uno para reconocer a la mascota por sus fotos y por la fecha y el lugar del hecho.
+Ayudar a reunir mascotas con sus familias. Inicio presenta el proyecto y explica cómo funciona. La pestaña Publicaciones permite buscar avisos por zona desde la navegación principal, también en el celular. Un recorrido exitoso le permite indicar una zona, revisar los avisos y abrir uno para reconocer a la mascota por sus fotos y por la fecha y el lugar del hecho.
 
 ## Capabilities and Constraints
 

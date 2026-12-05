@@ -61,7 +61,7 @@ export default function PublicationFeed({ search }) {
   }
 
   return <>
-    <form className="filters" action="index.html#publicaciones" method="get" role="search"
+    <form className="filters" action="publicaciones.html#publicaciones" method="get" role="search"
       onSubmit={event => {
         event.preventDefault();
         applyFilters(event.currentTarget);
@@ -108,7 +108,7 @@ export default function PublicationFeed({ search }) {
           {totalPages > 1 && <p>En el mapa se muestran los {content.length} avisos de esta página.</p>}
           <PublicationMap items={content} search={search} />
         </Suspense> : <div className="pets-grid">{content.map(p => <PublicationCard key={p.id} publication={p} search={search} />)}</div>}
-      </> : <p className="empty-message">No se encontraron publicaciones. <Link to="/index.html#publicaciones">Ver todas</Link></p>}
+      </> : <p className="empty-message">No se encontraron publicaciones. <Link to="/publicaciones.html">Ver todas</Link></p>}
       {content.length > 0 && <Pagination search={search} number={number} totalPages={totalPages} />}
     </>}</PublicationRequest>
   </>;

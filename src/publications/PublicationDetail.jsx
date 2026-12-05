@@ -1,5 +1,5 @@
 import { DetailSkeleton } from "./PublicationSkeletons.jsx";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
 import PhotoGallery from "./PhotoGallery.jsx";
@@ -14,12 +14,12 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
   const back = new URLSearchParams(search);
   back.delete("id");
   return <>
-    <Link className="btn btn-outline" to={feedLink(back)} onClick={event => {
+    <a className="btn btn-outline" href={feedLink(back)} onClick={event => {
       if (backToFeed && plainClick(event)) {
         event.preventDefault();
         navigate(-1);
       }
-    }}>Volver al listado</Link>
+    }}>Volver al listado</a>
     {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={detailUrl(id)} preview={preview} fallback={<DetailSkeleton />}>{p => <article className="panel publication-detail">
       <PhotoGallery photos={p.photos} title={p.title} species={p.species} />
       <div className="publication-facts">

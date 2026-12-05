@@ -50,6 +50,7 @@
   transition: color 0.2s, border-color 0.2s;
 }
 
+.nav-menu a[aria-current],
 .nav-menu a:hover {
   color: var(--color-teal);
   border-bottom-color: var(--color-teal);
