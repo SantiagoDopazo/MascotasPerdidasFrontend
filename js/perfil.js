@@ -6,7 +6,7 @@ import { borradoresDe } from "./borradores.js";
 import { requerirSesion } from "./ui.js";
 
 const user = requerirSesion();
-const grid = document.getElementById("mis-publicaciones");
+const publicationsPanel = document.getElementById("mis-publicaciones");
 
 function link(label, href) {
   const anchor = document.createElement("a");
@@ -28,6 +28,6 @@ if (user) {
     section.querySelector("ul").append(item);
     section.hidden = false;
   }
-  createRoot(grid).render(createElement(MyPublications));
+  createRoot(publicationsPanel).render(createElement(MyPublications));
 }
 

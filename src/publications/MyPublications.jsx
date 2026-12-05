@@ -4,6 +4,7 @@ import PublicationCard from "./PublicationCard.jsx";
 
 export default function MyPublications() {
   const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(null);
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -42,20 +43,26 @@ export default function MyPublications() {
       if (!active) return;
       setItems(previous => page ? [...previous, ...result.content] : result.content);
       setMore(page + 1 < result.totalPages);
-      document.getElementById("mis-count").textContent = result.totalElements;
+      setTotal(result.totalElements);
     }).catch(err => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [page, attempt]);
 
   return <>
+    <div className="panel-header">
+      <h2 className="panel-title">Mis publicaciones</h2>
+      {total !== null && <span className="panel-count">{total}</span>}
+    </div>
     {notice && <p className="profile-notice" role="status">{notice}</p>}
-    {items.map(item => <PublicationCard key={item.id} publication={item}>
-      {item.status === "ACTIVE" && <button type="button" className="btn btn-outline close-publication"
-        disabled={closingId !== null} onClick={() => close(item)}>
-        {closingId === item.id ? "Cerrando…" : "Cerrar publicación"}
-      </button>}
-    </PublicationCard>)}
+    <div className="pets-grid pets-grid-sm">
+      {items.map(item => <PublicationCard key={item.id} publication={item}>
+        {item.status === "ACTIVE" && <button type="button" className="btn btn-outline close-publication"
+          disabled={closingId !== null} onClick={() => close(item)}>
+          {closingId === item.id ? "Cerrando…" : "Cerrar publicación"}
+        </button>}
+      </PublicationCard>)}
+    </div>
     {loading && <p role="status">Cargando…</p>}
     {error && <div><p role="alert">{error}</p><button className="btn btn-outline"
       onClick={() => setAttempt(attempt + 1)}>Reintentar</button></div>}

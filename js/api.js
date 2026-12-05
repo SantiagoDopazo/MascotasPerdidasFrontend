@@ -61,8 +61,9 @@ async function authenticated(url, options = {}) {
   } catch (error) {
     if (error.status !== 401) throw error;
   }
-  renewal ??= request("/api/auth/refresh?" + new URLSearchParams({ refreshToken: auth.refreshToken }),
-    { method: "POST" }, { 401: expired }).finally(() => { renewal = null; });
+  renewal ??= request("/api/auth/refresh", {
+    method: "POST", body: new URLSearchParams({ refreshToken: auth.refreshToken })
+  }, { 401: expired }).finally(() => { renewal = null; });
   let renewed;
   try {
     renewed = await renewal;
