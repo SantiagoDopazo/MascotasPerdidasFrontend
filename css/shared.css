@@ -333,7 +333,7 @@
 /* Tarjetas de publicación: extras */
 .pet-fecha {
   margin-top: 0.4rem;
-  color: var(--color-sage);
+  color: var(--color-text-soft);
   font-size: 0.8rem;
   font-weight: 500;
 }

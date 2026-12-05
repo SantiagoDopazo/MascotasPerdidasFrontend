@@ -153,9 +153,6 @@ html:has(.detail-dialog[open]) {
 .share-actions, .feed-views { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .share-actions input { max-width: 100%; }
 .feed-views { margin-block: 1rem; }
-.filters label { display: grid; gap: .2rem; font-size: .85rem; }
-.filters { align-items: end; }
-.filters input[type="date"] { min-width: 0; }
 .feed-map { height: clamp(20rem, 60vh, 34rem); isolation: isolate; border-radius: var(--radius); }
 .feed-pin { background: var(--color-teal-dark); color: white; border: 2px solid white;
   border-radius: 50%; display: grid; place-items: center; box-shadow: 0 1px 5px #333; font-weight: bold; }

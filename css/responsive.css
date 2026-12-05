@@ -6,19 +6,6 @@
     display: none;
   }
 
-  .hero {
-    padding: 3rem 0;
-  }
-
-  .hero-content {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
-  .hero h1 {
-    font-size: 2.1rem;
-  }
-
   .section {
     padding: 3rem 0;
   }
@@ -58,13 +45,20 @@
     font-size: 1.25rem;
   }
 
+  .navbar .container { gap: .5rem; padding: .6rem .75rem; }
+  .navbar .logo { min-width: 0; font-size: 1rem; line-height: 1.15; gap: .3rem; }
+  .navbar .logo svg { flex: 0 0 1.5rem; }
+  .nav-actions { flex-shrink: 0; gap: .25rem; }
   .nav-actions .btn {
-    padding: 0.45rem 0.9rem;
+    padding: .5rem .48rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
     font-size: 0.85rem;
   }
 
   /* en celular "Salir" queda en la página de perfil */
-  .nav-logout {
+  .nav-actions .nav-logout {
     display: none;
   }
 

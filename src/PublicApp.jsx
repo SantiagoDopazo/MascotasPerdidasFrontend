@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import HomeIntro from "./HomeIntro.jsx";
+import HomeIntro, { HowItWorks } from "./HomeIntro.jsx";
 import PublicationDetail from "./publications/PublicationDetail.jsx";
 import PublicationFeed from "./publications/PublicationFeed.jsx";
 import { plainClick } from "./publications/navigation.js";
@@ -75,17 +75,16 @@ export default function PublicApp() {
   }
 
   return <>
-    {(!detail || returning) && <div onClickCapture={rememberCard}>
-      <HomeIntro />
-      <section className="section publicaciones" id="publicaciones">
+    {(!detail || returning) && <div id="inicio" onClickCapture={rememberCard}>
+      <section className="section publicaciones" aria-labelledby="search-title">
         <div className="container">
-          <h2 className="section-title">Publicaciones recientes</h2>
-          <p className="section-subtitle">Buscá entre las mascotas perdidas y encontradas.</p>
+          <HomeIntro />
           <div id="publication-feed">
             <PublicationFeed search={feedSearch} />
           </div>
         </div>
       </section>
+      <HowItWorks />
     </div>}
     {returning && <DetailDialog onClose={() => navigate(-1)}>
       <PublicationDetail key={search.get("id")} search={search} backToFeed preview={location.state.preview} />

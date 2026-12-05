@@ -27,6 +27,7 @@ export default function PublicationFeed({ search }) {
   const navigate = useNavigate();
   const location = useLocation();
   const zoneInput = useRef(null);
+  const resultsHeading = useRef(null);
   const pendingSearch = useRef(null);
   const filters = {
     dateFrom: search.get("dateFrom") || "",
@@ -34,6 +35,7 @@ export default function PublicationFeed({ search }) {
     species: Object.hasOwn(speciesNames, search.get("species")) ? search.get("species") : "",
     type: ["LOST", "FOUND"].includes(search.get("type")) ? search.get("type") : "",
   };
+  const extraFilters = [filters.species, filters.type, filters.dateFrom].filter(Boolean).length;
   const isMap = search.get("view") === "map";
   const alternate = new URLSearchParams(search);
   if (isMap) alternate.delete("view");
@@ -63,28 +65,42 @@ export default function PublicationFeed({ search }) {
       onSubmit={event => {
         event.preventDefault();
         applyFilters(event.currentTarget);
+        resultsHeading.current.focus({ preventScroll: true });
+        resultsHeading.current.scrollIntoView({ block: "start", behavior: "instant" });
       }}>
-      <input ref={zoneInput} name="zone" aria-label="Zona" placeholder="Buscar por zona" defaultValue={filters.zone}
-        onChange={event => {
-          const form = event.currentTarget.form;
-          clearTimeout(pendingSearch.current);
-          pendingSearch.current = setTimeout(() => applyFilters(form, true), 350);
-        }} />
-      <select name="species" aria-label="Especie" value={filters.species} onChange={event => applyFilters(event.currentTarget.form)}>
-        <option value="">Perros y gatos</option><option value="DOG">Perros</option><option value="CAT">Gatos</option>
-      </select>
-      <select name="type" aria-label="Situación de la mascota" value={filters.type} onChange={event => applyFilters(event.currentTarget.form)}>
-        <option value="">Perdidos y encontrados</option><option value="LOST">Perdidos</option><option value="FOUND">Encontrados</option>
-      </select>
-      <label>Fecha del hecho desde<input type="date" name="dateFrom" value={filters.dateFrom} onChange={event => applyFilters(event.currentTarget.form)} /></label>
-      <button className="btn" type="submit">Buscar</button>
+      <div className="zone-search">
+        <label>Barrio o localidad
+          <input ref={zoneInput} name="zone" placeholder="Ej. Almagro" defaultValue={filters.zone}
+            onChange={event => {
+              const form = event.currentTarget.form;
+              clearTimeout(pendingSearch.current);
+              pendingSearch.current = setTimeout(() => applyFilters(form, true), 350);
+            }} />
+        </label>
+        <button className="btn" type="submit">Buscar</button>
+      </div>
+      <details>
+        <summary>Más filtros{extraFilters > 0 && ` (${extraFilters})`}</summary>
+        <div className="filter-options">
+          <label>Especie<select name="species" value={filters.species} onChange={event => applyFilters(event.currentTarget.form)}>
+            <option value="">Perros y gatos</option><option value="DOG">Perros</option><option value="CAT">Gatos</option>
+          </select></label>
+          <label>Situación<select name="type" value={filters.type} onChange={event => applyFilters(event.currentTarget.form)}>
+            <option value="">Perdidos y encontrados</option><option value="LOST">Perdidos</option><option value="FOUND">Encontrados</option>
+          </select></label>
+          <label>Fecha del hecho desde<input type="date" name="dateFrom" value={filters.dateFrom} onChange={event => applyFilters(event.currentTarget.form)} /></label>
+        </div>
+      </details>
     </form>
-    <nav className="feed-views" aria-label="Vista de resultados">
-      <Link className={"btn" + (isMap ? " btn-outline" : "")} aria-current={!isMap ? "page" : undefined}
-        to={feedLink(isMap ? alternate : search)}>Lista</Link>
-      <Link className={"btn" + (isMap ? "" : " btn-outline")} aria-current={isMap ? "page" : undefined}
-        to={feedLink(isMap ? search : alternate)}>Mapa</Link>
-    </nav>
+    <div className="feed-heading">
+      <h2 id="publicaciones" ref={resultsHeading} tabIndex={-1}>Publicaciones</h2>
+      <nav className="feed-views" aria-label="Vista de resultados">
+        <Link className={"btn" + (isMap ? " btn-outline" : "")} aria-current={!isMap ? "page" : undefined}
+          to={feedLink(isMap ? alternate : search)}>Lista</Link>
+        <Link className={"btn" + (isMap ? "" : " btn-outline")} aria-current={isMap ? "page" : undefined}
+          to={feedLink(isMap ? search : alternate)}>Mapa</Link>
+      </nav>
+    </div>
     <PublicationRequest key={url} url={url} fallback={isMap ? <MapSkeleton /> : <CardSkeletons />}>{({ content, totalElements, number, totalPages }) => <>
       {content.length ? <>
         <p className="results-count">{totalElements} {totalElements === 1 ? "publicación" : "publicaciones"}</p>
