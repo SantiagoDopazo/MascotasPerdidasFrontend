@@ -1,11 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { listZones } from "../zones/api.js";
+import { filterZones } from "../zones/search.js";
 import "./zone-picker.css";
 
 const label = zone => zone.name + ", " + zone.jurisdiction;
-const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
-  .replace(/\bnunies\b/g, "nunez").replace(/[^a-z0-9]+/g, " ").trim();
-
 export default function ZonePicker({ id, selectedId = "", initialText = "", required = false, onSelect }) {
   const listId = useId();
   const input = useRef(null);
@@ -32,11 +30,7 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
 
   const selected = zones.find(zone => zone.id === selectedId);
   const value = query ?? (selected ? label(selected) : initialText);
-  const words = normalize(query ?? (selected ? "" : initialText)).split(" ").filter(Boolean);
-  const matches = zones.filter(zone => {
-    const searchable = normalize(label(zone) + (zone.jurisdiction === "CABA" ? " Ciudad Autónoma de Buenos Aires" : ""));
-    return words.every(word => searchable.includes(word));
-  });
+  const matches = filterZones(zones, query ?? (selected ? "" : initialText));
   const validId = query === null && selected ? selectedId : "";
   const expanded = open && state === "ready" && matches.length > 0;
 
@@ -100,3 +94,4 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
     {open && state === "ready" && !matches.length && <small role="status">Sin coincidencias. Probá con otro barrio o localidad.</small>}
   </div>;
 }
+

@@ -41,9 +41,10 @@ export function renderNavbar() {
 
   if (usuario.rol === "ADMIN") {
     const link = document.createElement("a");
-    link.href = "zonas.html";
+    link.href = "administracion.html";
     link.textContent = "Administración";
-    if (location.pathname.endsWith("/zonas.html")) link.setAttribute("aria-current", "page");
+    if (location.pathname.endsWith("/administracion.html")) link.setAttribute("aria-current", "page");
+    if (location.pathname.endsWith("/zonas.html")) link.setAttribute("aria-current", "location");
     document.querySelector(".nav-menu")?.append(link);
   }
 

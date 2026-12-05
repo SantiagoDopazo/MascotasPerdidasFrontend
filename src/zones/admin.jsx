@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
-import { requerirSesion } from "../shared/ui.js";
+import { ZoneGroup, zoneCount } from "./groups.jsx";
+import { filterZones } from "./search.js";
 import { listZones, saveZone } from "./api.js";
 import "./admin.css";
 
-function ZoneEditor({ zone, onCancel, onSaved }) {
+function ZoneEditor({ zone, jurisdictions, onCancel, onSaved }) {
   const dialog = useRef(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -41,8 +41,10 @@ function ZoneEditor({ zone, onCancel, onSaved }) {
         <input autoFocus name="name" required maxLength={100} defaultValue={zone.name} />
       </label>
       <label className="form-group">Jurisdicción
-        <input name="jurisdiction" required maxLength={120} defaultValue={zone.jurisdiction} />
+        <input name="jurisdiction" list="known-jurisdictions" aria-describedby="jurisdiction-help" required maxLength={120} defaultValue={zone.jurisdiction} />
       </label>
+      <small id="jurisdiction-help">Elegí una jurisdicción existente o escribí una nueva.</small>
+      <datalist id="known-jurisdictions">{jurisdictions.map(name => <option key={name} value={name} />)}</datalist>
       {error && <p role="alert" className="zone-error">{error}</p>}
       <div className="zone-actions">
         <button type="button" className="btn btn-outline" disabled={saving} onClick={onCancel}>Cancelar</button>
@@ -52,11 +54,14 @@ function ZoneEditor({ zone, onCancel, onSaved }) {
   </dialog>;
 }
 
-function ZoneCatalog() {
+export default function ZoneCatalog() {
   const [zones, setZones] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState(null);
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(new Set());
+  const [savedId, setSavedId] = useState(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -68,15 +73,41 @@ function ZoneCatalog() {
     return () => controller.abort();
   }, [attempt]);
 
+  useEffect(() => {
+    if (savedId) document.getElementById("edit-zone-" + savedId)?.focus();
+  }, [savedId]);
+
   function saved(zone) {
+    setExpanded(current => new Set(current).add(zone.jurisdiction));
+    if (!filterZones([zone], query).length) setQuery("");
+    setSavedId(zone.id);
     setZones(current => [...current.filter(item => item.id !== zone.id), zone]);
     setMessage((editing.id ? "Zona actualizada" : "Zona agregada") + ": " + zone.name + ", " + zone.jurisdiction + ".");
     setEditing(null);
   }
 
   function edit(zone) {
+    setSavedId(null);
     setMessage("");
     setEditing(zone);
+  }
+
+  const catalog = zones ?? [];
+  const matching = filterZones(catalog, query);
+  const groups = new Map();
+  for (const zone of [...matching].sort((a, b) =>
+    a.jurisdiction.localeCompare(b.jurisdiction, "es") || a.name.localeCompare(b.name, "es"))) {
+    if (!groups.has(zone.jurisdiction)) groups.set(zone.jurisdiction, []);
+    groups.get(zone.jurisdiction).push(zone);
+  }
+  const searching = Boolean(query.trim());
+  function toggle(jurisdiction) {
+    setExpanded(current => {
+      const next = new Set(current);
+      if (next.has(jurisdiction)) next.delete(jurisdiction);
+      else next.add(jurisdiction);
+      return next;
+    });
   }
 
   return <>
@@ -84,28 +115,31 @@ function ZoneCatalog() {
       <h1>Zonas</h1>
       <button type="button" className="btn" disabled={!zones} onClick={() => edit({})}>Agregar zona</button>
     </header>
-    <p role="status">{message}</p>
+    <p role="status" className="zone-feedback">{message}</p>
     {loadError ? <p role="alert">No se pudieron cargar las zonas. <button type="button" className="btn btn-outline"
       onClick={() => setAttempt(attempt + 1)}>Reintentar</button></p>
       : !zones ? <p role="status">Cargando zonas…</p>
-      : zones.length === 0 ? <p>Todavía no hay zonas cargadas.</p>
-      : <ul className="zone-catalog">{[...zones].sort((a, b) =>
-        a.name.localeCompare(b.name, "es") || a.jurisdiction.localeCompare(b.jurisdiction, "es")
-      ).map(zone => <li key={zone.id}>
-        <div><strong>{zone.name}</strong><span>{zone.jurisdiction}</span></div>
-        <button className="btn btn-outline" type="button" aria-label={`Editar ${zone.name}, ${zone.jurisdiction}`}
-          onClick={() => edit(zone)}>Editar</button>
-      </li>)}</ul>}
-    {editing && <ZoneEditor zone={editing} onCancel={() => setEditing(null)} onSaved={saved} />}
+      : zones.length === 0 ? <p>Todavía no hay zonas cargadas.</p> : <>
+        <div className="catalog-search form-group">
+          <label htmlFor="search-zones">Buscar zona o jurisdicción</label>
+          <input id="search-zones" type="search" placeholder="Ej. Núñez o Vicente López"
+            value={query} onChange={event => setQuery(event.target.value)} />
+        </div>
+        <div className="zone-group-heading">
+          <h2>Jurisdicciones</h2>
+          <p role="status">{zoneCount(matching.length)} en {groups.size} {groups.size === 1 ? "jurisdicción" : "jurisdicciones"}</p>
+        </div>
+        {groups.size ? <div className="zone-groups">{Array.from(groups, ([jurisdiction, items]) =>
+          <ZoneGroup key={jurisdiction} jurisdiction={jurisdiction} zones={items} searching={searching}
+            expanded={expanded.has(jurisdiction)} onToggle={() => toggle(jurisdiction)} onEdit={edit} />
+        )}</div> : <div className="zone-empty"><p>No encontramos zonas para esa búsqueda.</p>
+          <button className="zone-edit" type="button" onClick={() => {
+            setQuery(""); document.getElementById("search-zones").focus();
+          }}>Limpiar búsqueda</button>
+        </div>}
+      </>}
+    {editing && <ZoneEditor zone={editing} jurisdictions={[...new Set(catalog.map(zone => zone.jurisdiction))].sort((a, b) => a.localeCompare(b, "es"))}
+      onCancel={() => setEditing(null)} onSaved={saved} />}
   </>;
-}
-
-const user = requerirSesion();
-if (user) {
-  createRoot(document.getElementById("zones-app")).render(user.rol === "ADMIN" ? <ZoneCatalog /> : <>
-    <h1>Acceso restringido</h1>
-    <p>Necesitás permisos de administración para gestionar zonas.</p>
-    <a href="publicaciones.html">Volver a Publicaciones</a>
-  </>);
 }
 
