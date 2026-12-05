@@ -53,7 +53,7 @@ export async function authenticated(url, options = {}, errors = {}) {
   const auth = session();
   const expired = "La sesión venció. Volvé a iniciar sesión.";
   if (!auth) throw new Error(expired);
-  const send = token => request(url, { ...options, headers: { Authorization: "Bearer " + token } }, errors);
+  const send = token => request(url, { ...options, headers: { ...options.headers, Authorization: "Bearer " + token } }, errors);
   try {
     return await send(auth.token);
   } catch (error) {

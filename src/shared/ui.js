@@ -39,6 +39,14 @@ export function renderNavbar() {
     return;
   }
 
+  if (usuario.rol === "ADMIN") {
+    const link = document.createElement("a");
+    link.href = "zonas.html";
+    link.textContent = "Administración";
+    if (location.pathname.endsWith("/zonas.html")) link.setAttribute("aria-current", "page");
+    document.querySelector(".nav-menu")?.append(link);
+  }
+
   acciones.innerHTML = `
     <a href="publicar.html" class="btn">+ Publicar</a>
     <a href="perfil.html" class="nav-user" title="Mi perfil">

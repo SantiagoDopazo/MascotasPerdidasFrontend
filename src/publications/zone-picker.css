@@ -1,5 +1,19 @@
 .zone-picker { position: relative; }
 .zone-picker input[type="search"] { width: 100%; }
+.zone-picker:has(.zone-clear) input[type="search"] { padding-inline-end: 3rem; }
+.zone-picker:has(.zone-clear) input::-webkit-search-cancel-button { display: none; }
+.zone-clear {
+  position: absolute;
+  inset: 0 0 auto auto;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--color-teal-dark);
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
 .zone-picker [role="listbox"] {
   position: absolute;
   z-index: 8;

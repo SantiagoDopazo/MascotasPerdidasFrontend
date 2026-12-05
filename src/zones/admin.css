@@ -1,0 +1,35 @@
+.zone-admin { max-width: 54rem; padding-block: 2rem 3rem; }
+.zone-heading, .zone-catalog li, .zone-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+.zone-heading { margin-bottom: 1rem; }
+.zone-admin [role="status"]:not(:empty) { margin-block: 1rem; }
+.zone-catalog {
+  list-style: none;
+  background: var(--color-white);
+  border: 1px solid var(--color-sage);
+  border-radius: var(--radius);
+}
+.zone-catalog li { padding: .8rem 1rem; }
+.zone-catalog li + li { border-top: 1px solid var(--color-sage); }
+.zone-catalog li div { min-width: 0; overflow-wrap: anywhere; }
+.zone-catalog span { display: block; color: var(--color-text-soft); }
+.zone-admin button { min-height: 44px; }
+.zone-editor {
+  margin: auto;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  color: var(--color-teal-dark);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hover);
+}
+.zone-editor::backdrop { background: rgb(2 43 50 / 55%); }
+.zone-editor form { display: grid; gap: 1rem; }
+.zone-actions { justify-content: flex-end; flex-wrap: wrap; }
+.zone-error { color: #862422; }
+

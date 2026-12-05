@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { listZones } from "../zones/api.js";
 import "./zone-picker.css";
 
 const label = zone => zone.name + ", " + zone.jurisdiction;
@@ -18,11 +19,7 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
   useEffect(() => {
     const controller = new AbortController();
     setState("loading");
-    fetch("/api/public/zones", { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error();
-        return response.json();
-      })
+    listZones(controller.signal)
       .then(data => { setZones(data); setState("ready"); })
       .catch(() => { if (!controller.signal.aborted) setState("error"); });
     return () => controller.abort();
@@ -79,9 +76,17 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
       onFocus={() => setOpen(true)} onBlur={() => { setOpen(false); setActive(-1); }} onKeyDown={handleKey}
       onChange={event => {
         const text = event.target.value;
-        setQuery(text); setActive(-1); setOpen(true);
+        setQuery(text || (required ? "" : null)); setActive(-1); setOpen(true);
         if (!text && selectedId) onSelect("", input.current.form);
       }} />
+    {!required && (value || selectedId) && <button className="zone-clear" type="button" aria-label="Borrar filtro de zona"
+      onClick={() => {
+        input.current.focus();
+        setQuery(null);
+        setActive(-1);
+        setOpen(false);
+        onSelect("", input.current.form);
+      }}>×</button>}
     <ul id={listId} role="listbox" aria-label="Zonas disponibles" hidden={!expanded}>
       {expanded && matches.map((zone, i) => <li key={zone.id} id={listId + "-" + i} role="option"
         aria-selected={i === active} onMouseDown={event => event.preventDefault()}
