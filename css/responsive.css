@@ -1,0 +1,106 @@
+/* =========================================================
+   13. RESPONSIVE
+   ========================================================= */
+@media (max-width: 860px) {
+  .nav-menu {
+    display: none;
+  }
+
+  .hero {
+    padding: 3rem 0;
+  }
+
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .hero h1 {
+    font-size: 2.1rem;
+  }
+
+  .section {
+    padding: 3rem 0;
+  }
+
+  .auth-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-side {
+    display: none;
+  }
+
+  .auth-card {
+    padding: 2.25rem 1.5rem;
+  }
+
+  .nav-user-name {
+    display: none;
+  }
+
+  .perfil-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-card {
+    position: static;
+  }
+
+  /* footer: las columnas quedan una abajo de la otra, alineadas a la izquierda */
+  .footer-top {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .logo {
+    font-size: 1.25rem;
+  }
+
+  .nav-actions .btn {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  /* en celular "Salir" queda en la página de perfil */
+  .nav-logout {
+    display: none;
+  }
+
+  .page-header {
+    padding: 2rem 0;
+  }
+
+  .page-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .panel {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .form-row,
+  .option-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions-split {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-actions-right {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+}
+

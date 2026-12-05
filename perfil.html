@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mi perfil | Mascotas Perdidas</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -17,7 +14,7 @@
   <header class="navbar">
     <div class="container">
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
           <ellipse cx="11" cy="28" rx="6" ry="8" transform="rotate(-20 11 28)"/>
           <ellipse cx="25" cy="14" rx="6.5" ry="9" transform="rotate(-8 25 14)"/>
           <ellipse cx="40" cy="14" rx="6.5" ry="9" transform="rotate(8 40 14)"/>
@@ -63,31 +60,6 @@
         </aside>
 
         <div class="perfil-main">
-          <!-- Datos de la cuenta -->
-          <section class="panel">
-            <h2 class="panel-title">Datos de la cuenta</h2>
-
-            <form id="form-perfil" class="auth-form" novalidate>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="nombreUsuario">Nombre de usuario</label>
-                  <input type="text" id="nombreUsuario" name="nombreUsuario" maxlength="30" autocomplete="username" required>
-                  <small class="form-error" id="error-nombreUsuario"></small>
-                </div>
-
-                <div class="form-group">
-                  <label for="email">Email</label>
-                  <input type="email" id="email" name="email" disabled>
-                  <small class="form-hint">El email no se puede cambiar.</small>
-                </div>
-              </div>
-
-              <div class="form-actions">
-                <button type="submit" class="btn" id="btn-guardar" disabled>Guardar cambios</button>
-              </div>
-            </form>
-          </section>
-
           <!-- Mis publicaciones -->
           <section class="panel">
             <div class="panel-header">
@@ -99,11 +71,10 @@
             </div>
           </section>
 
-          <!-- Borrar cuenta -->
-          <section class="panel panel-danger">
-            <h2 class="panel-title">Borrar cuenta</h2>
-            <p>Se van a borrar tu cuenta y todas tus publicaciones. Esta acción no se puede deshacer.</p>
-            <button type="button" class="btn btn-danger" id="btn-borrar-cuenta">Borrar mi cuenta</button>
+          <section class="panel" id="borradores" hidden>
+            <h2 class="panel-title">Guardados en este dispositivo</h2>
+            <p>Completá los datos de estos avisos para publicarlos con sus fotos.</p>
+            <ul></ul>
           </section>
         </div>
 
@@ -121,9 +92,7 @@
     </div>
   </footer>
 
-  <script src="js/mockData.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/perfil.js"></script>
+  <script type="module" src="./js/perfil.js"></script>
 </body>
 </html>
+

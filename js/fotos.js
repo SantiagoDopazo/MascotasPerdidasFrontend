@@ -30,7 +30,7 @@ function esHeic(archivo) {
 
 // ---------------------------------------------------------
 
-async function convertirAJpg(archivo) {
+export async function convertirAJpg(archivo) {
   if (!esImagen(archivo)) {
     throw new Error(`"${archivo.name}" no es una imagen.`);
   }
@@ -127,3 +127,4 @@ async function heicAJpg(archivo) {
     throw new Error(`No se pudo convertir "${archivo.name}".`);
   }
 }
+

@@ -1,0 +1,48 @@
+import { Link, useNavigate } from "react-router-dom";
+import { Situation } from "./PetMedia.jsx";
+import SharePublication from "./SharePublication.jsx";
+import PhotoGallery from "./PhotoGallery.jsx";
+import PublicationRequest from "./PublicationRequest.jsx";
+import { detailUrl } from "./api.js";
+import { feedLink, plainClick } from "./navigation.js";
+import { dateFormat, sizeNames, speciesNames } from "./presentation.js";
+
+export default function PublicationDetail({ search, backToFeed, preview }) {
+  const navigate = useNavigate();
+  const id = search.get("id");
+  const back = new URLSearchParams(search);
+  back.delete("id");
+  return <>
+    <Link className="btn btn-outline" to={feedLink(back)} onClick={event => {
+      if (backToFeed && plainClick(event)) {
+        event.preventDefault();
+        navigate(-1);
+      }
+    }}>Volver al listado</Link>
+    {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={detailUrl(id)} preview={preview}>{p => <article className="panel publication-detail">
+      <PhotoGallery photos={p.photos} title={p.title} species={p.species} />
+      <div className="publication-facts">
+        <Situation type={p.type} />
+        <h1 id="detail-title">{p.title}</h1>
+        <p>{p.description}</p>
+        <dl>
+          <dt>Especie</dt><dd>{speciesNames[p.species]}</dd>
+          <dt>Zona</dt><dd>{p.zone}</dd>
+          {Number.isFinite(p.latitude) && Number.isFinite(p.longitude) && <>
+            <dt>Ubicación del hecho</dt>
+            <dd><a href={"https://www.google.com/maps/search/?" + new URLSearchParams({
+              api: "1", query: p.latitude + "," + p.longitude
+            })} target="_blank" rel="noopener noreferrer">Ver punto en Google Maps</a></dd>
+          </>}
+          <dt>Fecha del hecho</dt><dd><time dateTime={p.date}>{dateFormat.format(new Date(p.date))}</time></dd>
+          <dt>Publicado por</dt><dd>{p.author.username}</dd>
+          {p.size && <><dt>Tamaño</dt><dd>{sizeNames[p.size]}</dd></>}
+          {p.colors && <><dt>Colores</dt><dd>{p.colors}</dd></>}
+          {p.distinctiveMarks && <><dt>Señas particulares</dt><dd>{p.distinctiveMarks}</dd></>}
+        </dl>
+        <SharePublication publication={p} />
+      </div>
+    </article>}</PublicationRequest> : <p role="alert">El enlace de la publicación es inválido.</p>}
+  </>;
+}
+
