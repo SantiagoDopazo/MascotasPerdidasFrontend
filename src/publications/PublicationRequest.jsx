@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { readPublicationData } from "./public-api.js";
 
-export default function PublicationRequest({ url, preview, children }) {
+export default function PublicationRequest({ url, preview, fallback, children }) {
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -21,7 +21,7 @@ export default function PublicationRequest({ url, preview, children }) {
     return () => controller.abort();
   }, [url, attempt]);
 
-  if (!result) return preview ? children(preview) : <p role="status">Cargando…</p>;
+  if (!result) return preview ? children(preview) : fallback;
   if (result.error) return <div className="empty-message" role="alert">
     <p>{result.error}</p>
     <button className="btn btn-outline" onClick={() => {

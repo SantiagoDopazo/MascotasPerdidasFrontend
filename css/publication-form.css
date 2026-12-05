@@ -154,29 +154,6 @@
   display: block;
 }
 
-/* Foto que se está convirtiendo */
-.photo-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-mint);
-}
-
-.spinner {
-  width: 30px;
-  height: 30px;
-  border: 3px solid var(--color-sage);
-  border-top-color: var(--color-teal);
-  border-radius: 50%;
-  animation: girar 0.8s linear infinite;
-}
-
-@keyframes girar {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .photo-cover {
   position: absolute;
   left: 6px;

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Publicar mascota | Mascotas Perdidas</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 
 
   <link rel="stylesheet" href="css/styles.css">
@@ -133,7 +134,7 @@
             <div class="form-group" id="ubicacion" tabindex="-1">
               <span class="form-label" id="map-title">Ubicación del hecho</span>
               <p id="map-help" class="form-hint">Tocá el lugar en el mapa. También podés moverlo con las flechas y marcar el centro.</p>
-              <div class="location-map" id="location-map" role="region" aria-labelledby="map-title" aria-describedby="map-help"></div>
+              <div class="location-map skeleton" aria-busy="true" id="location-map" role="region" aria-labelledby="map-title" aria-describedby="map-help"></div>
               <button type="button" class="btn btn-outline" id="map-center" disabled>Marcar el centro del mapa</button>
               <small id="map-status" role="status">Cargando el mapa…</small>
               <small class="form-error" id="error-ubicacion" role="alert"></small>

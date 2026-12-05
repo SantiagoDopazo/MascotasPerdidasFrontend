@@ -1,0 +1,49 @@
+/* Los marcadores de carga conservan las proporciones de la vista que reemplazan. */
+.skeleton {
+  background-color: #d6e9e4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes skeleton-pulse {
+    to { background-color: #e9f3ef; }
+  }
+}
+
+.skeleton-card:hover {
+  transform: none;
+  box-shadow: var(--shadow);
+}
+
+.skeleton-lines {
+  display: grid;
+  gap: .65rem;
+}
+
+.skeleton-lines span {
+  height: .8rem;
+  border-radius: var(--radius-pill);
+}
+
+.skeleton-lines .skeleton-heading {
+  height: 1.2rem;
+  width: 58%;
+}
+
+.skeleton-short {
+  width: 75%;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
