@@ -137,7 +137,7 @@ function puedeEditar(publicacion, usuario) {
 }
 
 async function obtenerPublicaciones(filtros = {}) {
-  // Backend: GET /api/publicaciones?texto=&tipo=&estado=&page=&size=
+  // Backend: GET /api/public/publications (species, type, zone, dateFrom, dateTo, page y size)
   await esperarRed();
   const texto = (filtros.texto || "").trim().toLowerCase();
 
@@ -149,7 +149,7 @@ async function obtenerPublicaciones(filtros = {}) {
 }
 
 async function obtenerPublicacion(id) {
-  // Backend: GET /api/publicaciones/:id
+  // Backend: GET /api/public/publications/:id
   await esperarRed();
   const publicacion = leerDatos("publicaciones").find(p => p.id === id);
   if (!publicacion) throw new Error("La publicación no existe o fue borrada.");
@@ -157,7 +157,7 @@ async function obtenerPublicacion(id) {
 }
 
 async function obtenerMisPublicaciones() {
-  // Backend: GET /api/usuarios/me/publicaciones
+  // Backend: GET /api/user/publications
   await esperarRed();
   const actual = usuarioActual();
   if (!actual) throw new Error("Tenés que iniciar sesión.");
@@ -170,15 +170,11 @@ async function obtenerMisPublicaciones() {
 //  - un Blob JPG (foto nueva, ya convertida y sin metadatos por fotos.js), o
 //  - un string con la URL de una foto que ya estaba guardada (al editar).
 //
-// Con backend real se mandaría como multipart/form-data, por ejemplo:
-//   const body = new FormData();
-//   body.append("datos", JSON.stringify({ nombre, tipo, estado, zona, descripcion, fotosQueQuedan }));
-//   fotosNuevas.forEach((jpg, i) => body.append("fotos", jpg, `foto-${i + 1}.jpg`));
-//   await fetch("/api/publicaciones", { method: "POST", body, headers: { Authorization: ... } });
-// (el formato exacto hay que acordarlo con Fran)
+// El backend recibe JSON con URLs HTTP(S) en photos. La carga de los archivos JPG
+// para obtener esas URLs queda pendiente de integración.
 
 // SÓLO PARA LA SIMULACIÓN: localStorage tiene ~5 MB, así que guardamos una copia
-// chica de cada foto como texto (data URL). Al backend real van los JPG completos.
+// chica de cada foto como texto (data URL).
 async function fotosParaSimulacion(fotos) {
   return Promise.all(fotos.map(async (foto) => {
     if (typeof foto === "string") return foto;
@@ -194,7 +190,7 @@ async function fotosParaSimulacion(fotos) {
 
 // datos: { nombre, tipo, estado, zona, descripcion, fotos: [Blob | url, ...] }
 async function crearPublicacion(datos) {
-  // Backend: POST /api/publicaciones  (multipart/form-data con las fotos, ver arriba)
+  // Backend: POST /api/user/publications (JSON, Bearer token)
   await esperarRed();
   const actual = usuarioActual();
   if (!actual) throw new Error("Tenés que iniciar sesión para publicar.");
@@ -213,7 +209,7 @@ async function crearPublicacion(datos) {
 }
 
 async function actualizarPublicacion(id, datos) {
-  // Backend: PUT /api/publicaciones/:id  (multipart/form-data, igual que al crear)
+  // Edición disponible en la simulación; el contrato HTTP está pendiente.
   await esperarRed();
   const publicaciones = leerDatos("publicaciones");
   const publicacion = publicaciones.find(p => p.id === id);
@@ -227,7 +223,7 @@ async function actualizarPublicacion(id, datos) {
 }
 
 async function borrarPublicacion(id) {
-  // Backend: DELETE /api/publicaciones/:id
+  // Borrado disponible en la simulación. El autor puede cerrar un aviso vía POST /api/user/publications/:id/close.
   await esperarRed();
   const publicaciones = leerDatos("publicaciones");
   const publicacion = publicaciones.find(p => p.id === id);
@@ -237,3 +233,4 @@ async function borrarPublicacion(id) {
   }
   guardarDatos("publicaciones", publicaciones.filter(p => p.id !== id));
 }
+
