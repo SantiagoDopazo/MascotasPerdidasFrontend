@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publicar mascota | Mascotas Perdidas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="11" cy="28" rx="6" ry="8" transform="rotate(-20 11 28)"/>
+          <ellipse cx="25" cy="14" rx="6.5" ry="9" transform="rotate(-8 25 14)"/>
+          <ellipse cx="40" cy="14" rx="6.5" ry="9" transform="rotate(8 40 14)"/>
+          <ellipse cx="54" cy="28" rx="6" ry="8" transform="rotate(20 54 28)"/>
+          <path d="M32 30c-9 0-17 9-17 17 0 6 5 9 10 9 3 0 5-1 7-1s4 1 7 1c5 0 10-3 10-9 0-8-8-17-17-17z"/>
+        </svg>
+        Mascotas Perdidas
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="index.html#inicio">Inicio</a></li>
+        <li><a href="index.html#publicaciones">Publicaciones</a></li>
+      </ul>
+
+      <!-- Se completa desde ui.js según haya sesión o no -->
+      <div class="nav-actions" data-sesion></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ ENCABEZADO ============ -->
+    <section class="page-header">
+      <div class="container">
+        <h1 id="titulo-pagina">Publicar mascota</h1>
+        <p id="subtitulo-pagina">Completá los datos para que la comunidad pueda ayudarte.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container container-narrow">
+
+        <!-- Se muestra si la publicación no existe o no es tuya -->
+        <div class="panel estado-vacio" id="estado-error" hidden>
+          <div class="step-icon">🐾</div>
+          <h2 id="estado-error-texto"></h2>
+          <a href="perfil.html" class="btn">Ir a mis publicaciones</a>
+        </div>
+
+        <form id="form-publicacion" class="panel publicar-form" novalidate>
+
+          <!-- 1. Estado -->
+          <fieldset class="form-section">
+            <legend>¿Qué pasó?</legend>
+            <div class="option-cards">
+              <label class="option-card">
+                <input type="radio" name="estado" value="perdido" checked>
+                <span class="option-card-body">
+                  <span class="option-card-icon">😢</span>
+                  <strong>Perdí una mascota</strong>
+                  <small>Busco a mi mascota</small>
+                </span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="estado" value="encontrado">
+                <span class="option-card-body">
+                  <span class="option-card-icon">🤗</span>
+                  <strong>Encontré una mascota</strong>
+                  <small>Busco a su familia</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- 2. Datos de la mascota -->
+          <fieldset class="form-section">
+            <legend>Datos de la mascota</legend>
+
+            <div class="form-group">
+              <span class="form-label">Tipo</span>
+              <div class="option-pills">
+                <label class="option-pill">
+                  <input type="radio" name="tipo" value="perro" checked>
+                  <span>🐶 Perro</span>
+                </label>
+                <label class="option-pill">
+                  <input type="radio" name="tipo" value="gato">
+                  <span>🐱 Gato</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="nombre">Nombre <span class="label-opcional" id="nombre-opcional" hidden>(opcional)</span></label>
+                <input type="text" id="nombre" name="nombre" maxlength="40" placeholder="Ej: Toby">
+                <small class="form-error" id="error-nombre"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="zona" id="zona-label">¿Dónde se perdió?</label>
+                <input type="text" id="zona" name="zona" maxlength="80" placeholder="Barrio, ciudad">
+                <small class="form-error" id="error-zona"></small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="descripcion">Descripción</label>
+              <textarea id="descripcion" name="descripcion" rows="4" maxlength="500"
+                placeholder="Color, tamaño, raza, collar, señas particulares, cómo se comporta..."></textarea>
+              <div class="form-help-row">
+                <small class="form-error" id="error-descripcion"></small>
+                <small class="char-count" id="contador-descripcion">0 / 500</small>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 3. Fotos -->
+          <fieldset class="form-section">
+            <legend>Fotos</legend>
+            <p class="form-hint">
+              Subí hasta 10 fotos, en cualquier formato. La primera es la portada.
+              Fotos claras de la cara y el cuerpo ayudan al reconocimiento con IA.
+            </p>
+
+            <div class="photo-uploader" id="photo-uploader">
+              <div class="photo-grid" id="photo-grid"></div>
+              <input type="file" id="input-fotos" accept="image/*,.heic,.heif" multiple hidden>
+            </div>
+            <small class="form-error" id="error-fotos"></small>
+          </fieldset>
+
+          <p class="form-message" id="form-message" role="alert"></p>
+
+          <div class="form-actions form-actions-split">
+            <button type="button" class="btn btn-danger-outline" id="btn-eliminar" hidden>Eliminar publicación</button>
+            <div class="form-actions-right">
+              <a href="perfil.html" class="btn btn-outline">Cancelar</a>
+              <button type="submit" class="btn" id="btn-enviar">Publicar</button>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-compact">
+        <span>Mascotas Perdidas · Ayudamos a las mascotas a volver a casa</span>
+        <div class="social-links" data-redes></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/fotos.js"></script>
+  <script src="js/publicar.js"></script>
+</body>
+</html>

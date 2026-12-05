@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión | Mascotas Perdidas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-body">
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="11" cy="28" rx="6" ry="8" transform="rotate(-20 11 28)"/>
+          <ellipse cx="25" cy="14" rx="6.5" ry="9" transform="rotate(-8 25 14)"/>
+          <ellipse cx="40" cy="14" rx="6.5" ry="9" transform="rotate(8 40 14)"/>
+          <ellipse cx="54" cy="28" rx="6" ry="8" transform="rotate(20 54 28)"/>
+          <path d="M32 30c-9 0-17 9-17 17 0 6 5 9 10 9 3 0 5-1 7-1s4 1 7 1c5 0 10-3 10-9 0-8-8-17-17-17z"/>
+        </svg>
+        Mascotas Perdidas
+      </a>
+
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline">Volver al inicio</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ INICIAR SESIÓN ============ -->
+  <main class="auth">
+    <div class="auth-wrapper">
+
+      <!-- Panel decorativo (mismo estilo que el hero) -->
+      <aside class="auth-side">
+        <span class="hero-tag">🐾 Bienvenido de nuevo</span>
+        <h2>Cada mascota merece volver a casa</h2>
+        <p>Ingresá para publicar, seguir tus publicaciones y ayudar a otras familias de tu zona.</p>
+        <ul class="check-list">
+          <li>Publicá mascotas perdidas o encontradas</li>
+          <li>Contactá a otros usuarios</li>
+          <li>Recibí avisos de coincidencias</li>
+        </ul>
+      </aside>
+
+      <!-- Formulario -->
+      <section class="auth-card">
+        <h1>Iniciar sesión</h1>
+        <p class="auth-subtitle">Ingresá con tu email y contraseña.</p>
+
+        <form id="form-login" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="tuemail@ejemplo.com" autocomplete="email" required>
+            <small class="form-error" id="error-email"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <div class="password-field">
+              <input type="password" id="password" name="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+              <button type="button" class="toggle-password" data-target="password" aria-label="Mostrar contraseña">👁</button>
+            </div>
+            <small class="form-error" id="error-password"></small>
+          </div>
+
+          <p class="form-message" id="form-message" role="alert"></p>
+
+          <button type="submit" class="btn btn-lg btn-block">Iniciar sesión</button>
+        </form>
+
+        <p class="auth-switch">
+          ¿No tenés cuenta? <a href="registro.html">Registrate</a>
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
