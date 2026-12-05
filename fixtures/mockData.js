@@ -1,5 +1,4 @@
-// Datos de prueba mientras no exista el backend.
-// Se cargan en localStorage la primera vez que se abre la página (ver api.js).
+// Datos de ejemplo de la versión que guardaba los avisos en localStorage.
 
 export const MOCK_USUARIOS = [
   { id: "u1", email: "demo@mascotas.com", password: "demo1234", nombreUsuario: "demo", rol: "usuario" },

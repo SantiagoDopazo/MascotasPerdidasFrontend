@@ -1,12 +1,12 @@
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import MyPublications from "../src/publications/MyPublications.jsx";
-import { cerrarSesion } from "./api.js";
-import { borradoresDe } from "./borradores.js";
-import { requerirSesion } from "./ui.js";
+import MyPublications from "./MyPublications.jsx";
+import { cerrarSesion } from "../auth/session.js";
+import { borradoresDe } from "../publications/drafts.js";
+import { requerirSesion } from "../shared/ui.js";
 
 const user = requerirSesion();
-const grid = document.getElementById("mis-publicaciones");
+const publicationsPanel = document.getElementById("mis-publicaciones");
 
 function link(label, href) {
   const anchor = document.createElement("a");
@@ -28,6 +28,6 @@ if (user) {
     section.querySelector("ul").append(item);
     section.hidden = false;
   }
-  createRoot(grid).render(createElement(MyPublications));
+  createRoot(publicationsPanel).render(createElement(MyPublications));
 }
 

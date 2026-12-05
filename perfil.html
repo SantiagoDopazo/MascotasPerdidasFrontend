@@ -61,14 +61,8 @@
 
         <div class="perfil-main">
           <!-- Mis publicaciones -->
-          <section class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title">Mis publicaciones</h2>
-              <span class="panel-count" id="mis-count"></span>
-            </div>
-            <div id="mis-publicaciones" class="pets-grid pets-grid-sm">
-              <p class="empty-message">Cargando...</p>
-            </div>
+          <section class="panel" id="mis-publicaciones">
+            <p class="empty-message" role="status">Cargando…</p>
           </section>
 
           <section class="panel" id="borradores" hidden>
@@ -92,7 +86,7 @@
     </div>
   </footer>
 
-  <script type="module" src="./js/perfil.js"></script>
+  <script type="module" src="./src/profile/main.js"></script>
 </body>
 </html>
 

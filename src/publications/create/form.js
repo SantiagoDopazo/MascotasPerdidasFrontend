@@ -1,8 +1,8 @@
-import { crearPublicacion } from "./api.js";
-import { borradoresDe, marcarPublicado } from "./borradores.js";
-import { avisarAlCargar, escapar, requerirSesion } from "./ui.js";
+import { crearPublicacion } from "../user-api.js";
+import { borradoresDe, marcarPublicado } from "../drafts.js";
+import { avisarAlCargar, escapar, requerirSesion } from "../../shared/ui.js";
 import { initLocationPicker } from "./location-picker.js";
-import { convertirAJpg } from "./fotos.js";
+import { convertirAJpg } from "./photos.js";
 
 // Alta pública y recuperación de avisos guardados en este navegador.
 
@@ -25,45 +25,56 @@ let enviando = false;
 let locationPoint = null;
 
 // Máximo de fotos por publicación (acordado con el equipo).
-// La conversión a JPG, la compresión y el borrado de metadatos están en fotos.js.
+// La conversión a JPG, la compresión y el borrado de metadatos están en photos.js.
 const MAX_FOTOS = 10;
 
 let fotos = [];
 let siguienteOrden = 0;
-let fotosProcesando = 0; // cuántas se están convirtiendo en este momento
+const MAX_CONCURRENT_CONVERSIONS = 2;
+const photoQueue = [];
+let activeConversions = 0;
+let photoErrors = [];
+
+function pendingPhotoCount() {
+  return activeConversions + photoQueue.length;
+}
 
 // ---------------------------------------------------------
 // Fotos: elegir, arrastrar, previsualizar y quitar
 // ---------------------------------------------------------
-async function agregarFotos(archivos) {
-  mostrarError("fotos", "");
-  const errores = [];
-
-  const lugaresLibres = MAX_FOTOS - fotos.length - fotosProcesando;
+function agregarFotos(archivos) {
+  if (pendingPhotoCount() === 0) photoErrors = [];
+  const lugaresLibres = MAX_FOTOS - fotos.length - pendingPhotoCount();
   if (archivos.length > lugaresLibres) {
-    errores.push(`Máximo ${MAX_FOTOS} fotos por publicación: se agregaron sólo ${Math.max(0, lugaresLibres)}.`);
-    archivos = archivos.slice(0, Math.max(0, lugaresLibres));
+    photoErrors.push(`Máximo ${MAX_FOTOS} fotos por publicación: se agregaron sólo ${lugaresLibres}.`);
   }
+  for (const archivo of archivos.slice(0, lugaresLibres)) {
+    photoQueue.push({ archivo, orden: siguienteOrden++ });
+  }
+  mostrarError("fotos", photoErrors.join(" "));
+  processPhotoQueue();
+}
 
-  // Se convierten todas a la vez; cada una aparece apenas está lista
-  fotosProcesando += archivos.length;
+function processPhotoQueue() {
+  while (photoQueue.length && activeConversions < MAX_CONCURRENT_CONVERSIONS) {
+    convertPhoto(photoQueue.shift());
+  }
   renderFotos();
+}
 
-  await Promise.all(archivos.map(async (archivo) => {
-    const orden = siguienteOrden++;
-    try {
-      const jpg = await convertirAJpg(archivo);
-      fotos.push({ archivo: jpg, src: URL.createObjectURL(jpg), orden });
-      fotos.sort((a, b) => a.orden - b.orden);
-    } catch (err) {
-      errores.push(err.message);
-    } finally {
-      fotosProcesando--;
-      renderFotos();
-    }
-  }));
-
-  if (errores.length) mostrarError("fotos", errores.join(" "));
+async function convertPhoto({ archivo, orden }) {
+  activeConversions++;
+  try {
+    const jpg = await convertirAJpg(archivo);
+    fotos.push({ archivo: jpg, src: URL.createObjectURL(jpg), orden });
+    fotos.sort((a, b) => a.orden - b.orden);
+  } catch (err) {
+    photoErrors.push(err.message);
+    mostrarError("fotos", photoErrors.join(" "));
+  } finally {
+    activeConversions--;
+    processPhotoQueue();
+  }
 }
 
 function quitarFoto(indice) {
@@ -81,9 +92,9 @@ function renderFotos() {
     </div>
   `).join("");
 
-  const cargando = '<div class="photo-item photo-loading"><span class="spinner"></span></div>'.repeat(fotosProcesando);
+  const cargando = '<div class="photo-item photo-loading"><span class="spinner"></span></div>'.repeat(pendingPhotoCount());
 
-  const total = fotos.length + fotosProcesando;
+  const total = fotos.length + pendingPhotoCount();
   const botonAgregar = total < MAX_FOTOS
     ? `<button type="button" class="photo-add" id="btn-agregar-foto">
          <span class="photo-add-icon">📷</span>
@@ -95,7 +106,7 @@ function renderFotos() {
   gridFotos.innerHTML = miniaturas + cargando + botonAgregar;
 
   // No se puede enviar mientras se están convirtiendo fotos
-  btnEnviar.disabled = enviando || fotosProcesando > 0;
+  btnEnviar.disabled = enviando || pendingPhotoCount() > 0;
 }
 
 gridFotos.addEventListener("click", (e) => {
@@ -192,7 +203,7 @@ form.addEventListener("submit", async (e) => {
   mensaje.textContent = "";
 
   const datos = leerFormulario();
-  if (enviando || fotosProcesando || !validar(datos) || !form.reportValidity()) return;
+  if (enviando || pendingPhotoCount() || !validar(datos) || !form.reportValidity()) return;
   if (!datos.nombre) datos.nombre = "Sin nombre";
 
   const publication = {
@@ -245,7 +256,7 @@ async function cargarBorrador() {
   const saved = (draft.fotos || []).filter(url => typeof url === "string" && url.startsWith("data:image/jpeg;base64,"));
   try {
     const images = await Promise.all(saved.map(async url => (await fetch(url)).blob()));
-    await agregarFotos(images);
+    agregarFotos(images);
   } catch {
     mostrarError("fotos", "No se pudieron recuperar las fotos. Podés volver a elegirlas.");
   }

@@ -1,8 +1,8 @@
-import { iniciarSesion, registrarUsuario, usuarioActual } from "./api.js";
+import { iniciarSesion, registrarUsuario, usuarioActual } from "./session.js";
 
 // Lógica de las páginas de inicio de sesión y registro (email + contraseña).
 //
-// Las llamadas al backend (registrarUsuario, iniciarSesion) están en api.js.
+// Las llamadas al backend (registrarUsuario, iniciarSesion) están en session.js.
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;

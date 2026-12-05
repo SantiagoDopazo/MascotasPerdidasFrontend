@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { readPublicationData } from "./api.js";
+import { readPublicationData } from "./public-api.js";
 
 export default function PublicationRequest({ url, preview, children }) {
   const [result, setResult] = useState(null);

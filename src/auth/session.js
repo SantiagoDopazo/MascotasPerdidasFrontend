@@ -1,5 +1,4 @@
 const SESSION = "mascotas.auth";
-const endpoint = "/api/user/publications";
 
 function session() {
   return JSON.parse(sessionStorage.getItem(SESSION) || "null");
@@ -50,19 +49,19 @@ export function cerrarSesion() {
 }
 
 let renewal;
-async function authenticated(url, options = {}) {
+export async function authenticated(url, options = {}, errors = {}) {
   const auth = session();
   const expired = "La sesión venció. Volvé a iniciar sesión.";
   if (!auth) throw new Error(expired);
-  const send = token => request(url, { ...options, headers: { Authorization: "Bearer " + token } },
-    { 400: "Revisá los datos y el formato de las fotos.", 413: "Las fotos superan el tamaño permitido." });
+  const send = token => request(url, { ...options, headers: { Authorization: "Bearer " + token } }, errors);
   try {
     return await send(auth.token);
   } catch (error) {
     if (error.status !== 401) throw error;
   }
-  renewal ??= request("/api/auth/refresh?" + new URLSearchParams({ refreshToken: auth.refreshToken }),
-    { method: "POST" }, { 401: expired }).finally(() => { renewal = null; });
+  renewal ??= request("/api/auth/refresh", {
+    method: "POST", body: new URLSearchParams({ refreshToken: auth.refreshToken })
+  }, { 401: expired }).finally(() => { renewal = null; });
   let renewed;
   try {
     renewed = await renewal;
@@ -73,20 +72,5 @@ async function authenticated(url, options = {}) {
   if (session()?.refreshToken !== auth.refreshToken) throw new Error(expired);
   sessionStorage.setItem(SESSION, JSON.stringify(renewed));
   return send(renewed.token);
-}
-
-export function obtenerMisPublicaciones(page = 0) {
-  return authenticated(endpoint + "?page=" + page);
-}
-
-export function closePublication(id) {
-  return authenticated(endpoint + "/" + encodeURIComponent(id) + "/close", { method: "POST" });
-}
-
-export function crearPublicacion(publication, photos) {
-  const body = new FormData();
-  body.append("publication", new Blob([JSON.stringify(publication)], { type: "application/json" }));
-  photos.forEach((photo, i) => body.append("photos", photo, "foto-" + (i + 1) + ".jpg"));
-  return authenticated(endpoint, { method: "POST", body });
 }
 

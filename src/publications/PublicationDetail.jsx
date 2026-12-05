@@ -3,7 +3,7 @@ import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
 import PhotoGallery from "./PhotoGallery.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
-import { detailUrl } from "./api.js";
+import { detailUrl } from "./public-api.js";
 import { feedLink, plainClick } from "./navigation.js";
 import { dateFormat, sizeNames, speciesNames } from "./presentation.js";
 

@@ -1,8 +1,7 @@
-import { cerrarSesion, usuarioActual } from "./api.js";
+import { cerrarSesion, usuarioActual } from "../auth/session.js";
 
 // Piezas de interfaz compartidas por todas las páginas:
 // navbar según la sesión, tarjetas de publicación, diálogo de confirmación y avisos.
-// Requiere que antes se haya cargado api.js.
 
 // Evita que texto escrito por usuarios se interprete como HTML (seguridad)
 export function escapar(texto) {
