@@ -70,7 +70,7 @@ export default function PublicationFeed({ search }) {
       }}>
       <div className="zone-search">
         <label>Barrio o localidad
-          <input ref={zoneInput} name="zone" placeholder="Ej. Almagro" defaultValue={filters.zone}
+          <input ref={zoneInput} id="busqueda" name="zone" placeholder="Ej. Almagro" defaultValue={filters.zone}
             onChange={event => {
               const form = event.currentTarget.form;
               clearTimeout(pendingSearch.current);

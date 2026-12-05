@@ -1,10 +1,13 @@
 export default function HomeIntro() {
-  return <header className="search-intro">
-    <div>
-      <h1 id="search-title">Buscá mascotas en tu zona</h1>
-      <p>Explorá los avisos de perros y gatos perdidos o encontrados.</p>
+  return <header className="welcome">
+    <div className="container">
+      <h1>Ayudamos a las mascotas a volver a casa</h1>
+      <p>Una comunidad que se une para reencontrar a cada mascota perdida con su familia. Buscá en tu zona o publicá a tu compañero.</p>
+      <div className="welcome-actions">
+        <a className="btn btn-light" href="#busqueda">Buscar por zona</a>
+        <a className="btn btn-ghost" href="publicar.html">Publicar mascota</a>
+      </div>
     </div>
-    <a className="btn btn-outline" href="publicar.html">Publicar un aviso</a>
   </header>;
 }
 

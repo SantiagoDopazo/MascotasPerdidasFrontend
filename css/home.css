@@ -9,26 +9,29 @@
 }
 
 /* Inicio y guía del listado público */
-.search-intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  margin-bottom: 1.75rem;
+.welcome {
+  color: var(--color-white);
+  background: linear-gradient(110deg, var(--color-teal-dark), #02686b 76%, #147478);
+  padding-block: clamp(1.5rem, 4vw, 3rem);
 }
-.search-intro h1 {
-  font-size: clamp(2.15rem, 4.6vw, 3.8rem);
-  max-width: 17ch;
-  line-height: 1.06;
-  letter-spacing: -.035em;
+.welcome h1 {
+  max-width: 21ch;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  color: inherit;
   text-wrap: balance;
 }
-.search-intro p {
-  margin-top: .8rem;
-  max-width: 52ch;
-  color: var(--color-text-soft);
+.welcome p {
+  max-width: 65ch;
+  margin-block: .7rem 1rem;
+  text-wrap: pretty;
 }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.welcome-actions .btn { min-height: 44px; }
+.search-title { margin-bottom: .75rem; font-size: clamp(1.25rem, 2.5vw, 1.75rem); }
+#busqueda { scroll-margin-top: 8rem; }
+
 .search-guide {
   padding-block: clamp(2rem, 5vw, 4rem);
 }

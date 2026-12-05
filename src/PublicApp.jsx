@@ -76,9 +76,10 @@ export default function PublicApp() {
 
   return <>
     {(!detail || returning) && <div id="inicio" onClickCapture={rememberCard}>
+      <HomeIntro />
       <section className="section publicaciones" aria-labelledby="search-title">
         <div className="container">
-          <HomeIntro />
+          <h2 className="search-title" id="search-title">Buscá mascotas en tu zona</h2>
           <div id="publication-feed">
             <PublicationFeed search={feedSearch} />
           </div>
