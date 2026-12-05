@@ -1,0 +1,162 @@
+/* =========================================================
+   7. PUBLICACIONES (filtros + tarjetas)
+   ========================================================= */
+.publicaciones {
+  background-color: var(--color-mint);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background-color: var(--color-white);
+  padding: 1rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.filters input,
+.filters select {
+  padding: 0.7rem 1rem;
+  border: 2px solid var(--color-sage);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--color-teal-dark);
+}
+
+.filters input:focus,
+.filters select:focus {
+  outline: none;
+  border-color: var(--color-teal);
+}
+
+.filters input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.results-count {
+  margin-top: 1.25rem;
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+}
+
+.pets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.pet-card {
+  background-color: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.pet-card {
+  position: relative;
+}
+
+.pet-card a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.pet-card:has(a:focus-visible) {
+  outline: 3px solid var(--color-teal-dark);
+  outline-offset: 3px;
+}
+
+.pet-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+.pet-photo {
+  position: relative;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-sage), var(--color-sky));
+  font-size: 4.5rem;
+}
+
+.pet-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--color-bg);
+}
+
+.pet-photo .badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.pet-info {
+  padding: 1.1rem 1.25rem 1.4rem;
+}
+
+.pet-info h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.2rem;
+}
+
+.pet-zona {
+  color: var(--color-teal);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.pet-desc {
+  color: var(--color-text-soft);
+  font-size: 0.92rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-white);
+}
+
+.badge-perdido {
+  background-color: var(--color-teal-dark);
+}
+
+.badge-encontrado {
+  background-color: var(--color-teal-light);
+}
+
+.empty-message {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem 0;
+  color: var(--color-text-soft);
+}
+
+
+.pet-card .pet-info { overflow-wrap: anywhere; }
+.pet-card .pet-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-bottom: .5rem;
+}
+.pet-byline { color: var(--color-text-soft); font-size: .82rem; }
+
