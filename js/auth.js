@@ -1,3 +1,5 @@
+import { iniciarSesion, registrarUsuario, usuarioActual } from "./api.js";
+
 // Lógica de las páginas de inicio de sesión y registro (email + contraseña).
 //
 // Las llamadas al backend (registrarUsuario, iniciarSesion) están en api.js.
@@ -55,6 +57,7 @@ document.querySelectorAll(".toggle-password").forEach(boton => {
 const formLogin = document.getElementById("form-login");
 
 if (formLogin) {
+  document.querySelector('a[href="registro.html"]').search = location.search;
   formLogin.addEventListener("submit", async (e) => {
     e.preventDefault();
     mostrarMensaje("");
@@ -71,7 +74,7 @@ if (formLogin) {
     try {
       await iniciarSesion(email, password);
       mostrarMensaje("¡Bienvenido! Redirigiendo...", "ok");
-      setTimeout(() => (window.location.href = paginaDeVuelta()), 800);
+      location.replace(paginaDeVuelta());
     } catch (err) {
       mostrarMensaje(err.message, "error");
     }
@@ -92,7 +95,9 @@ if (formRegistro) {
     const password = formRegistro.password.value;
     const password2 = formRegistro.password2.value;
 
+    const username = formRegistro.username.value.trim();
     const errores = {
+      username: username.length < 3 ? "Ingresá un nombre de al menos 3 caracteres." : "",
       email: validarEmail(email),
       password: password.length < MIN_PASSWORD
         ? `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`
@@ -103,11 +108,12 @@ if (formRegistro) {
     if (Object.values(errores).some(Boolean)) return;
 
     try {
-      await registrarUsuario(email, password);
+      await registrarUsuario(username, email, password);
       mostrarMensaje("¡Cuenta creada! Ya podés iniciar sesión.", "ok");
-      setTimeout(() => (window.location.href = "login.html"), 1200);
+      location.replace("login.html" + location.search);
     } catch (err) {
       mostrarMensaje(err.message, "error");
     }
   });
 }
+

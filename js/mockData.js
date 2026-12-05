@@ -1,12 +1,12 @@
 // Datos de prueba mientras no exista el backend.
 // Se cargan en localStorage la primera vez que se abre la página (ver api.js).
 
-const MOCK_USUARIOS = [
+export const MOCK_USUARIOS = [
   { id: "u1", email: "demo@mascotas.com", password: "demo1234", nombreUsuario: "demo", rol: "usuario" },
   { id: "u2", email: "admin@mascotas.com", password: "admin1234", nombreUsuario: "admin", rol: "admin" }
 ];
 
-const MOCK_PUBLICACIONES = [
+export const MOCK_PUBLICACIONES = [
   {
     id: "p1", autorId: "u1", nombre: "Toby", tipo: "perro", estado: "perdido",
     zona: "Palermo, CABA",
@@ -38,3 +38,4 @@ const MOCK_PUBLICACIONES = [
     fotos: [], fecha: "2026-11-24T20:00:00.000Z"
   }
 ];
+

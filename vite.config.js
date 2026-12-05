@@ -1,0 +1,15 @@
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  server: {
+    proxy: { "/api": process.env.BACKEND_URL || loadEnv(mode, process.cwd(), "BACKEND_").BACKEND_URL || "http://127.0.0.1:8080" },
+  },
+  build: {
+    rollupOptions: {
+      input: ["index.html", "detalle.html", "login.html", "registro.html", "perfil.html", "publicar.html"],
+    },
+  },
+}));
+

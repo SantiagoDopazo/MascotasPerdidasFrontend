@@ -1,25 +1,35 @@
-// Página para crear una publicación, o editarla si la URL trae ?id=...
+import { crearPublicacion } from "./api.js";
+import { borradoresDe, marcarPublicado } from "./borradores.js";
+import { avisarAlCargar, escapar, requerirSesion } from "./ui.js";
+import { initLocationPicker } from "./location-picker.js";
+import { convertirAJpg } from "./fotos.js";
+
+// Alta pública y recuperación de avisos guardados en este navegador.
 
 const usuarioLogueado = requerirSesion();
 
 const form = document.getElementById("form-publicacion");
 const btnEnviar = document.getElementById("btn-enviar");
-const btnEliminar = document.getElementById("btn-eliminar");
+
 const inputFotos = document.getElementById("input-fotos");
 const uploader = document.getElementById("photo-uploader");
 const gridFotos = document.getElementById("photo-grid");
 const descripcion = document.getElementById("descripcion");
 
-const idEdicion = new URLSearchParams(location.search).get("id");
+const params = new URLSearchParams(location.search);
+const draftId = params.get("borrador") || params.get("id");
+const fecha = document.getElementById("fecha");
+fecha.max = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Argentina/Buenos_Aires",
+  year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+let enviando = false;
+let locationPoint = null;
 
 // Máximo de fotos por publicación (acordado con el equipo).
 // La conversión a JPG, la compresión y el borrado de metadatos están en fotos.js.
 const MAX_FOTOS = 10;
 
-// Cada foto es { archivo, src }:
-//  - foto nueva:      archivo = Blob JPG ya convertido, src = URL temporal para la miniatura
-//  - foto ya guardada (modo edición): archivo = null, src = URL que vino del backend
 let fotos = [];
+let siguienteOrden = 0;
 let fotosProcesando = 0; // cuántas se están convirtiendo en este momento
 
 // ---------------------------------------------------------
@@ -40,9 +50,11 @@ async function agregarFotos(archivos) {
   renderFotos();
 
   await Promise.all(archivos.map(async (archivo) => {
+    const orden = siguienteOrden++;
     try {
       const jpg = await convertirAJpg(archivo);
-      fotos.push({ archivo: jpg, src: URL.createObjectURL(jpg) });
+      fotos.push({ archivo: jpg, src: URL.createObjectURL(jpg), orden });
+      fotos.sort((a, b) => a.orden - b.orden);
     } catch (err) {
       errores.push(err.message);
     } finally {
@@ -83,7 +95,7 @@ function renderFotos() {
   gridFotos.innerHTML = miniaturas + cargando + botonAgregar;
 
   // No se puede enviar mientras se están convirtiendo fotos
-  btnEnviar.disabled = fotosProcesando > 0;
+  btnEnviar.disabled = enviando || fotosProcesando > 0;
 }
 
 gridFotos.addEventListener("click", (e) => {
@@ -150,8 +162,7 @@ function leerFormulario() {
     nombre: form.nombre.value.trim(),
     zona: form.zona.value.trim(),
     descripcion: form.descripcion.value.trim(),
-    // Fotos nuevas como Blob JPG; las que ya estaban guardadas, como su URL
-    fotos: fotos.map(foto => foto.archivo || foto.src)
+    fotos: fotos.map(foto => foto.archivo)
   };
 }
 
@@ -159,6 +170,7 @@ function validar(datos) {
   const errores = {
     nombre: datos.estado === "perdido" && !datos.nombre ? "Ingresá el nombre de tu mascota." : "",
     zona: !datos.zona ? "Indicá la zona." : "",
+    ubicacion: locationPoint ? "" : "Marcá en el mapa el lugar del hecho.",
     descripcion: datos.descripcion.length < 10 ? "Contá un poco más (mínimo 10 caracteres)." : "",
     fotos: datos.fotos.length === 0 ? "Subí al menos una foto." : ""
   };
@@ -180,91 +192,72 @@ form.addEventListener("submit", async (e) => {
   mensaje.textContent = "";
 
   const datos = leerFormulario();
-  if (!validar(datos)) return;
+  if (enviando || fotosProcesando || !validar(datos) || !form.reportValidity()) return;
   if (!datos.nombre) datos.nombre = "Sin nombre";
 
-  const textoOriginal = btnEnviar.textContent;
+  const publication = {
+    species: datos.tipo === "perro" ? "DOG" : "CAT",
+    type: datos.estado === "perdido" ? "LOST" : "FOUND",
+    title: datos.nombre, zone: datos.zona, description: datos.descripcion,
+    date: fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
+    distinctiveMarks: form.marcas.value.trim(), ...locationPoint
+  };
+  if (!publication.colors) {
+    form.colores.focus();
+    mensaje.textContent = "Indicá los colores de la mascota.";
+    return;
+  }
+  enviando = true;
   btnEnviar.disabled = true;
-  btnEnviar.textContent = idEdicion ? "Guardando..." : "Publicando...";
-
+  btnEnviar.textContent = "Publicando...";
   try {
-    if (idEdicion) {
-      await actualizarPublicacion(idEdicion, datos);
-      avisarAlCargar("Publicación actualizada.");
-    } else {
-      await crearPublicacion(datos);
-      avisarAlCargar("¡Publicación creada! 🐾");
+    const result = await crearPublicacion(publication, datos.fotos);
+    if (draftId) {
+      try { marcarPublicado(draftId, result.id); } catch { /* La copia local puede quedar sin marcar. */ }
     }
-    location.href = "perfil.html";
+    avisarAlCargar("¡Publicación creada!");
+    location.replace("detalle.html?id=" + encodeURIComponent(result.id));
   } catch (err) {
     mensaje.className = "form-message form-message-error";
     mensaje.textContent = err.message;
+    enviando = false;
     btnEnviar.disabled = false;
-    btnEnviar.textContent = textoOriginal;
+    btnEnviar.textContent = "Publicar";
   }
 });
 
-btnEliminar.addEventListener("click", async () => {
-  const ok = await confirmar({
-    titulo: "¿Eliminar publicación?",
-    mensaje: "Se va a borrar la publicación con todas sus fotos. Esta acción no se puede deshacer.",
-    textoBoton: "Eliminar"
-  });
-  if (!ok) return;
-
-  btnEliminar.disabled = true;
-  try {
-    await borrarPublicacion(idEdicion);
-    avisarAlCargar("Publicación eliminada.");
-    location.href = "perfil.html";
-  } catch (err) {
-    btnEliminar.disabled = false;
-    mostrarAviso(err.message, "error");
+async function cargarBorrador() {
+  const draft = borradoresDe(usuarioLogueado.email).find(p => p.id === draftId);
+  if (!draft) {
+    form.hidden = true;
+    document.getElementById("estado-error").hidden = false;
+    document.getElementById("estado-error-texto").textContent = "No encontramos este borrador en tu cuenta y navegador.";
+    return;
   }
-});
-
-// ---------------------------------------------------------
-// Modo edición: carga los datos de la publicación
-// ---------------------------------------------------------
-function mostrarErrorPagina(texto) {
-  form.hidden = true;
-  document.getElementById("estado-error").hidden = false;
-  document.getElementById("estado-error-texto").textContent = texto;
-}
-
-async function cargarParaEditar() {
-  document.getElementById("titulo-pagina").textContent = "Editar publicación";
-  document.getElementById("subtitulo-pagina").textContent = "Actualizá la información, agregá o quitá fotos.";
-  document.title = "Editar publicación | Mascotas Perdidas";
-  btnEnviar.textContent = "Guardar cambios";
-  btnEliminar.hidden = false;
-  form.classList.add("cargando");
-
+  form.estado.value = draft.estado;
+  form.tipo.value = draft.tipo;
+  form.nombre.value = draft.nombre;
+  form.zona.value = draft.zona;
+  form.descripcion.value = draft.descripcion;
+  document.getElementById("subtitulo-pagina").textContent = "Revisá tu aviso guardado y completá los datos del hecho.";
+  actualizarContador();
+  actualizarSegunEstado();
+  const saved = (draft.fotos || []).filter(url => typeof url === "string" && url.startsWith("data:image/jpeg;base64,"));
   try {
-    const pub = await obtenerPublicacion(idEdicion);
-    if (!puedeEditar(pub, usuarioLogueado)) {
-      mostrarErrorPagina("No podés editar esta publicación porque no es tuya.");
-      return;
-    }
-    form.estado.value = pub.estado;
-    form.tipo.value = pub.tipo;
-    form.nombre.value = pub.nombre === "Sin nombre" ? "" : pub.nombre;
-    form.zona.value = pub.zona;
-    form.descripcion.value = pub.descripcion;
-    fotos = (pub.fotos || []).map(src => ({ archivo: null, src }));
-  } catch (err) {
-    mostrarErrorPagina(err.message);
-  } finally {
-    form.classList.remove("cargando");
-    actualizarSegunEstado();
-    actualizarContador();
-    renderFotos();
+    const images = await Promise.all(saved.map(async url => (await fetch(url)).blob()));
+    await agregarFotos(images);
+  } catch {
+    mostrarError("fotos", "No se pudieron recuperar las fotos. Podés volver a elegirlas.");
   }
 }
 
-// ---------------------------------------------------------
 if (usuarioLogueado) {
+  initLocationPicker(point => {
+    locationPoint = point;
+    mostrarError("ubicacion", "");
+  });
   renderFotos();
   actualizarSegunEstado();
-  if (idEdicion) cargarParaEditar();
+  if (draftId) cargarBorrador();
 }
+

@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Publicar mascota | Mascotas Perdidas</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -17,7 +14,7 @@
   <header class="navbar">
     <div class="container">
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
           <ellipse cx="11" cy="28" rx="6" ry="8" transform="rotate(-20 11 28)"/>
           <ellipse cx="25" cy="14" rx="6.5" ry="9" transform="rotate(-8 25 14)"/>
           <ellipse cx="40" cy="14" rx="6.5" ry="9" transform="rotate(8 40 14)"/>
@@ -113,6 +110,34 @@
               </div>
             </div>
 
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fecha">Fecha del hecho</label>
+                <input type="date" id="fecha" required>
+              </div>
+              <div class="form-group">
+                <label for="tamano">Tamaño</label>
+                <select id="tamano" required><option value="">Elegí el tamaño</option><option value="SMALL">Pequeño</option><option value="MEDIUM">Mediano</option><option value="LARGE">Grande</option></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="colores">Colores</label>
+                <input id="colores" maxlength="150" required>
+              </div>
+              <div class="form-group">
+                <label for="marcas">Señas particulares (opcional)</label>
+                <input id="marcas" maxlength="250">
+              </div>
+            </div>
+            <div class="form-group" id="ubicacion" tabindex="-1">
+              <span class="form-label" id="map-title">Ubicación del hecho</span>
+              <p id="map-help" class="form-hint">Tocá el lugar en el mapa. También podés moverlo con las flechas y marcar el centro.</p>
+              <div class="location-map" id="location-map" role="region" aria-labelledby="map-title" aria-describedby="map-help"></div>
+              <button type="button" class="btn btn-outline" id="map-center" disabled>Marcar el centro del mapa</button>
+              <small id="map-status" role="status">Cargando el mapa…</small>
+              <small class="form-error" id="error-ubicacion" role="alert"></small>
+            </div>
             <div class="form-group">
               <label for="descripcion">Descripción</label>
               <textarea id="descripcion" name="descripcion" rows="4" maxlength="500"
@@ -142,7 +167,6 @@
           <p class="form-message" id="form-message" role="alert"></p>
 
           <div class="form-actions form-actions-split">
-            <button type="button" class="btn btn-danger-outline" id="btn-eliminar" hidden>Eliminar publicación</button>
             <div class="form-actions-right">
               <a href="perfil.html" class="btn btn-outline">Cancelar</a>
               <button type="submit" class="btn" id="btn-enviar">Publicar</button>
@@ -164,10 +188,7 @@
     </div>
   </footer>
 
-  <script src="js/mockData.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/fotos.js"></script>
-  <script src="js/publicar.js"></script>
+  <script type="module" src="./js/publicar.js"></script>
 </body>
 </html>
+

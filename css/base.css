@@ -1,0 +1,134 @@
+/* =========================================================
+   1. VARIABLES (paleta Color Combo No. 481)
+   ========================================================= */
+:root {
+  --color-mint: #DFF3E8;        /* fondos suaves */
+  --color-sage: #A4D3C9;        /* bordes, detalles */
+  --color-teal-light: #51A6A3;  /* hover, acentos */
+  --color-teal: #027578;        /* color principal */
+  --color-teal-dark: #025160;   /* títulos, footer */
+  --color-sky: #73BCC2;         /* detalles */
+  --color-white: #FFFFFF;
+  --color-bg: #F4FAF7;          /* fondo general (menta muy clarito) */
+  --color-text-soft: #4A7A82;   /* texto secundario */
+  --color-danger: #C0504D;      /* errores y acciones destructivas */
+  --color-danger-soft: #FBEDEC; /* fondo de zonas de peligro */
+
+  --radius: 14px;
+  --radius-pill: 999px;
+  --shadow: 0 4px 14px rgba(2, 81, 96, 0.10);
+  --shadow-hover: 0 10px 24px rgba(2, 81, 96, 0.18);
+  --font-main: "Poppins", "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-bg);
+  color: var(--color-teal-dark);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+h1, h2, h3 {
+  color: var(--color-teal-dark);
+  line-height: 1.2;
+}
+
+a {
+  color: var(--color-teal);
+}
+
+.section {
+  padding: 4rem 0;
+}
+
+.section-title {
+  font-size: 1.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+  color: var(--color-text-soft);
+  margin-bottom: 2rem;
+}
+
+/* =========================================================
+   3. BOTONES
+   ========================================================= */
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border: 2px solid var(--color-teal);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-teal);
+  color: var(--color-white);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+  background-color: var(--color-teal-dark);
+  border-color: var(--color-teal-dark);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-teal);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-teal);
+  border-color: var(--color-teal);
+  color: var(--color-white);
+}
+
+.btn-light {
+  background-color: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-teal-dark);
+}
+
+.btn-light:hover {
+  background-color: var(--color-mint);
+  border-color: var(--color-mint);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+
+.btn-ghost:hover {
+  background-color: var(--color-white);
+  color: var(--color-teal-dark);
+}
+
+.btn-lg {
+  padding: 0.8rem 1.8rem;
+  font-size: 1rem;
+}
+

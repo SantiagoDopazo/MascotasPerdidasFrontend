@@ -1,0 +1,106 @@
+/* =========================================================
+   8. FOOTER
+   ========================================================= */
+.footer {
+  background-color: var(--color-teal-dark);
+  color: var(--color-white);
+  padding: 2.5rem 0 1.5rem;
+}
+
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.footer .logo {
+  color: var(--color-white);
+}
+
+.footer .logo svg {
+  fill: var(--color-sky);
+}
+
+.footer-text {
+  max-width: 340px;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.footer-bottom {
+  padding-top: 1.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* Footer chico de las páginas internas (texto + redes en una fila) */
+.footer-compact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.footer-compact > span {
+  opacity: 0.7;
+}
+
+/* Íconos de redes sociales */
+.social-links {
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* Columna derecha del footer: redes sociales, centradas en altura con el logo */
+.footer-right {
+  display: flex;
+  align-items: center;
+}
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.footer-social-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--color-white);
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.social-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.social-link:hover {
+  background-color: var(--color-sky);
+  color: var(--color-teal-dark);
+  transform: translateY(-2px);
+}
+
+.social-link:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
