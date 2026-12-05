@@ -17,6 +17,7 @@
     "@googlemaps/js-api-loader": "2",
     "leaflet": "1.9.4",
     "react": "^19.2.0",
+    "react-day-picker": "9.14.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "7"
   },

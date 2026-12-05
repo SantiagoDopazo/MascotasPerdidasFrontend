@@ -1,6 +1,7 @@
 import { CardSkeletons, MapSkeleton } from "./PublicationSkeletons.jsx";
 import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import DateFilter from "./DateFilter.jsx";
 import PublicationCard from "./PublicationCard.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
 import { listUrl } from "./public-api.js";
@@ -47,11 +48,15 @@ export default function PublicationFeed({ search }) {
     return () => clearTimeout(pendingSearch.current);
   }, [location.key, filters.zone]);
 
-  function applyFilters(form, replace = false) {
+  function applyFilters(form, replace = false, dateFrom) {
     clearTimeout(pendingSearch.current);
     const next = new URLSearchParams();
     for (const [key, value] of new FormData(form)) {
       if (value.trim()) next.set(key, value.trim());
+    }
+    if (dateFrom !== undefined) {
+      if (dateFrom) next.set("dateFrom", dateFrom);
+      else next.delete("dateFrom");
     }
     if (isMap) next.set("view", "map");
     const href = feedLink(next);
@@ -88,7 +93,8 @@ export default function PublicationFeed({ search }) {
           <label>Situación<select name="type" value={filters.type} onChange={event => applyFilters(event.currentTarget.form)}>
             <option value="">Perdidos y encontrados</option><option value="LOST">Perdidos</option><option value="FOUND">Encontrados</option>
           </select></label>
-          <label>Fecha del hecho desde<input type="date" name="dateFrom" value={filters.dateFrom} onChange={event => applyFilters(event.currentTarget.form)} /></label>
+          <DateFilter type={filters.type} value={filters.dateFrom}
+            onChange={(form, dateFrom) => applyFilters(form, false, dateFrom)} />
         </div>
       </details>
     </form>

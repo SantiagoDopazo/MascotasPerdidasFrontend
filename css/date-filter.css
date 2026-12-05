@@ -1,0 +1,43 @@
+.date-dialog {
+  margin: auto;
+  width: min(22rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(.85rem, 4vw, 1.25rem);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-white);
+  color: var(--color-teal-dark);
+  box-shadow: var(--shadow-hover);
+}
+
+.date-dialog::backdrop { background: rgb(18 43 44 / 45%); }
+.date-dialog h2 { font-size: 1.15rem; }
+.date-dialog .btn { margin-top: .75rem; min-height: 44px; }
+
+.date-dialog .rdp-root {
+  --rdp-accent-color: var(--color-teal);
+  --rdp-day-width: auto;
+  --rdp-day-height: 44px;
+  --rdp-day_button-width: 100%;
+  --rdp-day_button-height: 44px;
+  --rdp-day_button-border-radius: .65rem;
+  --rdp-nav_button-width: 44px;
+  --rdp-nav_button-height: 44px;
+  --rdp-nav-height: 44px;
+  --rdp-weekday-opacity: 1;
+  margin-top: .8rem;
+  border-top: 1px solid var(--color-sage);
+  padding-top: .4rem;
+}
+
+.date-dialog .rdp-months { max-width: none; }
+.date-dialog .rdp-month, .date-dialog .rdp-month_grid { width: 100%; }
+.date-dialog .rdp-month_grid { table-layout: fixed; }
+.date-dialog .rdp-caption_label { font-size: 1rem; }
+.date-dialog .rdp-caption_label::first-letter { text-transform: uppercase; }
+.date-dialog .rdp-weekday { color: var(--color-text-soft); }
+.date-dialog .rdp-day_button { justify-content: center; font: inherit; }
+.date-dialog .rdp-day_button:hover { background: var(--color-mint); }
+.date-dialog .rdp-selected .rdp-day_button { background: var(--color-teal); color: white; font-weight: 600; }
+.date-dialog button:focus-visible { outline: 2px solid var(--color-teal-dark); outline-offset: -3px; }
+.date-dialog .rdp-selected button:focus-visible { outline-color: white; }
