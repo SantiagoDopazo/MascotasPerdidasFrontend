@@ -8,7 +8,7 @@ function AdminHome() {
     <h1>Administración</h1>
     <nav aria-label="Secciones de administración" className="admin-sections">
       <a href="zonas.html">
-        <span><strong>Zonas</strong><small>Barrios y localidades por jurisdicción</small></span>
+        <span><strong>Zonas</strong><small>Países, provincias y divisiones territoriales</small></span>
         <span className="admin-chevron" aria-hidden="true" />
       </a>
     </nav>

@@ -6,17 +6,22 @@ export async function listZones(signal) {
   return response.json();
 }
 
-export function saveZone(id, values) {
-  const url = id ? "/api/admin/zones/" + encodeURIComponent(id) : "/api/admin/zones";
-  return authenticated(url, {
+const catalog = "/api/admin/territories";
+
+export function listTerritories(signal) {
+  return authenticated(catalog, { signal });
+}
+
+export function saveTerritory(id, values) {
+  return authenticated(id ? catalog + "/" + encodeURIComponent(id) : catalog, {
     method: id ? "PUT" : "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(values),
   }, {
-    400: "Revisá el nombre y la jurisdicción.",
-    403: "Necesitás permisos de administración para guardar zonas.",
-    404: "La zona ya no está disponible. Recargá el catálogo.",
-    409: "Ya existe una zona con ese nombre en esa jurisdicción.",
+    400: "Revisá el nombre y el nivel del lugar que elegiste.",
+    403: "Necesitás permisos de administración para guardar.",
+    404: "El lugar ya no está disponible. Recargá el catálogo.",
+    409: "Ya existe un lugar con ese nombre en el mismo nivel y jurisdicción.",
   });
 }
 
