@@ -1,6 +1,7 @@
 import { crearPublicacion } from "../user-api.js";
 import { borradoresDe, marcarPublicado } from "../drafts.js";
 import { avisarAlCargar, escapar, requerirSesion } from "../../shared/ui.js";
+import { mountPublicationDate } from "./form-date.jsx";
 import { mountFormZone } from "./form-zone.jsx";
 import { initLocationPicker } from "./location-picker.js";
 import { convertirAJpg } from "./photos.js";
@@ -19,8 +20,7 @@ const descripcion = document.getElementById("descripcion");
 
 const params = new URLSearchParams(location.search);
 const draftId = params.get("borrador") || params.get("id");
-const fecha = document.getElementById("fecha");
-fecha.max = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Argentina/Buenos_Aires",
+const maxDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Argentina/Buenos_Aires",
   year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 let enviando = false;
 let locationPoint = null;
@@ -196,7 +196,7 @@ function validar(datos) {
     tamano: form.tamano.value ? "" : "Elegí el tamaño de la mascota.",
     colores: form.colores.value.trim() ? "" : "Indicá los colores de la mascota.",
     descripcion: datos.descripcion.length < 10 ? "Escribí al menos 10 caracteres." : "",
-    fecha: !fecha.value ? "Elegí la fecha del hecho." : fecha.validity.rangeOverflow ? "Elegí hoy o una fecha anterior." : "",
+    fecha: !form.elements.fecha.value ? "Elegí la fecha del hecho." : form.elements.fecha.value > maxDate ? "Elegí hoy o una fecha anterior." : "",
     zona: !datos.zoneId ? "Elegí un barrio o localidad de la lista." : "",
     ubicacion: locationPoint ? "" : "Marcá en el mapa el lugar del hecho.",
     fotos: datos.fotos.length === 0 ? "Subí al menos una foto." : ""
@@ -226,7 +226,7 @@ form.addEventListener("submit", async (e) => {
     species: datos.tipo === "perro" ? "DOG" : "CAT",
     type: datos.estado === "perdido" ? "LOST" : "FOUND",
     title: datos.nombre, zoneId: datos.zoneId, description: datos.descripcion,
-    date: fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
+    date: form.elements.fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
     distinctiveMarks: form.marcas.value.trim(), ...locationPoint
   };
   enviando = true;
@@ -272,6 +272,7 @@ async function cargarBorrador(draft) {
 }
 
 if (usuarioLogueado) {
+  mountPublicationDate(document.getElementById("publication-date"), maxDate, () => mostrarError("fecha", ""));
   initLocationPicker(point => {
     locationPoint = point;
     mostrarError("ubicacion", "");
