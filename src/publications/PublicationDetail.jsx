@@ -2,6 +2,7 @@ import { DetailSkeleton } from "./PublicationSkeletons.jsx";
 import { useNavigate } from "react-router-dom";
 import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
+import PublicationComments from "./PublicationComments.jsx";
 import PhotoGallery from "./PhotoGallery.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
 import { detailUrl } from "./public-api.js";
@@ -43,6 +44,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
         </dl>
         <SharePublication publication={p} />
       </div>
+      <PublicationComments id={id} />
     </article>}</PublicationRequest> : <p role="alert">El enlace de la publicación es inválido.</p>}
   </>;
 }

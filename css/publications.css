@@ -160,3 +160,34 @@ html:has(.detail-dialog[open]) {
 .map-preview a { display: flex; align-items: center; gap: .65rem; padding: .35rem; }
 .map-preview img { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: .4rem; }
 
+
+.publication-comments {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.publication-comments form,
+.comment-list {
+  margin-block: 1rem;
+}
+.comment-list {
+  list-style: none;
+  padding: 0;
+}
+.comment-list li + li {
+  margin-top: 1rem;
+}
+.comment-list time {
+  font-size: 0.875rem;
+}
+.comment-list p {
+  white-space: pre-wrap;
+}
+.publication-comments textarea {
+  width: 100%;
+  resize: vertical;
+}
+.publication-comments [role="status"]:empty {
+  margin: 0;
+}
+

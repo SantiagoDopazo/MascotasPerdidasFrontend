@@ -15,7 +15,11 @@ export function detailUrl(id) {
 export async function readPublicationData(url, signal) {
   const response = await fetch(url, { signal, headers: { Accept: "application/json" } });
   if (!response.ok) {
-    if (response.status === 404) throw new Error("Esta publicación ya no está disponible.");
+    if (response.status === 404) {
+      const error = new Error("Esta publicación ya no está disponible.");
+      error.status = response.status;
+      throw error;
+    }
     throw new Error("No se pudo consultar el servidor de Mascotas Perdidas.");
   }
   return response.json();
