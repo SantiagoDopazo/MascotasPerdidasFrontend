@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     rollupOptions: {
-      input: ["index.html", "publicaciones.html", "detalle.html", "login.html", "registro.html", "perfil.html", "publicar.html"],
+      input: ["index.html", "publicaciones.html", "detalle.html", "login.html", "registro.html", "perfil.html", "publicar.html", "administracion.html", "zonas.html"],
     },
   },
 }));

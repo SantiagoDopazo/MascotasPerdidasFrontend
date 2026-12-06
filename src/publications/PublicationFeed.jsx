@@ -1,9 +1,10 @@
 import { CardSkeletons, MapSkeleton } from "./PublicationSkeletons.jsx";
-import { lazy, Suspense, useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import DateFilter from "./DateFilter.jsx";
 import PublicationCard from "./PublicationCard.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
+import ZonePicker from "./ZonePicker.jsx";
 import { listUrl } from "./public-api.js";
 import { feedLink } from "./navigation.js";
 import { speciesNames } from "./presentation.js";
@@ -27,12 +28,10 @@ function Pagination({ number, totalPages, search }) {
 export default function PublicationFeed({ search }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const zoneInput = useRef(null);
   const resultsHeading = useRef(null);
-  const pendingSearch = useRef(null);
   const filters = {
     dateFrom: search.get("dateFrom") || "",
-    zone: (search.get("zone") || "").trim(),
+    zoneId: (search.get("zoneId") || "").trim(),
     species: Object.hasOwn(speciesNames, search.get("species")) ? search.get("species") : "",
     type: ["LOST", "FOUND"].includes(search.get("type")) ? search.get("type") : "",
   };
@@ -43,25 +42,20 @@ export default function PublicationFeed({ search }) {
   else alternate.set("view", "map");
   const page = Number(search.get("page"));
   const url = listUrl(filters, Number.isSafeInteger(page) && page >= 0 && page <= 2147483647 ? page : 0);
-  useLayoutEffect(() => {
-    if (zoneInput.current.value.trim() !== filters.zone) zoneInput.current.value = filters.zone;
-    return () => clearTimeout(pendingSearch.current);
-  }, [location.key, filters.zone]);
 
-  function applyFilters(form, replace = false, dateFrom) {
-    clearTimeout(pendingSearch.current);
+  function applyFilters(form, changes = {}) {
     const next = new URLSearchParams();
     for (const [key, value] of new FormData(form)) {
       if (value.trim()) next.set(key, value.trim());
     }
-    if (dateFrom !== undefined) {
-      if (dateFrom) next.set("dateFrom", dateFrom);
-      else next.delete("dateFrom");
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
     }
     if (isMap) next.set("view", "map");
     const href = feedLink(next);
     if (href !== location.pathname + location.search + location.hash) {
-      navigate(href, { replace, state: { appliedFilters: true } });
+      navigate(href, { state: { appliedFilters: true } });
     }
   }
 
@@ -74,14 +68,11 @@ export default function PublicationFeed({ search }) {
         resultsHeading.current.scrollIntoView({ block: "start", behavior: "instant" });
       }}>
       <div className="zone-search">
-        <label>Barrio o localidad
-          <input ref={zoneInput} id="busqueda" name="zone" placeholder="Ej. Almagro" defaultValue={filters.zone}
-            onChange={event => {
-              const form = event.currentTarget.form;
-              clearTimeout(pendingSearch.current);
-              pendingSearch.current = setTimeout(() => applyFilters(form, true), 350);
-            }} />
-        </label>
+        <div>
+          <label htmlFor="busqueda">Barrio o localidad</label>
+          <ZonePicker id="busqueda" selectedId={filters.zoneId}
+            onSelect={(id, form) => applyFilters(form, { zoneId: id })} />
+        </div>
         <button className="btn" type="submit">Buscar</button>
       </div>
       <details>
@@ -93,8 +84,8 @@ export default function PublicationFeed({ search }) {
           <label>Situación<select name="type" value={filters.type} onChange={event => applyFilters(event.currentTarget.form)}>
             <option value="">Perdidos y encontrados</option><option value="LOST">Perdidos</option><option value="FOUND">Encontrados</option>
           </select></label>
-          <DateFilter type={filters.type} value={filters.dateFrom}
-            onChange={(form, dateFrom) => applyFilters(form, false, dateFrom)} />
+
+          <DateFilter type={filters.type} value={filters.dateFrom} onChange={(form, dateFrom) => applyFilters(form, { dateFrom })} />
         </div>
       </details>
     </form>

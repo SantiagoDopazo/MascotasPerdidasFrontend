@@ -112,4 +112,8 @@
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   }
 }
+@media (max-width: 390px) {
+  .nav-menu:has(a[href="administracion.html"]) { flex-wrap: wrap; gap: .25rem; }
+  .nav-menu:has(a[href="administracion.html"]) a { padding-inline: .25rem; font-size: .88rem; }
+}
 

@@ -1,6 +1,7 @@
 import { crearPublicacion } from "../user-api.js";
 import { borradoresDe, marcarPublicado } from "../drafts.js";
 import { avisarAlCargar, escapar, requerirSesion } from "../../shared/ui.js";
+import { mountFormZone } from "./form-zone.jsx";
 import { initLocationPicker } from "./location-picker.js";
 import { convertirAJpg } from "./photos.js";
 
@@ -172,7 +173,7 @@ function leerFormulario() {
     estado: form.estado.value,
     tipo: form.tipo.value,
     nombre: form.nombre.value.trim(),
-    zona: form.zona.value.trim(),
+    zoneId: form.elements.zoneId?.value || "",
     descripcion: form.descripcion.value.trim(),
     fotos: fotos.map(foto => foto.archivo)
   };
@@ -181,7 +182,7 @@ function leerFormulario() {
 function validar(datos) {
   const errores = {
     nombre: datos.estado === "perdido" && !datos.nombre ? "Ingresá el nombre de tu mascota." : "",
-    zona: !datos.zona ? "Indicá la zona." : "",
+    zona: !datos.zoneId ? "Elegí un barrio o localidad de la lista." : "",
     ubicacion: locationPoint ? "" : "Marcá en el mapa el lugar del hecho.",
     descripcion: datos.descripcion.length < 10 ? "Contá un poco más (mínimo 10 caracteres)." : "",
     fotos: datos.fotos.length === 0 ? "Subí al menos una foto." : ""
@@ -210,7 +211,7 @@ form.addEventListener("submit", async (e) => {
   const publication = {
     species: datos.tipo === "perro" ? "DOG" : "CAT",
     type: datos.estado === "perdido" ? "LOST" : "FOUND",
-    title: datos.nombre, zone: datos.zona, description: datos.descripcion,
+    title: datos.nombre, zoneId: datos.zoneId, description: datos.descripcion,
     date: fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
     distinctiveMarks: form.marcas.value.trim(), ...locationPoint
   };
@@ -238,8 +239,7 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-async function cargarBorrador() {
-  const draft = borradoresDe(usuarioLogueado.email).find(p => p.id === draftId);
+async function cargarBorrador(draft) {
   if (!draft) {
     form.hidden = true;
     document.getElementById("estado-error").hidden = false;
@@ -249,7 +249,6 @@ async function cargarBorrador() {
   form.estado.value = draft.estado;
   form.tipo.value = draft.tipo;
   form.nombre.value = draft.nombre;
-  form.zona.value = draft.zona;
   form.descripcion.value = draft.descripcion;
   document.getElementById("subtitulo-pagina").textContent = "Revisá tu aviso guardado y completá los datos del hecho.";
   actualizarContador();
@@ -270,6 +269,8 @@ if (usuarioLogueado) {
   });
   renderFotos();
   actualizarSegunEstado();
-  if (draftId) cargarBorrador();
+  const draft = draftId && borradoresDe(usuarioLogueado.email).find(p => p.id === draftId);
+  mountFormZone(document.getElementById("zone-picker"), draft?.zona || "");
+  if (draftId) cargarBorrador(draft);
 }
 
