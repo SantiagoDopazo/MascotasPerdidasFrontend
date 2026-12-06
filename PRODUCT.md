@@ -16,6 +16,10 @@ La persona que perdió un perro o un gato quiere reconocerlo entre los avisos de
 
 Ayudar a reunir mascotas con sus familias. Inicio presenta el proyecto y explica cómo funciona. La pestaña Publicaciones permite buscar avisos por zona desde la navegación principal, también en el celular. Un recorrido exitoso le permite indicar una zona, revisar los avisos y abrir uno para reconocer a la mascota por sus fotos y por la fecha y el lugar del hecho.
 
+## Operating Context
+
+Cuando otra persona comenta un aviso, el titular puede revisar su bandeja desde la campana. Al recorrerla necesita reconocer qué pasó, en qué publicación y qué avisos todavía no leyó. Puede abrir la publicación activa y cambiar el estado de lectura.
+
 ## Capabilities and Constraints
 
 La consulta pública ofrece lista, mapa y detalle. La zona se filtra por texto y el mapa muestra las ubicaciones de la página de resultados.

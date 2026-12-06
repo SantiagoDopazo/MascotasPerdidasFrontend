@@ -1,3 +1,4 @@
+import { unreadCount } from "../notifications/api.js";
 import { cerrarSesion, usuarioActual } from "../auth/session.js";
 
 // Piezas de interfaz compartidas por todas las páginas:
@@ -8,10 +9,6 @@ export function escapar(texto) {
   const div = document.createElement("div");
   div.textContent = texto ?? "";
   return div.innerHTML;
-}
-
-export function inicial(usuario) {
-  return escapar((usuario.nombreUsuario || usuario.email).charAt(0).toUpperCase());
 }
 
 // Para páginas que sólo puede ver un usuario logueado.
@@ -26,36 +23,31 @@ export function requerirSesion() {
 }
 
 // Navbar: si hay sesión muestra Publicar / perfil / Salir, si no Iniciar sesión / Registrarse
-export function renderNavbar() {
+function bindNavbar() {
   const acciones = document.querySelector(".nav-actions[data-sesion]");
-  if (!acciones) return;
-
-  const usuario = usuarioActual();
-  if (!usuario) {
-    acciones.innerHTML = `
-      <a href="login.html" class="btn btn-outline">Iniciar sesión</a>
-      <a href="registro.html" class="btn">Registrarse</a>
-    `;
-    return;
+  const bell = acciones?.querySelector(".nav-bell");
+  if (!bell) return;
+  const badge = bell.querySelector("span");
+  let sequence = 0;
+  async function refreshCount() {
+    const request = ++sequence;
+    try {
+      const { unreadCount: count } = await unreadCount();
+      if (request !== sequence) return;
+      badge.hidden = count === 0;
+      badge.textContent = count > 99 ? "99+" : String(count);
+      bell.setAttribute("aria-label", count ? "Notificaciones sin leer: " + count : "Notificaciones");
+    } catch {
+      if (request !== sequence) return;
+      badge.hidden = true;
+      bell.setAttribute("aria-label", "Notificaciones");
+    }
   }
-
-  if (usuario.rol === "ADMIN") {
-    const link = document.createElement("a");
-    link.href = "administracion.html";
-    link.textContent = "Administración";
-    if (location.pathname.endsWith("/administracion.html")) link.setAttribute("aria-current", "page");
-    if (location.pathname.endsWith("/zonas.html")) link.setAttribute("aria-current", "location");
-    document.querySelector(".nav-menu")?.append(link);
-  }
-
-  acciones.innerHTML = `
-    <a href="publicar.html" class="btn">+ Publicar</a>
-    <a href="perfil.html" class="nav-user" title="Mi perfil">
-      <span class="avatar avatar-sm">${inicial(usuario)}</span>
-      <span class="nav-user-name">${escapar(usuario.nombreUsuario)}</span>
-    </a>
-    <button type="button" class="btn btn-outline nav-logout">Salir</button>
-  `;
+  refreshCount();
+  window.setInterval(() => { if (!document.hidden) refreshCount(); }, 60000);
+  window.addEventListener("notifications-changed", refreshCount);
+  window.addEventListener("pageshow", event => { if (event.persisted) refreshCount(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCount(); });
   acciones.querySelector(".nav-logout").addEventListener("click", () => {
     cerrarSesion();
     location.href = "index.html";
@@ -138,7 +130,7 @@ function mostrarAvisoPendiente() {
   }
 }
 
-renderNavbar();
+bindNavbar();
 renderRedes();
 mostrarAvisoPendiente();
 

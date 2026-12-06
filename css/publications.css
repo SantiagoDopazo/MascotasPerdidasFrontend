@@ -160,3 +160,74 @@ html:has(.detail-dialog[open]) {
 .map-preview a { display: flex; align-items: center; gap: .65rem; padding: .35rem; }
 .map-preview img { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: .4rem; }
 
+
+.publication-comments {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.publication-comments form,
+.comment-list {
+  margin-block: 1rem;
+}
+.comment-list {
+  list-style: none;
+  padding: 0;
+}
+.comment-list li + li {
+  margin-top: 1rem;
+}
+.comment-list time {
+  font-size: 0.875rem;
+}
+.comment-list p {
+  white-space: pre-wrap;
+}
+.publication-comments textarea {
+  width: 100%;
+  resize: vertical;
+}
+.publication-comments [role="status"]:empty {
+  margin: 0;
+}
+
+
+/* El foco inicial anuncia la página al abrir un enlace directo. */
+.publication-detail-page:focus {
+  outline: none;
+}
+
+.photo-frame, .photo-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+}
+
+.photo-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.photo-frame img { display: block; font-size: 1rem; }
+.photo-frame[aria-busy="true"] img { opacity: 0; }
+.map-preview .photo-frame { flex: 0 0 3.5rem; width: 3.5rem; height: 3.5rem; }
+.photo-loader {
+  position: absolute;
+  width: min(2.75rem, 65%);
+  aspect-ratio: 1;
+  background: var(--color-sage);
+  mask: url("/paw.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+.photo-loader > span { display: block; height: 100%; background: var(--color-teal); }
+@media (prefers-reduced-motion: no-preference) {
+  .photo-loader > span { animation: paw-fill 1.35s ease-in-out infinite; }
+  @keyframes paw-fill {
+    0% { clip-path: inset(100% 0 0); }
+    75%, 100% { clip-path: inset(0); }
+  }
+}
+

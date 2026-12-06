@@ -1,4 +1,4 @@
-const SESSION = "mascotas.auth";
+export const SESSION = "mascotas.auth";
 
 function session() {
   return JSON.parse(sessionStorage.getItem(SESSION) || "null");

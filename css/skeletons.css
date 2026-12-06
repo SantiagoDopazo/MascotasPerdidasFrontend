@@ -47,3 +47,10 @@
   white-space: nowrap;
 }
 
+
+.results-count-placeholder {
+  display: inline-block;
+  width: 8rem;
+  height: .75em;
+  border-radius: var(--radius-pill);
+}

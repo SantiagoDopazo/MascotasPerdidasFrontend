@@ -98,7 +98,10 @@ export default function PublicationFeed({ search }) {
           to={feedLink(isMap ? search : alternate)}>Mapa</Link>
       </nav>
     </div>
-    <PublicationRequest key={url} url={url} fallback={isMap ? <MapSkeleton /> : <CardSkeletons />}>{({ content, totalElements, number, totalPages }) => <>
+    <PublicationRequest key={url} url={url} fallback={<>
+      <p className="results-count" aria-hidden="true"><span className="results-count-placeholder skeleton" /></p>
+      {isMap ? <MapSkeleton /> : <CardSkeletons />}
+    </>}>{({ content, totalElements, number, totalPages }) => <>
       {content.length ? <>
         <p className="results-count">{totalElements} {totalElements === 1 ? "publicación" : "publicaciones"}</p>
         {isMap ? <Suspense fallback={<MapSkeleton />}>

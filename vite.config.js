@@ -1,14 +1,58 @@
 import { defineConfig, loadEnv } from "vite";
+import { SESSION } from "./src/auth/session.js";
+import { renderSessionNavbar } from "./src/shared/navbar.js";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "navbar-fonts",
+      transformIndexHtml: {
+        order: "pre",
+        handler() {
+          return [600, 700].map(weight => ({
+            tag: "link",
+            attrs: {
+              rel: "preload", as: "font", type: "font/woff2", crossorigin: "",
+              href: `/node_modules/@fontsource/poppins/files/poppins-latin-${weight}-normal.woff2`,
+            },
+            injectTo: "head-prepend",
+          }));
+        },
+      },
+    },
+    {
+      name: "session-navbar",
+      transformIndexHtml(html) {
+        if (!html.includes('data-sesion')) return html;
+        // Populate the header while parsing, before its initial layout.
+        const script = `<script>(function () {
+          let user = null;
+          try { user = JSON.parse(sessionStorage.getItem(${JSON.stringify(SESSION)}))?.user; } catch {}
+          (${renderSessionNavbar.toString()})(user);
+        })()</script>`;
+        return html.replace("</header>", () => "</header>" + script);
+      },
+    },
+    {
+      name: "page-transitions",
+      // Chrome checks the destination's opt-in before its first render.
+      transformIndexHtml() {
+        return [{
+          tag: "style",
+          children: "@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }",
+          injectTo: "head-prepend",
+        }];
+      },
+    },
+  ],
   server: {
     proxy: { "/api": process.env.BACKEND_URL || loadEnv(mode, process.cwd(), "BACKEND_").BACKEND_URL || "http://127.0.0.1:8080" },
   },
   build: {
     rollupOptions: {
-      input: ["index.html", "publicaciones.html", "detalle.html", "login.html", "registro.html", "perfil.html", "publicar.html", "administracion.html", "zonas.html"],
+      input: ["index.html", "publicaciones.html", "detalle.html", "login.html", "registro.html", "perfil.html", "notificaciones.html", "publicar.html", "administracion.html", "zonas.html"],
     },
   },
 }));

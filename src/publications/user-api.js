@@ -22,3 +22,12 @@ export function crearPublicacion(publication, photos) {
   return requestPublication("", { method: "POST", body });
 }
 
+
+export function createComment(id, text) {
+  return authenticated("/api/user/publications/" + encodeURIComponent(id) + "/comments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  }, { 400: "Revisá el texto del comentario antes de publicarlo." });
+}
+
