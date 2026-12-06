@@ -1,3 +1,4 @@
+import { unreadCount } from "../notifications/api.js";
 import { cerrarSesion, usuarioActual } from "../auth/session.js";
 
 // Piezas de interfaz compartidas por todas las páginas:
@@ -50,12 +51,40 @@ export function renderNavbar() {
 
   acciones.innerHTML = `
     <a href="publicar.html" class="btn">+ Publicar</a>
+    <a href="notificaciones.html" class="nav-bell" aria-label="Notificaciones" title="Notificaciones">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9ZM10 20a2.2 2.2 0 0 0 4 0"/>
+      </svg><span hidden></span>
+    </a>
     <a href="perfil.html" class="nav-user" title="Mi perfil">
       <span class="avatar avatar-sm">${inicial(usuario)}</span>
       <span class="nav-user-name">${escapar(usuario.nombreUsuario)}</span>
     </a>
     <button type="button" class="btn btn-outline nav-logout">Salir</button>
   `;
+  const bell = acciones.querySelector(".nav-bell");
+  if (location.pathname.endsWith("/notificaciones.html")) bell.setAttribute("aria-current", "page");
+  const badge = bell.querySelector("span");
+  let sequence = 0;
+  async function refreshCount() {
+    const request = ++sequence;
+    try {
+      const { unreadCount: count } = await unreadCount();
+      if (request !== sequence) return;
+      badge.hidden = count === 0;
+      badge.textContent = count > 99 ? "99+" : String(count);
+      bell.setAttribute("aria-label", count ? "Notificaciones sin leer: " + count : "Notificaciones");
+    } catch {
+      if (request !== sequence) return;
+      badge.hidden = true;
+      bell.setAttribute("aria-label", "Notificaciones");
+    }
+  }
+  refreshCount();
+  window.setInterval(() => { if (!document.hidden) refreshCount(); }, 60000);
+  window.addEventListener("notifications-changed", refreshCount);
+  window.addEventListener("pageshow", event => { if (event.persisted) refreshCount(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCount(); });
   acciones.querySelector(".nav-logout").addEventListener("click", () => {
     cerrarSesion();
     location.href = "index.html";
