@@ -53,18 +53,26 @@ function Inbox() {
 
 
   return <>
-    <button className="btn btn-outline" disabled={saving !== null} onClick={() => { load(0); window.dispatchEvent(new Event("notifications-changed")); }}>Actualizar bandeja</button>
-    {!result.totalElements && <p>Todavía no tenés notificaciones.</p>}
+    <div className="inbox-toolbar"><span>{result.totalElements === 1 ? "1 notificación" : result.totalElements + " notificaciones"}</span>
+      <button disabled={saving !== null} onClick={() => { load(0); window.dispatchEvent(new Event("notifications-changed")); }}>Actualizar</button></div>
+    {!result.totalElements && <p className="inbox-empty">Cuando alguien comente en una de tus publicaciones, vas a ver el aviso acá.</p>}
     <ul className="inbox-list">{result.content.map(item => {
       const unread = item.readStatus === "UNREAD";
       return <li key={item.id} className={unread ? "is-unread" : ""}>
-        <div className="notification-meta"><strong>{unread ? "No leída" : "Leída"}</strong>
-          <time dateTime={item.createdAt}>{dateFormat.format(new Date(item.createdAt))}</time></div>
-        <p>{item.type === "COMMENT" ? <><strong>{item.actor}</strong> comentó en tu publicación
-          {" "}{item.activePublicationId ? <a href={"detalle.html?id=" + item.activePublicationId}>
-            {item.publicationTitle || "Ver publicación"}</a> : (item.publicationTitle || "cerrada")}.</> : "Nueva notificación"}</p>
-        <button className="inbox-action" disabled={saving !== null} onClick={() => change(item)}>
-          {unread ? "Marcar como leída" : "Marcar como no leída"}</button>
+        <div className="inbox-heading">
+          <p className="inbox-event">{item.type === "COMMENT"
+            ? <><strong>{item.actor}</strong> comentó en tu publicación</>
+            : "Recibiste una notificación"}</p>
+          <span className="inbox-state">{unread ? "Sin leer" : "Leída"}</span>
+        </div>
+        {item.type === "COMMENT" && <p className="inbox-title">{item.activePublicationId
+          ? <a href={"detalle.html?id=" + item.activePublicationId}>{item.publicationTitle || "Ver publicación"}</a>
+          : (item.publicationTitle || "Publicación cerrada")}</p>}
+        <div className="inbox-foot">
+          <time dateTime={item.createdAt}>{dateFormat.format(new Date(item.createdAt))}</time>
+          <button className="inbox-action" disabled={saving !== null} onClick={() => change(item)}>
+            {unread ? "Marcar como leída" : "Marcar como no leída"}</button>
+        </div>
       </li>;
     })}</ul>
     {actionError && <p role="alert">{actionError}</p>}
