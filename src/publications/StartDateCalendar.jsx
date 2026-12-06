@@ -3,7 +3,8 @@ import { es } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 import "../../css/date-filter.css";
 
-export default function StartDateCalendar({ selected, onSelect }) {
+export default function StartDateCalendar({ selected, maxDate, onSelect }) {
   return <DayPicker mode="single" required autoFocus locale={es} lang="es-AR"
-    defaultMonth={selected} selected={selected} onSelect={onSelect} />;
+    defaultMonth={selected || maxDate} endMonth={maxDate} disabled={maxDate && { after: maxDate }}
+    selected={selected} onSelect={onSelect} />;
 }
