@@ -60,6 +60,8 @@
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 .feed-heading h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
+/* El título recibe foco al llegar a los resultados. */
+#publicaciones:focus { outline: none; }
 .feed-heading .feed-views { margin: 0; gap: .25rem; }
 .feed-views .btn { padding: .4rem .9rem; min-height: 44px; }
 
