@@ -191,3 +191,8 @@ html:has(.detail-dialog[open]) {
   margin: 0;
 }
 
+
+/* El foco inicial anuncia la página al abrir un enlace directo. */
+.publication-detail-page:focus {
+  outline: none;
+}

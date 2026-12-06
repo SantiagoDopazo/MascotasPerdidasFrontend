@@ -76,7 +76,7 @@ export default function PublicApp() {
     {returning && <DetailDialog onClose={() => navigate(-1)}>
       <PublicationDetail key={search.get("id")} search={search} backToFeed preview={location.state.preview} />
     </DetailDialog>}
-    {detail && !returning && <section className="section container" ref={detailPanel} tabIndex={-1} aria-label="Detalle de publicación">
+    {detail && !returning && <section className="section container publication-detail-page" ref={detailPanel} tabIndex={-1} aria-label="Detalle de publicación">
       <PublicationDetail key={search.get("id")} search={search} backToFeed={returning} />
     </section>}
   </>;
