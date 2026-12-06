@@ -1,15 +1,10 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-const StartDateCalendar = lazy(() => import("./StartDateCalendar.jsx"));
+import DateDialog, { localDateKey } from "./DateDialog.jsx";
 const periods = [[1, "Hoy"], [7, "Últimos 7 días"], [30, "Últimos 30 días"]];
 const labels = { LOST: "Fecha de pérdida", FOUND: "Fecha de hallazgo" };
 const shortDate = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short" });
 const fullDate = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", year: "numeric" });
-
-function localDateKey(date) {
-  return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0")].join("-");
-}
 
 function periodStart(days, today) {
   const start = new Date(today);
@@ -61,13 +56,7 @@ export default function DateFilter({ type, value, onChange }) {
         <option value="calendar">Elegir fecha de inicio…</option>
       </select>
     </label>
-    <dialog ref={dialog} className="date-dialog" aria-labelledby="date-dialog-title"
-      onClose={() => { setOpen(false); field.current.focus(); }}>
-      <h2 id="date-dialog-title">Elegí la fecha de inicio</h2>
-      {open && <Suspense fallback={<p role="status">Cargando calendario…</p>}>
-        <StartDateCalendar selected={selected} onSelect={chooseDay} />
-      </Suspense>}
-      <button className="btn btn-outline" type="button" onClick={() => dialog.current.close()}>Cancelar</button>
-    </dialog>
+    <DateDialog dialog={dialog} open={open} title="Elegí la fecha de inicio" selected={selected}
+      onSelect={chooseDay} onClose={() => { setOpen(false); field.current.focus(); }} />
   </div>;
 }
