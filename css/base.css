@@ -55,6 +55,20 @@ body:has(> .footer) > main {
 
 @media (prefers-reduced-motion: no-preference) {
   body > main { animation: page-appear 160ms ease-out; }
+  :root:active-view-transition body > main { animation-duration: 0s; }
+
+  .navbar { view-transition-name: site-header; }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+    animation-timing-function: ease-out;
+  }
+
+  ::view-transition-group(site-header),
+  ::view-transition-new(site-header) { animation: none; }
+  ::view-transition-old(site-header) { display: none; }
 
   @keyframes page-appear {
     from { opacity: .65; }
