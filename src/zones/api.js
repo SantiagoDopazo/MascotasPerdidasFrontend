@@ -8,6 +8,11 @@ export async function listZones(signal) {
 
 const catalog = "/api/admin/territories";
 
+export function listBranch(parentId, signal) {
+  const query = parentId ? "?" + new URLSearchParams({ parentId }) : "";
+  return authenticated(catalog + "/branch" + query, { signal }, { 404: "La ubicación ya no está disponible." });
+}
+
 export function listTerritories(signal) {
   return authenticated(catalog, { signal });
 }
@@ -24,4 +29,3 @@ export function saveTerritory(id, values) {
     409: "Ya existe un lugar con ese nombre en el mismo nivel y jurisdicción.",
   });
 }
-

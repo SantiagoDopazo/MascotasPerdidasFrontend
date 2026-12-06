@@ -6,10 +6,11 @@ export const levels = {
   LOCALITY: { title: "Localidades y barrios", singular: "Localidad o barrio", add: "Agregar localidad o barrio", parents: ["PROVINCE", "DISTRICT", "MUNICIPALITY"] },
 };
 
-export function catalogUrl(kind, parentId) {
-  const params = new URLSearchParams({ nivel: kind });
+export function catalogUrl(parentId, kind) {
+  const params = new URLSearchParams();
   if (parentId) params.set("dentro", parentId);
-  return "zonas.html?" + params;
+  if (kind) params.set("nivel", kind);
+  return "zonas.html" + (params.size ? "?" + params : "");
 }
 
 export function ancestry(place, byId) {
@@ -23,4 +24,3 @@ export function placePath(place, byId) {
   if (place.legacyJurisdiction) path.unshift(place.legacyJurisdiction);
   return path.join(" / ");
 }
-

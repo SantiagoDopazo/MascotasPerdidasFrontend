@@ -3,13 +3,15 @@ import { levels, placePath } from "./territories.js";
 import { matchesPlace } from "./search.js";
 import { saveTerritory } from "./api.js";
 
-export default function TerritoryEditor({ place, byId, places, onCancel, onSaved }) {
+export default function TerritoryEditor({ place, byId, places, loadAll, onCancel, onSaved }) {
   const dialog = useRef(null);
   const [name, setName] = useState(place.name || "");
   const [parentId, setParentId] = useState(place.parentId || "");
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [moving, setMoving] = useState(Boolean(place.id && place.kind !== "COUNTRY" && !place.parentId));
+  const parent = byId.get(place.parentId);
   const level = levels[place.kind];
   const candidates = places.filter(item => level.parents.includes(item.kind) && matchesPlace(placePath(item, byId), query));
   const similar = name.trim().length >= 2 ? places.filter(item =>
@@ -39,7 +41,11 @@ export default function TerritoryEditor({ place, byId, places, onCancel, onSaved
     onCancel={event => { event.preventDefault(); if (!saving) onCancel(); }}>
     <form onSubmit={submit}>
       <h2 id="editor-title">{place.id ? "Editar " + level.singular.toLowerCase() : level.add}</h2>
-      {level.parents.length > 0 && <fieldset className="place-parent">
+      {parent && <p className="editor-location">{placePath(parent, byId)}</p>}
+      {place.id && parent && !moving && <button type="button" className="zone-edit" onClick={async () => {
+        try { await loadAll(); setMoving(true); } catch (err) { setError(err.message); }
+      }}>Cambiar ubicación</button>}
+      {moving && <fieldset className="place-parent">
         <legend>Ubicación superior</legend>
         <label className="form-group">Buscar entre los lugares cargados
           <input type="search" value={query} placeholder="Escribí parte del nombre" onChange={e => {
@@ -67,4 +73,3 @@ export default function TerritoryEditor({ place, byId, places, onCancel, onSaved
     </form>
   </dialog>;
 }
-
