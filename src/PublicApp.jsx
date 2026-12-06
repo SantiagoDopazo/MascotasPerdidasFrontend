@@ -4,7 +4,14 @@ import PublicationDetail from "./publications/PublicationDetail.jsx";
 import PublicationFeed from "./publications/PublicationFeed.jsx";
 import { plainClick } from "./publications/navigation.js";
 
+function isBackdrop(event) {
+  if (event.target !== event.currentTarget) return false;
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+}
+
 function DetailDialog({ children, onClose }) {
+  const startedOnBackdrop = useRef(false);
   const dialog = useRef(null);
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -12,6 +19,13 @@ function DetailDialog({ children, onClose }) {
     return () => element.close();
   }, []);
   return <dialog className="detail-dialog" ref={dialog} aria-label="Detalle de publicación"
+    onPointerDown={event => { startedOnBackdrop.current = event.button === 0 && isBackdrop(event); }}
+    onPointerCancel={() => { startedOnBackdrop.current = false; }}
+    onClick={event => {
+      const dismiss = startedOnBackdrop.current && isBackdrop(event);
+      startedOnBackdrop.current = false;
+      if (dismiss) onClose();
+    }}
     onCancel={event => { event.preventDefault(); onClose(); }}>
     {children}
   </dialog>;
