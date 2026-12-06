@@ -28,6 +28,6 @@ export function createComment(id, text) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text })
-  }, { 400: "Escribí un comentario antes de publicarlo." });
+  }, { 400: "Revisá el texto del comentario antes de publicarlo." });
 }
 

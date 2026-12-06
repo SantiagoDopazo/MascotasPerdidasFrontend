@@ -3,6 +3,7 @@ import { usuarioActual } from "../auth/session.js";
 import { detailUrl, readPublicationData } from "./public-api.js";
 import { createComment } from "./user-api.js";
 
+const MAX_COMMENT_LENGTH = 500;
 const timestamp = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" });
 
 function CommentList({ comments }) {
@@ -24,6 +25,9 @@ export default function PublicationComments({ id }) {
   const [sending, setSending] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const length = Array.from(text).length;
+  const tooLong = length > MAX_COMMENT_LENGTH;
+  const canSubmit = text.trim().length > 0 && !tooLong && !sending && !unavailable;
   const loginUrl = "login.html?volver=" + encodeURIComponent("detalle.html?id=" + id);
 
   useEffect(() => {
@@ -42,7 +46,7 @@ export default function PublicationComments({ id }) {
 
   async function submit(event) {
     event.preventDefault();
-    if (!text.trim() || sending || unavailable) return;
+    if (!canSubmit) return;
     setSending(true);
     setFeedback("");
     try {
@@ -81,10 +85,12 @@ export default function PublicationComments({ id }) {
     {usuarioActual() ? <form onSubmit={submit}>
       <div className="form-group">
         <label htmlFor="comment-text">Tu comentario</label>
-        <textarea id="comment-text" rows="3" required value={text} readOnly={sending}
+        <textarea id="comment-text" rows="3" aria-describedby="comment-length" aria-invalid={tooLong} required value={text} readOnly={sending}
           onChange={event => setText(event.target.value)} />
+        <small id="comment-length">{length} de {MAX_COMMENT_LENGTH} caracteres.
+          {tooLong && " Acortá el comentario para publicarlo."}</small>
       </div>
-      <button className="btn btn-primary" disabled={!text.trim() || sending}>
+      <button className="btn btn-primary" disabled={!canSubmit}>
         {sending ? "Publicando…" : "Publicar comentario"}
       </button>
     </form> : <p><a href={loginUrl}>Iniciá sesión</a> para comentar.</p>}
