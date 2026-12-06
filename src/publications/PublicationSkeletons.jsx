@@ -1,3 +1,5 @@
+import { PhotoLoader } from "./PetMedia.jsx";
+
 function Loading({ label, children }) {
   return <div role="status">
     <span className="visually-hidden">{label}</span>
@@ -17,7 +19,7 @@ export function CardSkeletons({ compact = false }) {
   return <Loading label="Cargando publicaciones…">
     <div className={compact ? "pets-grid pets-grid-sm" : "pets-grid"}>
       {[0, 1, 2].map(index => <div className="pet-card skeleton-card" key={index}>
-        <div className="card-cover skeleton" />
+        <div className="card-cover photo-placeholder"><PhotoLoader /></div>
         <div className="pet-info"><TextLines /></div>
       </div>)}
     </div>
@@ -27,7 +29,7 @@ export function CardSkeletons({ compact = false }) {
 export function DetailSkeleton() {
   return <Loading label="Cargando el detalle de la publicación…">
     <div className="panel publication-detail">
-      <div className="photo-gallery"><div className="gallery-stage skeleton" /></div>
+      <div className="photo-gallery"><div className="gallery-stage photo-placeholder"><PhotoLoader /></div></div>
       <TextLines />
     </div>
   </Loading>;

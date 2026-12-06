@@ -8,9 +8,37 @@ export function Situation({ type }) {
   </span>;
 }
 
+export function PhotoLoader() {
+  return <span className="photo-loader" aria-hidden="true"><span /></span>;
+}
+
+function LoadingPhoto({ url, title, species }) {
+  const [state, setState] = useState("loading");
+  if (state === "failed") return <SpeciesFallback species={species} />;
+
+  async function reveal(event) {
+    const image = event.currentTarget;
+    try {
+      await image.decode();
+      setState("ready");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return <span className="photo-frame" aria-busy={state === "loading"}>
+    <img src={url} alt={title} loading="lazy" decoding="async" onLoad={reveal}
+      onError={() => setState("failed")} />
+    {state === "loading" && <PhotoLoader />}
+  </span>;
+}
+
+function SpeciesFallback({ species }) {
+  return <span role="img" aria-label={speciesNames[species]}>{species === "DOG" ? "🐶" : "🐱"}</span>;
+}
+
 export function PetPhoto({ url, title, species }) {
-  const [failedUrl, setFailedUrl] = useState(null);
-  if (!url || url === failedUrl) return <span role="img" aria-label={speciesNames[species]}>{species === "DOG" ? "🐶" : "🐱"}</span>;
-  return <img src={url} alt={title} loading="lazy" onError={() => setFailedUrl(url)} />;
+  return url ? <LoadingPhoto key={url} url={url} title={title} species={species} />
+    : <SpeciesFallback species={species} />;
 }
 

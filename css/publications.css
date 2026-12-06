@@ -196,3 +196,32 @@ html:has(.detail-dialog[open]) {
 .publication-detail-page:focus {
   outline: none;
 }
+
+.photo-frame, .photo-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+}
+
+.photo-frame { width: 100%; height: 100%; min-height: 0; min-width: 0; }
+.photo-frame img { display: block; font-size: 1rem; }
+.photo-frame[aria-busy="true"] img { opacity: 0; }
+.map-preview .photo-frame { flex: 0 0 3.5rem; width: 3.5rem; height: 3.5rem; }
+.photo-loader {
+  position: absolute;
+  width: min(2.75rem, 65%);
+  aspect-ratio: 1;
+  background: var(--color-sage);
+  mask: url("/paw.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+.photo-loader > span { display: block; height: 100%; background: var(--color-teal); }
+@media (prefers-reduced-motion: no-preference) {
+  .photo-loader > span { animation: paw-fill 1.35s ease-in-out infinite; }
+  @keyframes paw-fill {
+    0% { clip-path: inset(100% 0 0); }
+    75%, 100% { clip-path: inset(0); }
+  }
+}
+
