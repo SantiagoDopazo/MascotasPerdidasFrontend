@@ -97,8 +97,7 @@ function renderFotos() {
 
   const total = fotos.length + pendingPhotoCount();
   const botonAgregar = total < MAX_FOTOS
-    ? `<button type="button" class="photo-add" id="btn-agregar-foto">
-         <span class="photo-add-icon">📷</span>
+    ? `<button type="button" class="photo-add" id="btn-agregar-foto" aria-describedby="error-fotos">
          <span>${total ? "Agregar más" : "Elegí o arrastrá fotos"}</span>
          <small>${total} / ${MAX_FOTOS}</small>
        </button>`
@@ -146,8 +145,9 @@ uploader.addEventListener("drop", (e) => agregarFotos([...e.dataTransfer.files])
 function actualizarSegunEstado() {
   const encontrado = form.estado.value === "encontrado";
   document.getElementById("nombre-opcional").hidden = !encontrado;
-  document.getElementById("nombre").placeholder = encontrado ? "Si tiene chapita o no lo sabés, dejalo vacío" : "Ej: Toby";
-  document.getElementById("zona-label").textContent = encontrado ? "¿Dónde la encontraste?" : "¿Dónde se perdió?";
+  document.getElementById("nombre").placeholder = encontrado ? "Si lo conocés" : "Ej: Toby";
+  form.nombre.required = !encontrado;
+  if (encontrado) mostrarError("nombre", "");
 }
 
 form.querySelectorAll('input[name="estado"]').forEach(radio =>
@@ -165,8 +165,19 @@ descripcion.addEventListener("input", actualizarContador);
 function mostrarError(campo, mensaje) {
   document.getElementById(`error-${campo}`).textContent = mensaje;
   const input = document.getElementById(campo);
-  if (input) input.classList.toggle("input-error", Boolean(mensaje));
+  if (input) {
+    input.classList.toggle("input-error", Boolean(mensaje));
+    input.setAttribute("aria-invalid", String(Boolean(mensaje)));
+  }
 }
+
+form.addEventListener("input", event => {
+  const field = event.target;
+  if (field.getAttribute("aria-invalid") !== "true" || !field.validity?.valid) return;
+  if (field.id === "zona" || !field.value.trim()) return;
+  if (field.id === "descripcion" && field.value.trim().length < 10) return;
+  mostrarError(field.id, "");
+});
 
 function leerFormulario() {
   return {
@@ -182,9 +193,12 @@ function leerFormulario() {
 function validar(datos) {
   const errores = {
     nombre: datos.estado === "perdido" && !datos.nombre ? "Ingresá el nombre de tu mascota." : "",
+    tamano: form.tamano.value ? "" : "Elegí el tamaño de la mascota.",
+    colores: form.colores.value.trim() ? "" : "Indicá los colores de la mascota.",
+    descripcion: datos.descripcion.length < 10 ? "Escribí al menos 10 caracteres." : "",
+    fecha: !fecha.value ? "Elegí la fecha del hecho." : fecha.validity.rangeOverflow ? "Elegí hoy o una fecha anterior." : "",
     zona: !datos.zoneId ? "Elegí un barrio o localidad de la lista." : "",
     ubicacion: locationPoint ? "" : "Marcá en el mapa el lugar del hecho.",
-    descripcion: datos.descripcion.length < 10 ? "Contá un poco más (mínimo 10 caracteres)." : "",
     fotos: datos.fotos.length === 0 ? "Subí al menos una foto." : ""
   };
   Object.entries(errores).forEach(([campo, msg]) => mostrarError(campo, msg));
@@ -192,9 +206,9 @@ function validar(datos) {
   // Lleva la pantalla al primer error
   const primero = Object.keys(errores).find(campo => errores[campo]);
   if (primero) {
-    const destino = primero === "fotos" ? uploader : document.getElementById(primero);
+    const destino = primero === "fotos" ? document.getElementById("btn-agregar-foto") : document.getElementById(primero);
     destino.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (primero !== "fotos") destino.focus({ preventScroll: true });
+    destino.focus({ preventScroll: true });
   }
   return !primero;
 }
@@ -215,11 +229,6 @@ form.addEventListener("submit", async (e) => {
     date: fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
     distinctiveMarks: form.marcas.value.trim(), ...locationPoint
   };
-  if (!publication.colors) {
-    form.colores.focus();
-    mensaje.textContent = "Indicá los colores de la mascota.";
-    return;
-  }
   enviando = true;
   btnEnviar.disabled = true;
   btnEnviar.textContent = "Publicando...";

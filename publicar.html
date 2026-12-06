@@ -37,112 +37,67 @@
 
   <main>
     <!-- ============ ENCABEZADO ============ -->
-    <section class="page-header">
+    <section class="page-header publication-heading">
       <div class="container">
         <h1 id="titulo-pagina">Publicar mascota</h1>
-        <p id="subtitulo-pagina">Completá los datos para que la comunidad pueda ayudarte.</p>
+        <p id="subtitulo-pagina">Para publicar necesitás al menos una foto y la ubicación del hecho.</p>
       </div>
     </section>
 
-    <section class="section-tight">
+    <section class="section-tight publication-body">
       <div class="container container-narrow">
 
         <!-- Se muestra si la publicación no existe o no es tuya -->
         <div class="panel estado-vacio" id="estado-error" hidden>
-          <div class="step-icon">🐾</div>
           <h2 id="estado-error-texto"></h2>
           <a href="perfil.html" class="btn">Ir a mis publicaciones</a>
         </div>
 
         <form id="form-publicacion" class="panel publicar-form" novalidate>
 
-          <!-- 1. Estado -->
           <fieldset class="form-section">
             <legend>¿Qué pasó?</legend>
-            <div class="option-cards">
-              <label class="option-card">
-                <input type="radio" name="estado" value="perdido" checked>
-                <span class="option-card-body">
-                  <span class="option-card-icon">😢</span>
-                  <strong>Perdí una mascota</strong>
-                  <small>Busco a mi mascota</small>
-                </span>
-              </label>
-              <label class="option-card">
-                <input type="radio" name="estado" value="encontrado">
-                <span class="option-card-body">
-                  <span class="option-card-icon">🤗</span>
-                  <strong>Encontré una mascota</strong>
-                  <small>Busco a su familia</small>
-                </span>
-              </label>
-            </div>
+            <div class="publication-choices">
+                <label><input type="radio" name="estado" value="perdido" checked> Perdí una mascota</label>
+                <label><input type="radio" name="estado" value="encontrado"> Encontré una mascota</label>
+              </div>
           </fieldset>
 
-          <!-- 2. Datos de la mascota -->
           <fieldset class="form-section">
-            <legend>Datos de la mascota</legend>
-
-            <div class="form-group">
-              <span class="form-label">Tipo</span>
-              <div class="option-pills">
-                <label class="option-pill">
-                  <input type="radio" name="tipo" value="perro" checked>
-                  <span>🐶 Perro</span>
-                </label>
-                <label class="option-pill">
-                  <input type="radio" name="tipo" value="gato">
-                  <span>🐱 Gato</span>
-                </label>
+            <legend>La mascota</legend>
+            <fieldset class="species-choice"><legend>Especie</legend>
+              <div class="publication-choices">
+                <label><input type="radio" name="tipo" value="perro" checked> Perro</label>
+                <label><input type="radio" name="tipo" value="gato"> Gato</label>
               </div>
-            </div>
-
+            </fieldset>
             <div class="form-row">
               <div class="form-group">
                 <label for="nombre">Nombre <span class="label-opcional" id="nombre-opcional" hidden>(opcional)</span></label>
-                <input type="text" id="nombre" name="nombre" maxlength="40" placeholder="Ej: Toby">
+                <input type="text" id="nombre" aria-describedby="error-nombre" name="nombre" maxlength="40" placeholder="Ej: Toby">
                 <small class="form-error" id="error-nombre"></small>
-              </div>
-
-              <div class="form-group">
-                <label for="zona" id="zona-label">¿Dónde se perdió?</label>
-                <div id="zone-picker"></div>
-                <small class="form-error" id="error-zona"></small>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="fecha">Fecha del hecho</label>
-                <input type="date" id="fecha" required>
               </div>
               <div class="form-group">
                 <label for="tamano">Tamaño</label>
-                <select id="tamano" required><option value="">Elegí el tamaño</option><option value="SMALL">Pequeño</option><option value="MEDIUM">Mediano</option><option value="LARGE">Grande</option></select>
+                <select id="tamano" required aria-describedby="error-tamano"><option value="">Elegí el tamaño</option><option value="SMALL">Pequeño</option><option value="MEDIUM">Mediano</option><option value="LARGE">Grande</option></select>
+                <small class="form-error" id="error-tamano"></small>
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label for="colores">Colores</label>
-                <input id="colores" maxlength="150" required>
+                <input id="colores" maxlength="150" required aria-describedby="error-colores">
+                <small class="form-error" id="error-colores"></small>
               </div>
               <div class="form-group">
                 <label for="marcas">Señas particulares (opcional)</label>
                 <input id="marcas" maxlength="250">
               </div>
             </div>
-            <div class="form-group" id="ubicacion" tabindex="-1">
-              <span class="form-label" id="map-title">Ubicación del hecho</span>
-              <p id="map-help" class="form-hint">Tocá el lugar en el mapa. También podés moverlo con las flechas y marcar el centro.</p>
-              <div class="location-map skeleton" aria-busy="true" id="location-map" role="region" aria-labelledby="map-title" aria-describedby="map-help"></div>
-              <button type="button" class="btn btn-outline" id="map-center" disabled>Marcar el centro del mapa</button>
-              <small id="map-status" role="status">Cargando el mapa…</small>
-              <small class="form-error" id="error-ubicacion" role="alert"></small>
-            </div>
             <div class="form-group">
               <label for="descripcion">Descripción</label>
-              <textarea id="descripcion" name="descripcion" rows="4" maxlength="500"
-                placeholder="Color, tamaño, raza, collar, señas particulares, cómo se comporta..."></textarea>
+              <textarea id="descripcion" name="descripcion" rows="3" required minlength="10" aria-describedby="error-descripcion contador-descripcion" maxlength="500"
+                placeholder="Por ejemplo, si llevaba collar o cómo se acercó."></textarea>
               <div class="form-help-row">
                 <small class="form-error" id="error-descripcion"></small>
                 <small class="char-count" id="contador-descripcion">0 / 500</small>
@@ -150,12 +105,34 @@
             </div>
           </fieldset>
 
+          <fieldset class="form-section">
+            <legend>Cuándo y dónde</legend>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fecha">Fecha del hecho</label>
+                <input type="date" id="fecha" required aria-describedby="error-fecha">
+                <small class="form-error" id="error-fecha"></small>
+              </div>
+              <div class="form-group">
+                <label for="zona">Barrio o localidad</label>
+                <div id="zone-picker"></div>
+                <small class="form-error" id="error-zona"></small>
+              </div>
+            </div>
+            <div class="form-group" id="ubicacion" tabindex="-1" aria-describedby="error-ubicacion">
+              <span class="form-label" id="map-title">Marcá el lugar en el mapa</span>
+              <p id="map-help" class="form-hint">Tocá el lugar en el mapa. También podés moverlo con las flechas y marcar el centro.</p>
+              <div class="location-map skeleton" aria-busy="true" id="location-map" role="region" aria-labelledby="map-title" aria-describedby="map-help"></div>
+              <button type="button" class="btn btn-outline" id="map-center" disabled>Marcar el centro del mapa</button>
+              <small id="map-status" role="status">Cargando el mapa…</small>
+              <small class="form-error" id="error-ubicacion" role="alert"></small>
+            </div>
+          </fieldset>
           <!-- 3. Fotos -->
           <fieldset class="form-section">
             <legend>Fotos</legend>
             <p class="form-hint">
-              Subí hasta 10 fotos, en cualquier formato. La primera es la portada.
-              Fotos claras de la cara y el cuerpo ayudan al reconocimiento con IA.
+              Subí entre 1 y 10 fotos. La primera será la portada.
             </p>
 
             <div class="photo-uploader" id="photo-uploader">

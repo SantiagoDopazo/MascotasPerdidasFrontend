@@ -29,95 +29,27 @@
   color: var(--color-teal-dark);
 }
 
-/* Tarjetas grandes para elegir perdido / encontrado */
-.option-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
 
-.option-card,
-.option-pill {
-  position: relative;
-}
-
-.publicar-form .option-card input,
-.publicar-form .option-pill input {
-  inset: 0;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: 0;
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.option-card-body {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+.page-header.publication-heading { padding-block: 1.25rem; }
+.section-tight.publication-body { padding-top: 1.25rem; }
+.publication-heading .container { max-width: 780px; }
+.species-choice { border: 0; min-width: 0; }
+.species-choice legend { margin-bottom: .35rem; font-size: 1rem; }
+.publication-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.publication-choices label {
+  display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
-  padding: 1.25rem 1rem;
-  border: 2px solid var(--color-sage);
-  border-radius: var(--radius);
-  text-align: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .4rem .8rem;
+  border: 1px solid var(--color-sage);
+  border-radius: .65rem;
   cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
-
-.option-card-body:hover {
-  border-color: var(--color-teal-light);
-}
-
-.option-card-icon {
-  font-size: 2rem;
-}
-
-.option-card-body small {
-  color: var(--color-text-soft);
-}
-
-.option-card input:checked + .option-card-body {
-  border-color: var(--color-teal);
-  background-color: var(--color-mint);
-  box-shadow: 0 0 0 3px rgba(2, 117, 120, 0.12);
-}
-
-.option-card input:focus-visible + .option-card-body,
-.option-pill input:focus-visible + span {
-  outline: 3px solid var(--color-sky);
-  outline-offset: 2px;
-}
-
-/* Pastillas para elegir perro / gato */
-.option-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.option-pill span {
-  display: inline-block;
-  padding: 0.55rem 1.3rem;
-  border: 2px solid var(--color-sage);
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
-}
-
-.option-pill span:hover {
-  border-color: var(--color-teal-light);
-}
-
-.option-pill input:checked + span {
-  background-color: var(--color-teal);
-  border-color: var(--color-teal);
-  color: var(--color-white);
-}
+.publication-choices label:has(:checked) { border-color: var(--color-teal); background: var(--color-mint); }
+.publication-choices label:focus-within { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+.publication-choices input { accent-color: var(--color-teal); }
+.publicar-form .form-error:empty { display: none; }
 
 /* Carga de fotos */
 .photo-uploader {
@@ -206,10 +138,6 @@
 .photo-add:hover {
   border-color: var(--color-teal);
   background-color: var(--color-mint);
-}
-
-.photo-add-icon {
-  font-size: 1.6rem;
 }
 
 .photo-add small {
