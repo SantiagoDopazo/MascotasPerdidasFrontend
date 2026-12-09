@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
 import PublicationComments from "./PublicationComments.jsx";
+import ContactAuthor from "../chat/ContactAuthor.jsx";
 import PhotoGallery from "./PhotoGallery.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
 import { detailUrl } from "./public-api.js";
@@ -42,6 +43,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
           {p.colors && <><dt>Colores</dt><dd>{p.colors}</dd></>}
           {p.distinctiveMarks && <><dt>Señas particulares</dt><dd>{p.distinctiveMarks}</dd></>}
         </dl>
+        <ContactAuthor key={id} publication={p} />
         <SharePublication publication={p} />
       </div>
       <PublicationComments id={id} />
