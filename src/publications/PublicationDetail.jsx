@@ -39,6 +39,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
           </>}
           <dt>Fecha del hecho</dt><dd><time dateTime={p.date}>{dateFormat.format(new Date(p.date))}</time></dd>
           <dt>Publicado por</dt><dd>{p.author.username}</dd>
+          {p.contact && <><dt>Contacto</dt><dd className="publication-contact">{p.contact}</dd></>}
           {p.size && <><dt>Tamaño</dt><dd>{sizeNames[p.size]}</dd></>}
           {p.colors && <><dt>Colores</dt><dd>{p.colors}</dd></>}
           {p.distinctiveMarks && <><dt>Señas particulares</dt><dd>{p.distinctiveMarks}</dd></>}
