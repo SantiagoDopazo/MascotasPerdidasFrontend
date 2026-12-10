@@ -1,5 +1,5 @@
 import { unreadCount } from "../notifications/api.js";
-import { cerrarSesion, usuarioActual } from "../auth/session.js";
+import { cerrarSesion, irAlLogin, usuarioActual } from "../auth/session.js";
 
 // Piezas de interfaz compartidas por todas las páginas:
 // navbar según la sesión, tarjetas de publicación, diálogo de confirmación y avisos.
@@ -15,10 +15,7 @@ export function escapar(texto) {
 // Si es visitante, lo manda al login y después lo trae de vuelta.
 export function requerirSesion() {
   const usuario = usuarioActual();
-  if (!usuario) {
-    const paginaActual = location.pathname.split("/").pop() + location.search;
-    location.replace(`login.html?volver=${encodeURIComponent(paginaActual)}`);
-  }
+  if (!usuario) irAlLogin();
   return usuario;
 }
 

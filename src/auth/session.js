@@ -1,12 +1,30 @@
-export const SESSION = "mascotas.auth";
+import { readSession, SESSION, storeSession } from "./session-storage.js";
 
 function session() {
-  return JSON.parse(sessionStorage.getItem(SESSION) || "null");
+  return readSession(SESSION);
 }
+
+// Otra pestaña puede iniciar o cerrar sesión mientras esta vista sigue abierta.
+const initialSession = session()?.refreshToken;
+function syncSession() {
+  if (session()?.refreshToken !== initialSession) location.reload();
+}
+window.addEventListener("storage", event => {
+  if (event.key === SESSION || event.key === null) syncSession();
+});
+window.addEventListener("pageshow", event => { if (event.persisted) syncSession(); });
 
 export function usuarioActual() {
   const user = session()?.user;
   return user && { id: user.id, email: user.email, nombreUsuario: user.username, rol: user.role };
+}
+
+let goingToLogin = false;
+export function irAlLogin() {
+  if (goingToLogin) return;
+  goingToLogin = true;
+  const volver = location.pathname.split("/").pop() + location.search;
+  location.replace("login.html?volver=" + encodeURIComponent(volver));
 }
 
 async function request(url, options, errors = {}) {
@@ -57,39 +75,52 @@ export async function iniciarSesion(email, password) {
   const auth = await postJson("/api/auth/login", { email, password }, {
     401: "Email o contraseña incorrectos.", 403: "Confirmá tu correo antes de iniciar sesión. Revisá también la carpeta de spam."
   });
-  sessionStorage.setItem(SESSION, JSON.stringify(auth));
+  storeSession(auth);
 }
 
 export function cerrarSesion() {
   const auth = session();
-  sessionStorage.removeItem(SESSION);
+  storeSession(null);
   if (auth) fetch("/api/auth/logout", { method: "POST", keepalive: true,
     headers: { Authorization: "Bearer " + auth.token } }).catch(() => {});
 }
 
-let renewal;
+const renewals = new Map();
 export async function authenticated(url, options = {}, errors = {}) {
   const auth = session();
   const expired = "La sesión venció. Volvé a iniciar sesión.";
   if (!auth) throw new Error(expired);
+  if (auth.refreshToken !== initialSession) {
+    syncSession();
+    throw new Error("La sesión cambió en otra pestaña.");
+  }
   const send = token => request(url, { ...options, headers: { ...options.headers, Authorization: "Bearer " + token } }, errors);
   try {
     return await send(auth.token);
   } catch (error) {
     if (error.status !== 401) throw error;
   }
-  renewal ??= request("/api/auth/refresh", {
-    method: "POST", body: new URLSearchParams({ refreshToken: auth.refreshToken })
-  }, { 401: expired }).finally(() => { renewal = null; });
+  const current = session();
+  if (!current || current.refreshToken !== auth.refreshToken) throw new Error(expired);
+  if (current.token !== auth.token) return send(current.token);
+  if (!renewals.has(auth.refreshToken)) {
+    const renewal = request("/api/auth/refresh", {
+      method: "POST", body: new URLSearchParams({ refreshToken: auth.refreshToken })
+    }, { 401: expired, 403: expired }).finally(() => renewals.delete(auth.refreshToken));
+    renewals.set(auth.refreshToken, renewal);
+  }
   let renewed;
   try {
-    renewed = await renewal;
+    renewed = await renewals.get(auth.refreshToken);
   } catch (error) {
-    if (error.status === 401) sessionStorage.removeItem(SESSION);
+    if ([401, 403].includes(error.status) && session()?.refreshToken === auth.refreshToken) {
+      storeSession(null);
+      irAlLogin();
+    }
     throw error;
   }
   if (session()?.refreshToken !== auth.refreshToken) throw new Error(expired);
-  sessionStorage.setItem(SESSION, JSON.stringify(renewed));
+  storeSession(renewed);
   return send(renewed.token);
 }
 
