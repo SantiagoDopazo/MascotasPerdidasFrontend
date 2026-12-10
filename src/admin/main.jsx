@@ -5,22 +5,20 @@ import ZoneCatalog from "../zones/admin.jsx";
 import CreateAdministrator from "./CreateAdministrator.jsx";
 import "./layout.css";
 
+const sections = [
+  { id: "reportes", label: "Reportes", description: "Revisar publicaciones reportadas", Page: ReportInbox },
+  { id: "zonas", label: "Zonas", description: "Países, provincias y divisiones territoriales", href: "zonas.html", Page: ZoneCatalog },
+  { id: "administradores", label: "Administradores", description: "Crear cuentas con permisos de administración", Page: CreateAdministrator },
+];
+
 function AdminHome() {
   return <>
     <h1>Administración</h1>
     <nav aria-label="Secciones de administración" className="admin-sections">
-      <a href="administracion.html?vista=reportes">
-        <span><strong>Reportes</strong><small>Revisar publicaciones reportadas</small></span>
+      {sections.map(({ id, href, label, description }) => <a key={id} href={href ?? `administracion.html?vista=${id}`}>
+        <span><strong>{label}</strong><small>{description}</small></span>
         <span className="admin-chevron" aria-hidden="true" />
-      </a>
-      <a href="zonas.html">
-        <span><strong>Zonas</strong><small>Países, provincias y divisiones territoriales</small></span>
-        <span className="admin-chevron" aria-hidden="true" />
-      </a>
-      <a href="administracion.html?vista=administradores">
-        <span><strong>Administradores</strong><small>Crear cuentas con permisos de administración</small></span>
-        <span className="admin-chevron" aria-hidden="true" />
-      </a>
+      </a>)}
     </nav>
   </>;
 }
@@ -28,11 +26,7 @@ function AdminHome() {
 const user = requerirSesion();
 if (user) {
   const view = location.pathname.endsWith("/zonas.html") ? "zonas" : new URLSearchParams(location.search).get("vista");
-  const sections = new Map([
-    ["reportes", ["Reportes", <ReportInbox />]],
-    ["zonas", ["Zonas", <ZoneCatalog />]],
-    ["administradores", ["Administradores", <CreateAdministrator />]],
-  ]);
+  const section = sections.find(item => item.id === view);
   let page = <AdminHome />;
   if (user.rol !== "ADMIN") {
     page = <>
@@ -40,13 +34,13 @@ if (user) {
       <p>Necesitás permisos de administración para entrar.</p>
       <a href="publicaciones.html">Volver a Publicaciones</a>
     </>;
-  } else if (sections.has(view)) {
-    const [label, content] = sections.get(view);
+  } else if (section) {
+    const { label, Page } = section;
     page = <>
       <nav aria-label="Ruta de navegación" className="admin-breadcrumb">
         <a href="administracion.html">Administración</a><span aria-hidden="true">/</span><span aria-current="page">{label}</span>
       </nav>
-      {content}
+      <Page />
     </>;
   }
   createRoot(document.getElementById("admin-app")).render(page);

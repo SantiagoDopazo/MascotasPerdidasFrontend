@@ -1,4 +1,5 @@
 import { iniciarSesion, registrarUsuario, usuarioActual } from "./session.js";
+import { errorDeAlta } from "./field-error.js";
 
 const form = document.querySelector(".auth-form");
 const campos = form.elements;
@@ -16,20 +17,16 @@ function paginaDeVuelta() {
 if (usuarioActual()) location.replace(paginaDeVuelta());
 
 function errorDeCampo(input) {
-  const valor = input.value;
-  switch (input.name) {
-    case "username":
-      return valor.trim().length < input.minLength ? `Ingresá un nombre de al menos ${input.minLength} caracteres.` : "";
-    case "email":
-      if (!valor.trim()) return "Ingresá tu email.";
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim()) ? "" : "Ingresá un email válido.";
-    case "password":
-      if (!valor) return "Ingresá tu contraseña.";
-      return valor.length < input.minLength ? `Usá al menos ${input.minLength} caracteres.` : "";
-    case "password2":
-      if (!valor) return "Repetí tu contraseña.";
-      return valor !== campos.password.value ? "Las contraseñas no coinciden." : "";
+  if (input === campos.password2) {
+    if (!input.value) return "Repetí tu contraseña.";
+    return input.value !== campos.password.value ? "Las contraseñas no coinciden." : "";
   }
+  if (esRegistro) return errorDeAlta(input);
+  if (input === campos.password) return input.value ? "" : "Ingresá tu contraseña.";
+  if (!input.value.trim()) return "Ingresá tu email.";
+  // Admitir también direcciones aceptadas por el registro anterior.
+  const formatoAnterior = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return input.validity.typeMismatch && !formatoAnterior.test(input.value.trim()) ? "Ingresá un email válido." : "";
 }
 
 const inputs = [...form.querySelectorAll("input")];

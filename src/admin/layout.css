@@ -21,5 +21,5 @@
   border: 1px solid var(--color-sage);
   border-radius: var(--radius);
 }
-.admin-account-form small { color: var(--color-text-soft); }
+.admin-account-form small:not(.form-error) { color: var(--color-text-soft); }
 

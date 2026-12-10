@@ -1,34 +1,30 @@
 import { useState } from "react";
 import { authenticated } from "../auth/session.js";
-
-function validate(input) {
-  let message = "";
-  if (input.name === "username" && input.value.trim().length < 3) {
-    message = "Ingresá un nombre de usuario de al menos 3 caracteres.";
-  }
-  if (input.name === "password") {
-    if (!input.value.trim()) message = "Ingresá una contraseña.";
-    else if (new TextEncoder().encode(input.value).length > 72) {
-      message = "Acortá la contraseña. Con tildes o emojis, el límite puede ser menor a 72 caracteres.";
-    }
-  }
-  input.setCustomValidity(message);
-}
+import { errorDeAlta } from "../auth/field-error.js";
 
 export default function CreateAdministrator() {
   const [saving, setSaving] = useState(false);
   const [visible, setVisible] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget;
     if (saving) return;
     const { username, email, password } = form.elements;
-    validate(username);
-    validate(password);
-    if (!form.reportValidity()) return;
+    const errors = {};
+    for (const input of [username, email, password]) {
+      const message = errorDeAlta(input);
+      if (message) errors[input.name] = message;
+    }
+    setFieldErrors(errors);
+    const [firstInvalid] = Object.keys(errors);
+    if (firstInvalid) {
+      requestAnimationFrame(() => form.elements[firstInvalid].focus());
+      return;
+    }
 
     setSaving(true);
     setSuccess("");
@@ -54,7 +50,11 @@ export default function CreateAdministrator() {
   }
 
   function edit(event) {
-    validate(event.target);
+    const input = event.target;
+    if (fieldErrors[input.name]) {
+      const message = errorDeAlta(input);
+      setFieldErrors(current => ({ ...current, [input.name]: message }));
+    }
     setError(null);
     setSuccess("");
   }
@@ -62,30 +62,34 @@ export default function CreateAdministrator() {
   return <>
     <h1>Crear administrador</h1>
     <p>La nueva cuenta podrá moderar reportes, gestionar zonas y crear otros administradores.</p>
-    <form className="auth-form admin-account-form" onSubmit={submit} onInput={edit}>
+    <form className="auth-form admin-account-form" noValidate onSubmit={submit} onInput={edit}>
       <div className="form-group">
         <label htmlFor="admin-username">Nombre de usuario</label>
         <input id="admin-username" name="username" autoComplete="section-newadmin username" required
-          minLength={3} maxLength={30} readOnly={saving} aria-describedby="admin-username-hint" />
+          minLength={3} maxLength={30} readOnly={saving} aria-invalid={Boolean(fieldErrors.username)}
+          aria-describedby="admin-username-hint admin-username-error" />
         <small id="admin-username-hint">Entre 3 y 30 caracteres.</small>
+        <small className="form-error" id="admin-username-error">{fieldErrors.username}</small>
       </div>
       <div className="form-group">
         <label htmlFor="admin-email">Email</label>
         <input id="admin-email" name="email" type="email" autoComplete="section-newadmin email" required
-          maxLength={150} readOnly={saving} />
+          maxLength={150} readOnly={saving} aria-invalid={Boolean(fieldErrors.email)} aria-describedby="admin-email-error" />
+        <small className="form-error" id="admin-email-error">{fieldErrors.email}</small>
       </div>
       <div className="form-group">
         <label htmlFor="admin-password">Contraseña</label>
         <div className="password-field">
           <input id="admin-password" name="password" type={visible ? "text" : "password"} required
             autoComplete="section-newadmin new-password" minLength={8} maxLength={72} readOnly={saving}
-            aria-describedby="admin-password-hint" />
+            aria-invalid={Boolean(fieldErrors.password)} aria-describedby="admin-password-hint admin-password-error" />
           <button type="button" className="toggle-password" aria-controls="admin-password"
             aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"} onClick={() => setVisible(!visible)}>
             {visible ? "Ocultar" : "Mostrar"}
           </button>
         </div>
         <small id="admin-password-hint">Entre 8 y 72 caracteres.</small>
+        <small className="form-error" id="admin-password-error">{fieldErrors.password}</small>
       </div>
       <button className="btn" disabled={saving} type="submit">{saving ? "Creando cuenta…" : "Crear administrador"}</button>
       <div role="alert" className="form-message form-message-error">{error?.message}
