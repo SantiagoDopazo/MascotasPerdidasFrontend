@@ -1,10 +1,12 @@
-import { iniciarSesion, registrarUsuario, usuarioActual } from "./session.js";
+import { iniciarSesion, reenviarConfirmacion, registrarUsuario, usuarioActual } from "./session.js";
 
 const form = document.querySelector(".auth-form");
 const campos = form.elements;
 const esRegistro = Boolean(campos.username);
 const botonEnviar = form.querySelector('[type="submit"]');
 const mensaje = document.getElementById("form-message");
+const estado = document.getElementById("auth-status");
+const reenviar = document.getElementById("resend-confirmation");
 const enlaceAlternativo = document.querySelector(".auth-switch a");
 enlaceAlternativo.search = location.search;
 
@@ -42,6 +44,8 @@ function validar(input) {
 
 // Mientras se corrige, actualizar solo los errores que ya se mostraron.
 form.addEventListener("input", () => {
+  if (reenviar) reenviar.hidden = true;
+  estado.textContent = "";
   for (const input of inputs) {
     if (input.getAttribute("aria-invalid") === "true") validar(input);
   }
@@ -62,6 +66,7 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   if (botonEnviar.disabled) return;
   mensaje.textContent = "";
+  estado.textContent = "";
   inputs.forEach(validar);
   const invalido = form.querySelector('[aria-invalid="true"]');
   if (invalido) {
@@ -71,19 +76,30 @@ form.addEventListener("submit", async event => {
 
   const etiqueta = botonEnviar.textContent;
   botonEnviar.disabled = true;
-  botonEnviar.textContent = esRegistro ? "Creando cuenta…" : "Ingresando…";
+  const esReenvio = reenviar && event.submitter === reenviar;
+  if (reenviar) reenviar.disabled = true;
+  if (!esReenvio) botonEnviar.textContent = esRegistro ? "Creando cuenta…" : "Ingresando…";
   const email = campos.email.value.trim().toLowerCase();
   const password = campos.password.value;
   try {
     if (esRegistro) {
       await registrarUsuario(campos.username.value.trim(), email, password);
-      location.replace(enlaceAlternativo.href);
+      form.reset();
+      form.hidden = true;
+      estado.textContent = `Te enviamos un enlace a ${email}. Abrilo para confirmar tu cuenta. Si no lo encontrás, revisá la carpeta de spam.`;
+      estado.focus();
+    } else if (esReenvio) {
+      await reenviarConfirmacion(email, password);
+      estado.textContent = "Revisá tu correo y usá el último enlace que recibiste.";
     } else {
       await iniciarSesion(email, password);
       location.replace(paginaDeVuelta());
     }
   } catch (error) {
     mensaje.textContent = error.message;
+    if (reenviar && error.status === 403) reenviar.hidden = false;
+  } finally {
+    if (reenviar) reenviar.disabled = false;
     botonEnviar.textContent = etiqueta;
     botonEnviar.disabled = false;
   }

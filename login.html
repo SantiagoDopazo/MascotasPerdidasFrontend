@@ -18,6 +18,7 @@
     <section class="auth-card">
       <h1>Iniciar sesión</h1>
 
+      <p id="auth-status" role="status"></p>
       <form id="form-login" class="auth-form" method="post" novalidate>
         <div class="form-group">
           <label for="email">Email</label>
@@ -37,6 +38,7 @@
         <p class="form-message form-message-error" id="form-message" role="alert"></p>
 
         <button type="submit" class="btn btn-lg btn-block">Iniciar sesión</button>
+        <button type="submit" id="resend-confirmation" class="btn" hidden>Reenviar correo de confirmación</button>
       </form>
 
       <p class="auth-switch">

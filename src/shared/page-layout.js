@@ -16,7 +16,7 @@ function header(page) {
     return `<a href="${href}"${current}>${label}</a>`;
   }
 
-  const isAuthForm = page === "login.html" || page === "registro.html";
+  const isAuthForm = ["login.html", "registro.html", "confirmar.html"].includes(page);
   return `<header class="navbar">
     <div class="container">
       ${brand}
@@ -46,3 +46,4 @@ export function renderPageLayout(html, page) {
     .replace(/<!-- site-footer(-compact)? -->/, (_, compact) =>
       `<footer class="footer"><div class="container">${compact ? compactFooter : fullFooter}</div></footer>`);
 }
+
