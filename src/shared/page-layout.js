@@ -1,7 +1,11 @@
-const brand = `<a href="index.html" class="logo">
-  <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><use href="/paw.svg#paw"></use></svg>
-  Mascotas Perdidas
-</a>`;
+import { readFileSync } from "node:fs";
+
+const paw = readFileSync(new URL("../../public/paw.svg", import.meta.url), "utf8");
+const footerPaw = '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><use href="#paw"></use></svg>';
+
+function brand(icon) {
+  return `<a href="index.html" class="logo">${icon} Mascotas Perdidas</a>`;
+}
 
 const guestActions = `<div class="nav-actions" data-sesion>
   <a href="login.html" class="btn btn-outline">Iniciar sesión</a>
@@ -19,14 +23,14 @@ function header(page) {
   const isAuthForm = ["login.html", "registro.html", "confirmar.html"].includes(page);
   return `<header class="navbar">
     <div class="container">
-      ${brand}
+      ${brand(paw)}
       <nav class="nav-menu" aria-label="Navegación principal">
         ${navLink("index.html", "Inicio")}
         ${navLink("publicaciones.html", "Publicaciones")}
       </nav>
       ${isAuthForm ? "" : guestActions}
     </div>
-  </header>`;
+  </header><template id="site-header-ready"></template>`;
 }
 
 const tagline = "Ayudamos a las mascotas a volver a casa";
@@ -36,7 +40,7 @@ const compactFooter = `<div class="footer-compact">
   ${socialLinks}
 </div>`;
 const fullFooter = `<div class="footer-top">
-  <div>${brand}<p class="footer-text">${tagline}.</p></div>
+  <div>${brand(footerPaw)}<p class="footer-text">${tagline}.</p></div>
   <div class="footer-social" hidden><span class="footer-social-title">Seguinos</span>${socialLinks}</div>
 </div>
 <div class="footer-bottom">© 2026 Mascotas Perdidas · Hecho con 🐾 para que vuelvan a casa</div>`;

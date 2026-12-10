@@ -35,14 +35,18 @@ export default defineConfig(({ mode }) => ({
           try { user = JSON.parse(sessionStorage.getItem(${JSON.stringify(SESSION)}))?.user; } catch {}
           (${renderSessionNavbar.toString()})(user);
         })()</script>`;
-        return html.replace("</header>", () => "</header>" + script);
+        return html.replace("</header>", () => script + "</header>");
       },
     },
     {
       name: "page-transitions",
-      // Chrome checks the destination's opt-in before its first render.
+      // Con HTML en streaming, esperar a que el menú de sesión esté completo.
       transformIndexHtml() {
         return [{
+          tag: "link",
+          attrs: { rel: "expect", href: "#site-header-ready", blocking: "render" },
+          injectTo: "head-prepend",
+        }, {
           tag: "style",
           children: "@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }",
           injectTo: "head-prepend",
