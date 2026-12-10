@@ -27,7 +27,7 @@ export default function ReportPublication({ id }) {
       await authenticated("/api/posts/" + id + "/reports", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ category, reason, details: details.trim() || null })
-      }, { 404: "Esta publicación ya no está disponible.", 400: "Revisá el motivo y la aclaración." });
+      }, { 404: "Esta publicación ya no está disponible.", 409: "Ya tenés un reporte pendiente para esta publicación.", 400: "Revisá el motivo y la aclaración." });
       setSent(true);
     } catch (err) { setError(err.message); }
     finally { setSending(false); }

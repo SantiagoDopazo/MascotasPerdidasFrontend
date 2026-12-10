@@ -64,9 +64,9 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
           {p.contactPhone && <PublicationContact contact={p.contactPhone} />}
           {p.contactEmail && <PublicationContact contact={p.contactEmail} />}
           {p.contact && <PublicationContact contact={p.contact} />}
-          <ContactAuthor key={id} publication={p} />
+          <ContactAuthor publication={p} />
           <SharePublication publication={p} />
-          <ReportPublication key={id} id={id} />
+          <ReportPublication id={id} />
         </div>
       </div>
       <PublicationComments id={id} />
