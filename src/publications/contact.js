@@ -1,6 +1,6 @@
 export function emailLink(value) {
   const email = /^([^\s@<>,;:"\\]+)@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i.exec(value?.trim() || "");
-  return email && { href: "mailto:" + encodeURIComponent(email[1]) + "@" + email[2], label: "Enviar email" };
+  return email && { href: "mailto:" + encodeURIComponent(email[1]) + "@" + email[2], label: "Mail" };
 }
 
 export function internationalPhone(value) {
@@ -11,7 +11,7 @@ export function internationalPhone(value) {
 export function contactLink(value) {
   const number = internationalPhone(value);
   return number
-    ? { href: "https://wa.me/" + number.slice(1), label: "Abrir WhatsApp" }
+    ? { href: "https://wa.me/" + number.slice(1), label: "Celular" }
     : emailLink(value);
 }
 
