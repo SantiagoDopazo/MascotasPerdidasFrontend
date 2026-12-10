@@ -34,12 +34,29 @@ function postJson(url, data, errors) {
 
 export function registrarUsuario(username, email, password) {
   return postJson("/api/auth/register", { username, email, password }, {
-    400: "Revisá los datos de registro.", 409: "El email o el nombre de usuario ya está registrado."
+    400: "Revisá los datos de registro.", 409: "El email o el nombre de usuario ya está registrado.",
+    503: "No pudimos enviar el correo. Volvé a intentar el registro."
+  });
+}
+
+export function confirmarCorreo(token) {
+  return postJson("/api/auth/confirm", { token }, {
+    400: "El enlace ya se usó, venció o es inválido. Si todavía no confirmaste tu cuenta, pedí otro desde Iniciar sesión."
+  });
+}
+
+export function reenviarConfirmacion(email, password) {
+  return postJson("/api/auth/resend-confirmation", { email, password }, {
+    401: "Email o contraseña incorrectos.",
+    429: "Esperá un minuto desde el último envío para pedir otro correo.",
+    503: "No pudimos enviar el correo. Volvé a intentar."
   });
 }
 
 export async function iniciarSesion(email, password) {
-  const auth = await postJson("/api/auth/login", { email, password }, { 401: "Email o contraseña incorrectos." });
+  const auth = await postJson("/api/auth/login", { email, password }, {
+    401: "Email o contraseña incorrectos.", 403: "Confirmá tu correo antes de iniciar sesión. Revisá también la carpeta de spam."
+  });
   sessionStorage.setItem(SESSION, JSON.stringify(auth));
 }
 
