@@ -21,6 +21,7 @@ async function request(url, options, errors = {}) {
     error.status = response.status;
     throw error;
   }
+  if (response.headers.get("Content-Type")?.startsWith("image/")) return response.blob();
   const body = await response.text();
   return body ? JSON.parse(body) : null;
 }
