@@ -78,7 +78,7 @@ export default function PublicationFeed({ search }) {
       <details>
         <summary>Más filtros{extraFilters > 0 && ` (${extraFilters})`}</summary>
         <div className="filter-options">
-          <label>Especie<select name="species" value={filters.species} onChange={event => applyFilters(event.currentTarget.form)}>
+          <label>Tipo de animal<select name="species" value={filters.species} onChange={event => applyFilters(event.currentTarget.form)}>
             <option value="">Perros y gatos</option><option value="DOG">Perros</option><option value="CAT">Gatos</option>
           </select></label>
           <label>Situación<select name="type" value={filters.type} onChange={event => applyFilters(event.currentTarget.form)}>

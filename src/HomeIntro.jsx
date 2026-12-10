@@ -17,7 +17,7 @@ export default function HomeIntro() {
           <h2>¿Por qué usar Mascotas Perdidas?</h2>
           <ul className="check-list">
             <li>Publicá en pocos minutos</li>
-            <li>Buscá por zona, especie y situación</li>
+            <li>Buscá por zona, tipo de animal y situación</li>
             <li>Consultá los avisos en el mapa</li>
             <li>Gratis y colaborativo</li>
           </ul>
@@ -40,7 +40,7 @@ export default function HomeIntro() {
           <div className="step">
             <div className="step-icon">🔍</div>
             <h3>2. Buscá</h3>
-            <p>Filtrá por zona, especie y situación para encontrar avisos relevantes.</p>
+            <p>Filtrá por zona, tipo de animal y situación para encontrar avisos relevantes.</p>
           </div>
           <div className="step">
             <div className="step-icon">🏠</div>
