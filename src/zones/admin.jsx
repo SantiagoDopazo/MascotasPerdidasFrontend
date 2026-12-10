@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usuarioActual } from "../auth/session.js";
 import { listBranch, listTerritories } from "./api.js";
 import { matchesPlace } from "./search.js";
-import { catalogUrl, levels, placePath } from "./territories.js";
+import { ancestry, catalogUrl, levels, placePath } from "./territories.js";
 import TerritoryEditor from "./TerritoryEditor.jsx";
+import TerritoryList from "./TerritoryList.jsx";
 import "./admin.css";
 
 export default function ZoneCatalog() {
@@ -13,11 +14,21 @@ export default function ZoneCatalog() {
   const [query, setQuery] = useState("");
   const [global, setGlobal] = useState(false);
   const [all, setAll] = useState(null);
+  const [savedPlaces, setSavedPlaces] = useState(() => new Map());
+  const [catalogError, setCatalogError] = useState("");
   const [editing, setEditing] = useState(null);
   const [message, setMessage] = useState("");
   const pending = useRef(null);
   const params = new URLSearchParams(location.search);
   const parentId = params.get("dentro") || null;
+  // Un guardado confirmado tiene prioridad sobre una lectura que ya estaba en curso.
+  const byId = useMemo(() => {
+    const items = all ?? (branch ? [...branch.path, ...branch.children] : []);
+    const index = new Map(items.map(item => [item.id, item]));
+    savedPlaces.forEach(item => index.set(item.id, item));
+    return index;
+  }, [branch, all, savedPlaces]);
+  const places = useMemo(() => [...byId.values()], [byId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,10 +48,21 @@ export default function ZoneCatalog() {
     return pending.current;
   }
 
+  async function searchCatalog() {
+    setCatalogError("");
+    try { await loadAll(); }
+    catch (err) { setCatalogError(err.message); }
+  }
+
+  function changeScope() {
+    setGlobal(!global);
+    setQuery("");
+    setMessage("");
+    if (!global) searchCatalog();
+  }
+
   function saved(item) {
-    const replace = items => [...items.filter(p => p.id !== item.id), item];
-    setBranch(current => ({ ...current, children: replace(current.children).filter(p => p.parentId === parentId) }));
-    setAll(current => current && replace(current));
+    setSavedPlaces(current => new Map(current).set(item.id, item));
     setMessage((editing.id ? "Cambios guardados" : "Lugar agregado") + " · " + item.name);
     setEditing(null);
   }
@@ -50,7 +72,8 @@ export default function ZoneCatalog() {
     : <a href={"login.html?volver=" + encodeURIComponent("zonas.html" + location.search)}>Iniciar sesión</a>}</p>;
   if (!branch) return <p role="status">Cargando lugares…</p>;
 
-  const { path, children } = branch;
+  const children = places.filter(item => item.parentId === parentId && (parentId || item.kind === "COUNTRY"));
+  const path = ancestry(byId.get(parentId), byId);
   const parent = path.at(-1);
   const next = parent ? levels[parent.kind].next : "COUNTRY";
   const directLocalities = ["DISTRICT", "PROVINCE"].includes(parent?.kind);
@@ -58,9 +81,7 @@ export default function ZoneCatalog() {
   const onlyLocalities = children.length > 0 && children.every(item => item.kind === "LOCALITY");
   const kind = directLocalities && (selected === "LOCALITY" || (selected !== next && onlyLocalities)) ? "LOCALITY" : next;
   const level = levels[kind];
-  const places = all || [...path, ...children];
-  const byId = new Map(places.map(item => [item.id, item]));
-  const visible = (global ? all || [] : children.filter(item => item.kind === kind))
+  const visible = (global ? (all ? places : []) : children.filter(item => item.kind === kind))
     .filter(item => global ? query.trim() && matchesPlace(placePath(item, byId), query) : matchesPlace(item.name, query))
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
@@ -83,20 +104,12 @@ export default function ZoneCatalog() {
       {global ? "Buscar en todo el catálogo" : "Buscar en este nivel"}
       <input type="search" value={query} placeholder="Escribí parte del nombre" onChange={e => setQuery(e.target.value)} />
     </label>
-    <button type="button" className="zone-edit" onClick={async () => {
-      setQuery(""); setGlobal(!global); setMessage("");
-      if (!global) {
-        try { await loadAll(); } catch (err) { setGlobal(false); setMessage(err.message); }
-      }
-    }}>{global ? "Volver a este nivel" : "Buscar en todo el catálogo"}</button></div>
+    <button type="button" className="zone-edit" onClick={changeScope}>{global ? "Volver a este nivel" : "Buscar en todo el catálogo"}</button></div>
     <p role="status" className="zone-feedback">{message}</p>
-    {visible.length ? <ul className="territory-list">{visible.map(item => <li key={item.id}>
-      <div>{levels[item.kind].next ? <a href={catalogUrl(item.id)}>{item.name}<span aria-hidden="true"> ›</span></a> : <strong>{item.name}</strong>}
-        {global && <small>{levels[item.kind].singular} · {byId.has(item.parentId) ? placePath(byId.get(item.parentId), byId) : item.legacyJurisdiction}</small>}
-      </div>
-      <button type="button" className="zone-edit" aria-label={`Editar ${item.name}`}
-        onClick={() => { setMessage(""); setEditing(item); }}>Editar</button>
-    </li>)}</ul> : <p className="zone-empty">{global && !all ? "Cargando catálogo…" : query.trim() ? "No encontramos lugares con ese nombre." :
+    {global && !all && catalogError ? <div role="alert">{catalogError} <button type="button" className="zone-edit" onClick={searchCatalog}>Reintentar</button></div>
+      : visible.length ? <TerritoryList key={query} items={visible} byId={byId} showPath={global}
+          onEdit={item => { setMessage(""); setEditing(item); }} />
+      : <p className="zone-empty">{global && !all ? "Cargando catálogo…" : query.trim() ? "No encontramos lugares con ese nombre." :
       global ? "Escribí un nombre para buscar en el catálogo." : "Todavía no hay lugares cargados en este nivel."}</p>}
     {editing && <TerritoryEditor place={editing} byId={byId} places={places} loadAll={loadAll}
       onSaved={saved} onCancel={() => setEditing(null)} />}

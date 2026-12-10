@@ -1,13 +1,14 @@
 .territory-path a, .scope-link { display: inline-flex; align-items: center; min-height: 44px; }
 .catalog-search input { width: 100%; }
-.territory-path { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1rem; }
+.territory-path, .territory-path > span { display: flex; align-items: center; gap: .35rem; }
+.territory-path { flex-wrap: wrap; margin-top: 1rem; }
 .zone-group-heading, .zone-actions, .territory-list li { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .zone-group-heading { flex-wrap: wrap; margin: 1.5rem 0 .75rem; }
 .zone-group-heading h2 { font-size: 1.3rem; }
 .scope-link { margin-bottom: .5rem; }
 .zone-feedback:not(:empty) { margin-block: 1rem; }
 .territory-list, .zone-empty { background: var(--color-white); border: 1px solid var(--color-sage); border-radius: var(--radius); }
-.territory-list { list-style: none; }
+.territory-list { list-style: none; scroll-margin-top: 10rem; }
 .territory-list li, .zone-empty { padding: .75rem 1rem; }
 .territory-list li + li { border-top: 1px solid var(--color-sage); }
 .territory-list li > div { min-width: 0; overflow-wrap: anywhere; }
