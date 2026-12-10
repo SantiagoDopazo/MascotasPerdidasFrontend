@@ -1,3 +1,4 @@
+import { contactLink } from "../contact.js";
 import { crearPublicacion } from "../user-api.js";
 import { borradoresDe, marcarPublicado } from "../drafts.js";
 import { avisarAlCargar, escapar, requerirSesion } from "../../shared/ui.js";
@@ -191,7 +192,9 @@ function leerFormulario() {
 }
 
 function validar(datos) {
+  const contact = form.elements.contact.value.trim();
   const errores = {
+    contact: contact && !contactLink(contact) ? "Ingresá un email o un teléfono con código de país, por ejemplo +54 9 11 1234 5678." : "",
     nombre: datos.estado === "perdido" && !datos.nombre ? "Ingresá el nombre de tu mascota." : "",
     tamano: form.tamano.value ? "" : "Elegí el tamaño de la mascota.",
     colores: form.colores.value.trim() ? "" : "Indicá los colores de la mascota.",
