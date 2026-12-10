@@ -12,6 +12,16 @@ const guestActions = `<div class="nav-actions" data-sesion>
   <a href="registro.html" class="btn">Registrarse</a>
 </div>`;
 
+const serviceStatus = `<section id="service-status" role="main" aria-labelledby="service-title">
+  <div class="container">
+    <div aria-live="polite">
+      <h1 id="service-title">Conectando con Mascotas Perdidas…</h1>
+      <p id="service-message"></p>
+    </div>
+    <button id="service-retry" type="button" class="btn" hidden>Reintentar</button>
+  </div>
+</section>`;
+
 function header(page) {
   function navLink(href, label) {
     let current = "";
@@ -46,7 +56,7 @@ const fullFooter = `<div class="footer-top">
 <div class="footer-bottom">© 2026 Mascotas Perdidas · Hecho con 🐾 para que vuelvan a casa</div>`;
 
 export function renderPageLayout(html, page) {
-  return html.replace("<!-- site-header -->", () => header(page))
+  return html.replace("<!-- site-header -->", () => serviceStatus + header(page))
     .replace(/<!-- site-footer(-compact)? -->/, (_, compact) =>
       `<footer class="footer"><div class="container">${compact ? compactFooter : fullFooter}</div></footer>`);
 }

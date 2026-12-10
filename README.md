@@ -49,6 +49,10 @@ Para probar la compilación de producción, ejecutá `yarn build` y luego
 `yarn preview`. Vite genera los archivos en `dist/`. Al servir esa carpeta
 en otro servidor, configurá el reenvío de `/api` al backend.
 
+Cada pantalla comprueba `GET /api/public/health` antes de iniciar. El backend
+debe devolver HTTP 200 con `{"status":"UP"}`. Si el servicio no responde, la
+pantalla permite reintentar sin perder la dirección que se intentaba abrir.
+
 ## Funcionalidades principales
 
 - Buscar avisos en lista o mapa. Los filtros se aplican al cambiarlos y el mapa muestra los resultados de la página actual.

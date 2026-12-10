@@ -28,13 +28,19 @@ export default defineConfig(({ mode }) => ({
       name: "page-layout",
       transformIndexHtml(source, { filename }) {
         const html = renderPageLayout(source, basename(filename));
-        if (!html.includes('data-sesion')) return html;
         // Populate the header while parsing, before its initial layout.
         const script = `<script>(function () {
           const auth = (${readSession.toString()})(${JSON.stringify(SESSION)});
           (${renderSessionNavbar.toString()})(auth?.user);
         })()</script>`;
-        return html.replace("</header>", () => script + "</header>");
+        return {
+          html: html.includes("data-sesion") ? html.replace("</header>", () => script + "</header>") : html,
+          tags: [{
+            tag: "script",
+            children: 'document.documentElement.classList.add("checking-service")',
+            injectTo: "head-prepend",
+          }],
+        };
       },
     },
     {

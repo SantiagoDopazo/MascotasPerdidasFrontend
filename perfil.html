@@ -58,7 +58,10 @@
 
   <!-- site-footer-compact -->
 
-  <script type="module" src="./src/profile/main.js"></script>
+  <script type="module">
+    import { startPage } from "./src/shared/start-page.js";
+    startPage(() => import("./src/profile/main.js"));
+  </script>
 </body>
 </html>
 

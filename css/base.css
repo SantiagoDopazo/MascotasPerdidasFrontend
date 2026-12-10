@@ -91,6 +91,22 @@ h1, h2, h3 {
   line-height: 1.2;
 }
 
+#service-status,
+.checking-service body > :is(.navbar, main, .footer) {
+  display: none;
+}
+
+.checking-service #service-status {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  text-align: center;
+}
+
+#service-status h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); }
+#service-message:not(:empty) { margin-top: .75rem; }
+#service-retry:not([hidden]) { margin-top: 1.25rem; }
+
 a {
   color: var(--color-teal);
 }

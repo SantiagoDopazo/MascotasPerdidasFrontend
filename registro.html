@@ -61,7 +61,10 @@
     </section>
   </main>
 
-  <script type="module" src="./src/auth/forms.js"></script>
+  <script type="module">
+    import { startPage } from "./src/shared/start-page.js";
+    startPage(() => import("./src/auth/forms.js"));
+  </script>
 </body>
 </html>
 

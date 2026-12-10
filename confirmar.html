@@ -17,7 +17,10 @@
       <p class="auth-switch"><a href="login.html">Iniciar sesión</a></p>
     </section>
   </main>
-  <script type="module" src="./src/auth/confirm.js"></script>
+  <script type="module">
+    import { startPage } from "./src/shared/start-page.js";
+    startPage(() => import("./src/auth/confirm.js"));
+  </script>
 </body>
 </html>
 
