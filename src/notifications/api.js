@@ -2,8 +2,8 @@ import { authenticated } from "../auth/session.js";
 
 const endpoint = "/api/user/notifications";
 
-export function listNotifications(page) {
-  return authenticated(endpoint + "?page=" + page);
+export function listNotifications(page, signal) {
+  return authenticated(endpoint + "?page=" + page, { signal });
 }
 
 export function unreadCount() {

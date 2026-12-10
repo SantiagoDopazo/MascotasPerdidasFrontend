@@ -66,6 +66,15 @@
 .inbox-title { margin: .25rem 0 .6rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
 .inbox-title a { color: var(--color-teal-dark); text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .inbox-state { font-size: .8125rem; color: var(--color-text-soft); }
+.inbox-title small { display: block; font-size: .8125rem; font-weight: 400; color: var(--color-text-soft); }
+.inbox-action-error, .inbox-load-error {
+  margin-block: .5rem;
+  border-inline-start: 3px solid var(--color-danger);
+  padding: .5rem .75rem;
+  background: var(--color-danger-soft);
+}
+.inbox-load-error button { margin-top: .5rem; }
+#inbox button[aria-disabled="true"] { opacity: .65; cursor: wait; }
 .is-unread .inbox-state { color: var(--color-teal-dark); font-weight: 700; }
 .is-unread .inbox-state::before {
   content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%;
@@ -75,6 +84,13 @@
 .inbox-empty { padding-block: 1.5rem; }
 .notification-meta { margin-top: 1rem; }
 @media (max-width: 520px) {
+  #inbox .notification-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  #inbox .notification-meta span { grid-column: 1 / -1; grid-row: 1; }
+  #inbox .notification-meta .btn { min-height: 44px; }
   .inbox-shell { padding: 1.5rem .875rem 3rem; }
   .inbox-foot { gap: 0 .6rem; }
 }
