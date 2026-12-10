@@ -4,15 +4,29 @@ import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
 import PublicationComments from "./PublicationComments.jsx";
 import ContactAuthor from "../chat/ContactAuthor.jsx";
+import { contactLink } from "./contact.js";
 import PhotoGallery from "./PhotoGallery.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
+import { usuarioActual, authenticated } from "../auth/session.js";
 import { detailUrl } from "./public-api.js";
 import { feedLink, plainClick } from "./navigation.js";
 import { dateFormat, sizeNames, speciesNames } from "./presentation.js";
 
+function PublicationContact({ contact }) {
+  const link = contactLink(contact);
+  return <p className="publication-contact"><strong>Contacto:</strong> 
+    {link ? <a href={link.href}>{link.label} · {contact}</a> : contact}
+  </p>;
+}
+
+function loadMemberDetail(url, signal) {
+  return authenticated(url, { signal }, { 404: "Esta publicación ya no está disponible." });
+}
+
 export default function PublicationDetail({ search, backToFeed, preview }) {
   const navigate = useNavigate();
   const id = search.get("id");
+  const member = usuarioActual();
   const back = new URLSearchParams(search);
   back.delete("id");
   return <>
@@ -22,7 +36,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
         navigate(-1);
       }
     }}><span aria-hidden="true">← </span>Volver al listado</a>
-    {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={detailUrl(id)} preview={preview} fallback={<DetailSkeleton />}>{p => <article className="panel publication-detail">
+    {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={member ? "/api/user/publications/" + id : detailUrl(id)} load={member ? loadMemberDetail : undefined} preview={preview} fallback={<DetailSkeleton />}>{p => <article className="panel publication-detail">
       <header className="detail-heading">
         <Situation type={p.type} />
         <h1 id="detail-title">{p.title}</h1>
@@ -46,7 +60,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
         </section>
         <div className="detail-contact">
           <p>Publicado por <strong>{p.author.username}</strong></p>
-          {p.contact && <p className="publication-contact"><strong>Contacto:</strong> {p.contact}</p>}
+          {p.contact && <PublicationContact contact={p.contact} />}
           <ContactAuthor key={id} publication={p} />
           <SharePublication publication={p} />
         </div>
