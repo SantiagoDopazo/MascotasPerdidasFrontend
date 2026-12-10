@@ -70,7 +70,7 @@
   .profile-confirm { padding: 1.25rem; }
   .profile-confirm .btn { width: 100%; }
 }
-.close-publication[aria-disabled="true"] { opacity: .7; cursor: wait; }
+.publication-action[aria-disabled="true"] { opacity: .7; cursor: wait; }
 .profile-notice { margin-block: .6rem; color: var(--color-teal-dark); }
 
 @media (max-width: 860px) {
@@ -93,3 +93,12 @@
   .perfil-card-actions .btn { width: auto; flex: 1 1 auto; padding-inline: .7rem; }
 }
 
+
+.edit-publication { max-height: 90dvh; overflow: auto; }
+.edit-publication fieldset { display: grid; gap: .75rem; min-width: 0; padding: 0; border: 0; }
+.edit-publication label, .outcome-field { display: grid; gap: .3rem; }
+.edit-publication label:has(input[type="checkbox"]) { display: block; }
+.edit-publication input:not([type="checkbox"]), .edit-publication textarea, .outcome-field select {
+  width: 100%; min-width: 0; padding: .5rem; font: inherit; border: 1px solid #799390; border-radius: .4rem;
+}
+.edit-publication textarea { min-height: 5rem; resize: vertical; }
