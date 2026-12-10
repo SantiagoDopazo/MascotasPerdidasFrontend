@@ -145,9 +145,15 @@
           <fieldset class="form-section">
             <legend>Contacto</legend>
             <div class="form-group">
-              <label for="contact">Teléfono, email u otro medio (opcional)</label>
-              <input type="text" id="contact" name="contact" maxlength="150" aria-describedby="contact-help">
-              <small id="contact-help" class="form-hint">Cualquier persona que abra el aviso podrá ver este dato.</small>
+              <label for="contact">Teléfono o email (opcional)</label>
+              <input type="text" id="contact" name="contact" maxlength="150">
+            </div>
+            <div class="form-group">
+              <label for="contact-visibility">¿Quién puede ver tu contacto?</label>
+              <select id="contact-visibility" name="contactVisibility">
+                <option value="members">Solo personas con sesión iniciada</option>
+                <option value="public">Cualquier persona</option>
+              </select>
             </div>
           </fieldset>
 

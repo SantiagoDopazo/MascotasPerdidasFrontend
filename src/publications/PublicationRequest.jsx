@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { readPublicationData } from "./public-api.js";
 
-export default function PublicationRequest({ url, preview, fallback, children }) {
+export default function PublicationRequest({ url, preview, fallback, children, load = readPublicationData }) {
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    readPublicationData(url, controller.signal).then(
+    load(url, controller.signal).then(
       data => { if (!controller.signal.aborted) setResult({ data }); },
       error => {
         if (!controller.signal.aborted) {
@@ -19,7 +19,7 @@ export default function PublicationRequest({ url, preview, fallback, children })
       },
     );
     return () => controller.abort();
-  }, [url, attempt]);
+  }, [url, attempt, load]);
 
   if (!result) return preview ? children(preview) : fallback;
   if (result.error) return <div className="empty-message" role="alert">

@@ -228,6 +228,7 @@ form.addEventListener("submit", async (e) => {
     title: datos.nombre, zoneId: datos.zoneId, description: datos.descripcion,
     date: form.elements.fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
     contact: form.elements.contact.value.trim() || null,
+    contactPublic: form.elements.contactVisibility.value === "public",
     distinctiveMarks: form.marcas.value.trim(), ...locationPoint
   };
   enviando = true;
