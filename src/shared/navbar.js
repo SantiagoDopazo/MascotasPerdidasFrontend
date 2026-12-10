@@ -10,6 +10,12 @@ export function renderSessionNavbar(usuario) {
     return;
   }
 
+  const messagesLink = document.createElement("a");
+  messagesLink.href = "mensajes.html";
+  messagesLink.textContent = "Mensajes";
+  if (location.pathname.endsWith("/mensajes.html")) messagesLink.setAttribute("aria-current", "page");
+  document.querySelector(".nav-menu")?.append(messagesLink);
+
   if (usuario.role === "ADMIN") {
     const link = document.createElement("a");
     link.href = "administracion.html";
