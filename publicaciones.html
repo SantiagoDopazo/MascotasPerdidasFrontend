@@ -38,7 +38,30 @@
     </div>
   </header>
 
-  <main id="public-app"></main>
+  <main id="public-app">
+    <section class="section publicaciones" aria-labelledby="search-title">
+      <div class="container">
+        <h1 class="search-title" id="search-title">Buscá mascotas en tu zona</h1>
+        <div role="status">
+          <span class="visually-hidden">Cargando publicaciones…</span>
+          <div aria-hidden="true">
+            <div class="filters initial-filters skeleton-lines">
+              <span class="skeleton skeleton-heading"></span>
+              <span class="skeleton initial-search"></span>
+              <span class="skeleton skeleton-short"></span>
+            </div>
+            <div class="feed-heading"><h2>Publicaciones</h2></div>
+            <p class="results-count"><span class="results-count-placeholder skeleton"></span></p>
+            <div class="pets-grid">
+              <div class="pet-card skeleton-card"><div class="card-cover skeleton"></div></div>
+              <div class="pet-card skeleton-card"><div class="card-cover skeleton"></div></div>
+              <div class="pet-card skeleton-card"><div class="card-cover skeleton"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- ============ FOOTER ============ -->
   <footer class="footer">

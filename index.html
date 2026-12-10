@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // Preserve links to the feed from before it had its own page.
+    const params = new URLSearchParams(location.search);
+    if (["#publicaciones", "#busqueda"].includes(location.hash) ||
+        ["zoneId", "species", "type", "dateFrom", "dateTo", "view", "page"].some(key => params.has(key))) {
+      location.replace("/publicaciones.html" + location.search + location.hash);
+    }
+  </script>
   <title> Mascotas perdidas y encontradas</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 
@@ -38,7 +46,57 @@
     </div>
   </header>
 
-  <main id="public-app"></main>
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero-content">
+        <div>
+          <span class="hero-tag">🐾 Mascotas perdidas y encontradas</span>
+          <h1>Ayudamos a las mascotas a volver a casa</h1>
+          <p>Una comunidad que se une para reencontrar a cada mascota perdida con su familia. Buscá en tu zona o publicá a tu compañero.</p>
+          <div class="hero-buttons">
+            <a href="publicaciones.html" class="btn btn-light btn-lg">Ver publicaciones</a>
+            <a href="publicar.html" class="btn btn-ghost btn-lg">Publicar mascota</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <h2>¿Por qué usar Mascotas Perdidas?</h2>
+          <ul class="check-list">
+            <li>Publicá en pocos minutos</li>
+            <li>Buscá por zona, tipo de animal y situación</li>
+            <li>Consultá los avisos en el mapa</li>
+            <li>Gratis y colaborativo</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="section" id="como-funciona">
+      <div class="container">
+        <h2 class="section-title">¿Cómo funciona?</h2>
+        <p class="section-subtitle">Tres pasos simples para reunir a una mascota con su familia.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-icon">📝</div>
+            <h3>1. Publicá</h3>
+            <p>Registrate y subí fotos de la mascota que perdiste o encontraste.</p>
+          </div>
+          <div class="step">
+            <div class="step-icon">🔍</div>
+            <h3>2. Buscá</h3>
+            <p>Filtrá por zona, tipo de animal y situación para encontrar avisos relevantes.</p>
+          </div>
+          <div class="step">
+            <div class="step-icon">🏠</div>
+            <h3>3. Reencontrate</h3>
+            <p>Compartí el aviso para ayudar a que vuelva a casa.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- ============ FOOTER ============ -->
   <footer class="footer">
@@ -71,7 +129,7 @@
     </div>
   </footer>
 
-  <script type="module" src="./src/main.jsx"></script>
+  <script type="module" src="./src/shared/ui.js"></script>
 </body>
 </html>
 
