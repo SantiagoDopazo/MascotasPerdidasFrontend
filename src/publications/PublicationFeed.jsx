@@ -1,6 +1,7 @@
 import { CardSkeletons, MapSkeleton } from "./PublicationSkeletons.jsx";
 import { lazy, Suspense, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import RadiusFilter from "./RadiusFilter.jsx";
 import DateFilter from "./DateFilter.jsx";
 import PublicationCard from "./PublicationCard.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
@@ -32,6 +33,9 @@ export default function PublicationFeed({ search }) {
   const location = useLocation();
   const resultsHeading = useRef(null);
   const filters = {
+    latitude: search.get("latitude") || "",
+    longitude: search.get("longitude") || "",
+    radiusKm: search.get("radiusKm") || "",
     dateFrom: search.get("dateFrom") || "",
     areaId: (search.get("areaId") || "").trim(),
     zoneId: (search.get("zoneId") || "").trim(),
@@ -41,13 +45,14 @@ export default function PublicationFeed({ search }) {
   const start = new Date(filters.dateFrom + "T00:00:00Z");
   const summary = [speciesOptions[filters.species], situationOptions[filters.type],
     filters.dateFrom && (Number.isNaN(start.getTime()) ? "Fecha inválida" : "Desde el " + shortDate.format(start))].filter(Boolean);
-  const hasFilters = Boolean(filters.zoneId || filters.areaId || summary.length);
+  const hasFilters = Boolean(filters.radiusKm || filters.zoneId || filters.areaId || summary.length);
   const isMap = search.get("view") === "map";
   const alternate = new URLSearchParams(search);
   if (isMap) alternate.delete("view");
   else alternate.set("view", "map");
   const page = Number(search.get("page"));
-  const url = listUrl(filters, Number.isSafeInteger(page) && page >= 0 && page <= 2147483647 ? page : 0);
+  const radiusMap = Boolean(isMap && filters.radiusKm);
+  const url = listUrl(filters, Number.isSafeInteger(page) && page >= 0 && page <= 2147483647 ? page : 0, radiusMap);
 
   const firstPage = new URLSearchParams(search);
   firstPage.delete("page");
@@ -77,11 +82,14 @@ export default function PublicationFeed({ search }) {
         <div>
           <label htmlFor="busqueda">Barrio, localidad o partido</label>
           <ZonePicker id="busqueda" selectedId={filters.areaId ? "area:" + filters.areaId : filters.zoneId}
-            onSelect={(id, place) => applyFilters(place?.kind === "AREA"
-              ? { areaId: place.id, zoneId: "" } : { zoneId: id, areaId: "" })} />
+            onSelect={(id, place) => applyFilters({
+              areaId: place?.kind === "AREA" ? place.id : "", zoneId: place?.kind === "AREA" ? "" : id,
+              latitude: "", longitude: "", radiusKm: ""
+            })} />
         </div>
         <button className="btn" type="submit">Buscar</button>
       </div>
+      <RadiusFilter filters={filters} onApply={applyFilters} />
       <details>
         <summary>Más filtros{summary.length > 0 && <span className="filter-summary"> · {summary.join(" · ")}</span>}</summary>
         <div className="filter-options">
@@ -110,7 +118,10 @@ export default function PublicationFeed({ search }) {
     <PublicationRequest key={url} url={url} fallback={<>
       <p className="results-count" aria-hidden="true"><span className="results-count-placeholder skeleton" /></p>
       {isMap ? <MapSkeleton /> : <CardSkeletons />}
-    </>}>{({ content, totalElements, number, totalPages }) => <>
+    </>}>{data => {
+      const { content, totalElements, number, totalPages } = radiusMap
+        ? { content: data, totalElements: data.length, number: 0, totalPages: 1 } : data;
+      return <>
       {content.length ? <>
         <div className="results-meta">
           <p role="status">{totalElements} {totalElements === 1 ? "publicación" : "publicaciones"}</p>
@@ -118,7 +129,8 @@ export default function PublicationFeed({ search }) {
         </div>
         {isMap ? <Suspense fallback={<MapSkeleton />}>
           {totalPages > 1 && <p>En el mapa se muestran los {content.length} avisos de esta página.</p>}
-          <PublicationMap items={content} search={search} />
+          <PublicationMap items={content} search={search} radiusKm={radiusMap ? filters.radiusKm : null}
+            latitude={filters.latitude} longitude={filters.longitude} />
         </Suspense> : <div className="pets-grid">{content.map(p => <PublicationCard key={p.id} publication={p} search={search} />)}</div>}
       </> : <div className="empty-message feed-empty">
         {number > 0 ? <>
@@ -130,7 +142,7 @@ export default function PublicationFeed({ search }) {
         </> : <p>Todavía no hay avisos publicados.</p>}
       </div>}
       {content.length > 0 && <Pagination search={search} number={number} totalPages={totalPages} />}
-    </>}</PublicationRequest>
+    </>}}</PublicationRequest>
   </>;
 }
 

@@ -1,11 +1,11 @@
 const endpoint = "/api/public/publications";
 
-export function listUrl(filters, page) {
-  const params = new URLSearchParams({ page: String(page), size: "12" });
+export function listUrl(filters, page, radiusMap = false) {
+  const params = radiusMap ? new URLSearchParams() : new URLSearchParams({ page: String(page), size: "12" });
   for (const [key, value] of Object.entries(filters)) {
     if (value) params.set(key, value);
   }
-  return endpoint + "?" + params;
+  return endpoint + (radiusMap ? "/map?" : "?") + params;
 }
 
 export function detailUrl(id) {

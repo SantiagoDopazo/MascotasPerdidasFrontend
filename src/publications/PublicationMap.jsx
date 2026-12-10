@@ -6,7 +6,7 @@ import "leaflet/dist/leaflet.css";
 import { createTileMap } from "./map-tiles.js";
 import { PetPhoto } from "./PetMedia.jsx";
 
-export default function PublicationMap({ items, search }) {
+export default function PublicationMap({ items, search, radiusKm, latitude, longitude }) {
   const container = useRef(null);
   const [popup, setPopup] = useState(null);
   const [warning, setWarning] = useState("");
@@ -40,20 +40,28 @@ export default function PublicationMap({ items, search }) {
       marker.on("popupopen", () => setPopup({ node, group, marker }));
       marker.on("popupclose", () => setPopup(null));
     }
-    map.fitBounds(points, { padding: [25, 25], maxZoom: 15 });
+    const bounds = L.latLngBounds(points);
+    const center = radiusKm ? L.latLng(Number(latitude), Number(longitude)) : null;
+    if (center) bounds.extend(center.toBounds(Number(radiusKm) * 2000));
+    map.fitBounds(bounds, { padding: [25, 25], maxZoom: 15 });
+    if (center) {
+      L.circle(center, {
+        radius: Number(radiusKm) * 1000, color: "#00696d", weight: 2, fillOpacity: 0.05, interactive: false
+      }).addTo(map);
+    }
     return () => { map.remove(); };
-  }, [items]);
+  }, [items, radiusKm, latitude, longitude]);
 
   useEffect(() => { popup?.marker.getPopup()?.update(); }, [popup]);
 
   return <>
-    <div className="feed-map" ref={container} role="region" aria-label="Mapa de avisos de esta página" />
+    <div className="feed-map" ref={container} role="region" aria-label={radiusKm ? "Mapa de todos los avisos dentro del radio" : "Mapa de avisos de esta página"} />
     {warning && <p role="status">{warning}</p>}
     {popup && createPortal(<div className="map-preview">{popup.group.map(p => {
       const params = new URLSearchParams(search);
       params.set("id", p.id);
-      return <Link key={p.id} to={"/detalle.html?" + params} state={{ fromFeed: true, preview: p }}>
-        <PetPhoto url={p.photos[0]?.url} title="" species={p.species} />
+      return <Link key={p.id} to={"/detalle.html?" + params} state={{ fromFeed: true, preview: p.photos ? p : undefined }}>
+        <PetPhoto url={p.coverUrl ?? p.photos?.[0]?.url} title="" species={p.species} />
         <span>{p.title} · {p.type === "LOST" ? "Perdido" : "Encontrado"}</span>
       </Link>;
     })}</div>, popup.node)}
