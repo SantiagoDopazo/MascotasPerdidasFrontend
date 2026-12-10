@@ -19,3 +19,5 @@
   .report-filters .btn { justify-self: start; }
   .report-preview, .report-heading { flex-wrap: wrap; }
 }
+.report-form small { color: var(--color-text-soft); }
+.report-order select, .report-form select { max-width: 100%; min-width: 0; }

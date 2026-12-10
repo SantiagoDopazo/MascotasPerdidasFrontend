@@ -51,7 +51,7 @@ function ReportReview({ group, onResolve }) {
         </div>
       </section>
       {preview.reports.map(report => <article className="report-row" key={report.id}>
-        <h3>{report.reason}</h3>
+        <h3>{report.category === "OTHER" ? "Otro · " : ""}{report.reason}</h3>
         {report.details && <p>{report.details}</p>}
         <small>{report.reporterEmail} · <time dateTime={report.createdAt}>{date.format(new Date(report.createdAt))}</time></small>
         {confirmId === report.id && <p>{preview.visible

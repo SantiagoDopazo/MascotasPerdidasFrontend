@@ -189,3 +189,4 @@
 }
 .pet-byline { color: var(--color-text-soft); font-size: .82rem; }
 
+.pet-moderation { color: var(--color-teal-dark); font-size: .9rem; font-weight: 600; }

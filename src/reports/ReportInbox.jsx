@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { authenticated } from "../auth/session.js";
+import ReasonOptions from "./ReasonOptions.jsx";
 import ReportCard from "./ReportCard.jsx";
 import "./reports.css";
 
@@ -7,7 +8,7 @@ const endpoint = "/api/moderation/publications";
 
 export default function ReportInbox() {
   const [term, setTerm] = useState("");
-  const [query, setQuery] = useState({ term: "", repeated: false, byCount: false, page: 0 });
+  const [query, setQuery] = useState({ term: "", category: "", repeated: false, byCount: false, page: 0 });
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -48,6 +49,12 @@ export default function ReportInbox() {
           onChange={event => setTerm(event.target.value)} />
       </label>
       <button className="btn" type="submit">Buscar</button>
+      <label className="report-order"><span id="filter-reason-label">Motivo</span>
+        <select aria-labelledby="filter-reason-label" value={query.category} onChange={event => filter({ category: event.target.value })}>
+          <option value="">Todos los motivos</option>
+          <ReasonOptions />
+        </select>
+      </label>
       <label className="report-order">Ordenar por
         <select value={query.byCount ? "count" : "recent"} onChange={event => filter({ byCount: event.target.value === "count" })}>
           <option value="recent">Último reporte</option><option value="count">Más reportes</option>
@@ -59,7 +66,7 @@ export default function ReportInbox() {
     <p role="status">{notice}</p>
     {error ? <div role="alert">{error} <button className="btn btn-outline" onClick={() => refresh("")}>Reintentar</button></div>
       : !result ? <p role="status">Buscando reportes…</p> : <>
-        {result.totalElements === 0 ? <p>{query.term || query.repeated ? "No hay publicaciones que coincidan con los filtros." : "No hay reportes pendientes."}</p>
+        {result.totalElements === 0 ? <p>{query.term || query.category || query.repeated ? "No hay publicaciones que coincidan con los filtros." : "No hay reportes pendientes."}</p>
           : <p role="status">{result.totalElements} {result.totalElements === 1 ? "publicación" : "publicaciones"} con reportes pendientes</p>}
         {result.content.map(group => <ReportCard key={group.publicationId} group={group} onResolve={refresh} />)}
         {result.totalPages > 1 && <nav className="report-actions" aria-label="Páginas de publicaciones reportadas">

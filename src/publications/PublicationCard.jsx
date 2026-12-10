@@ -1,3 +1,4 @@
+import OwnerPhoto from "../profile/OwnerPhoto.jsx";
 import { Link } from "react-router-dom";
 import { PetPhoto, Situation } from "./PetMedia.jsx";
 import { dateFormat, speciesNames } from "./presentation.js";
@@ -7,7 +8,14 @@ export default function PublicationCard({ publication, search, children }) {
   const params = new URLSearchParams(search);
   params.set("id", id);
   const url = "/detalle.html?" + params;
-  const active = !status || status === "ACTIVE";
+  const active = (!status || status === "ACTIVE") && publication.moderationStatus !== "WITHDRAWN";
+  const cover = photos[0];
+  const privateCover = status && !active && cover?.url?.startsWith("/api/public/photos/");
+  const moderationLabels = {
+    PENDING: "Reportada · en revisión",
+    WITHDRAWN: "Reportada · retirada del listado",
+    REVIEWED: "Reportada · reporte aceptado"
+  };
   const stages = { ACTIVE: "Activa", CLOSED: "Cerrada", CANCELLED: "Cancelada" };
   let heading = title;
   if (active) {
@@ -16,7 +24,8 @@ export default function PublicationCard({ publication, search, children }) {
   }
   return <article className="pet-card">
     <div className="pet-photo card-cover">
-      <PetPhoto url={active ? photos[0]?.url : null} title={title} species={species} />
+      {privateCover ? <OwnerPhoto key={cover.id} publication={publication} photo={cover} />
+        : <PetPhoto url={cover?.url} title={title} species={species} />}
       <Situation type={type} />
       {active && photos.length > 1 && <span className="cover-count">{photos.length} fotos</span>}
     </div>
@@ -28,6 +37,7 @@ export default function PublicationCard({ publication, search, children }) {
       <p className="pet-byline">Publicado por {author.username} el <time dateTime={createdAt}>
         {dateFormat.format(new Date(createdAt.slice(0, 10)))}</time></p>
       {status && <p className="pet-fecha">Publicación {stages[status]?.toLowerCase()}</p>}
+      {moderationLabels[publication.moderationStatus] && <p className="pet-moderation">{moderationLabels[publication.moderationStatus]}</p>}
       {children}
     </div>
   </article>;
