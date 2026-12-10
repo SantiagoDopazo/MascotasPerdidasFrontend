@@ -14,8 +14,8 @@ import { dateFormat, sizeNames, speciesNames } from "./presentation.js";
 
 function PublicationContact({ contact }) {
   const link = contactLink(contact);
-  return <p className="publication-contact"><strong>Contacto:</strong> 
-    {link ? <a href={link.href}>{link.label} · {contact}</a> : contact}
+  return <p className="publication-contact"><strong>{link?.label ?? "Contacto"}:</strong>{" "}
+    {link ? <a href={link.href}>{contact}</a> : contact}
   </p>;
 }
 
