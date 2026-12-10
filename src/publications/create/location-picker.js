@@ -1,4 +1,4 @@
-import { addMapTiles } from "../map-tiles.js";
+import { createTileMap } from "../map-tiles.js";
 
 const initialCenter = { lat: -34.6037, lng: -58.438 };
 const zoom = 12;
@@ -6,9 +6,23 @@ const zoom = 12;
 async function openStreetMap(element, select, status) {
   const L = await import("leaflet");
   await import("leaflet/dist/leaflet.css");
-  const map = L.map(element, { scrollWheelZoom: true, zoomAnimation: false }).setView(initialCenter, zoom);
-  addMapTiles(L, map, () => { status.textContent = "Algunas partes del mapa no cargaron. Revisá tu conexión."; });
+  const map = createTileMap(L, element, () => {
+    status.textContent = "Algunas partes del mapa no cargaron. Revisá tu conexión.";
+  }).setView(initialCenter, zoom);
   let marker;
+  let zooming = false;
+  let pendingView;
+  function centerOnPlace() {
+    if (!pendingView || zooming) return;
+    const { center, level } = pendingView;
+    pendingView = null;
+    map.setView(center, level, { animate: false });
+  }
+  map.on("zoomstart", () => { zooming = true; });
+  map.on("zoomend", () => {
+    zooming = false;
+    centerOnPlace();
+  });
   function mark(point) {
     const { lat, lng } = point.wrap();
     if (marker) marker.setLatLng([lat, lng]);
@@ -19,11 +33,11 @@ async function openStreetMap(element, select, status) {
   }
   map.on("click", event => mark(event.latlng));
   return {
-    markCenter: () => mark(map.getCenter()),
+    markCenter: () => mark(pendingView?.center ?? map.getCenter()),
     goTo: (place) => {
       if (marker) { marker.remove(); marker = null; }
-      map.stop();
-      map.setView([place.latitude, place.longitude], place.kind === "ZONE" ? 15 : 12, { animate: false });
+      pendingView = { center: L.latLng(place.latitude, place.longitude), level: place.kind === "ZONE" ? 15 : 12 };
+      centerOnPlace();
     }
   };
 }

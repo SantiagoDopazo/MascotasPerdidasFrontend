@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { addMapTiles } from "./map-tiles.js";
+import { createTileMap } from "./map-tiles.js";
 import { PetPhoto } from "./PetMedia.jsx";
 
 export default function PublicationMap({ items, search }) {
@@ -23,8 +23,8 @@ export default function PublicationMap({ items, search }) {
       setWarning("Estos avisos todavía no tienen ubicación disponible.");
       return;
     }
-    const map = L.map(container.current, { scrollWheelZoom: true });
-    addMapTiles(L, map, () => setWarning("Algunas partes del mapa no cargaron. Podés ver los avisos en Lista."));
+    const map = createTileMap(L, container.current,
+      () => setWarning("Algunas partes del mapa no cargaron. Podés ver los avisos en Lista."));
     const points = [];
     for (const group of groups.values()) {
       const first = group[0];
