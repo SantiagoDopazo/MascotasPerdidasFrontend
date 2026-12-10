@@ -28,18 +28,6 @@
     padding: 3rem 0;
   }
 
-  .auth-wrapper {
-    grid-template-columns: 1fr;
-  }
-
-  .auth-side {
-    display: none;
-  }
-
-  .auth-card {
-    padding: 2.25rem 1.5rem;
-  }
-
   .nav-user-name {
     display: none;
   }
