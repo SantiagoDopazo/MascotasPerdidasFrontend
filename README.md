@@ -24,7 +24,7 @@ yarn install --frozen-lockfile
 ### 3. Ejecutar y verificar
 
 Iniciá Spring Boot siguiendo el [README del backend](https://github.com/SantiagoDopazo/MascotasPerdidasBackend#readme).
-Por defecto Vite reenvía las consultas de `/api` a `http://127.0.0.1:8080`.
+Por defecto Vite reenvía las consultas de `/api` y `/health` a `http://127.0.0.1:8080`.
 Si el backend usa otro puerto, definí la variable de entorno `BACKEND_URL`
 antes de iniciar Vite.
 
@@ -47,11 +47,14 @@ la versión local se recuperan desde el perfil en el navegador original, usando 
 
 Para probar la compilación de producción, ejecutá `yarn build` y luego
 `yarn preview`. Vite genera los archivos en `dist/`. Al servir esa carpeta
-en otro servidor, configurá el reenvío de `/api` al backend.
+en otro servidor, reenviá `/api/*` y `/health` al backend. En el sitio estático
+de Render, agregá una regla **Rewrite** desde `/health` hacia
+`https://mascotasperdidasbackend.onrender.com/health` antes de cualquier regla general.
 
-Cada pantalla comprueba `GET /api/public/health` antes de iniciar. El backend
-debe devolver HTTP 200 con `{"status":"UP"}`. Si el servicio no responde, la
-pantalla permite reintentar sin perder la dirección que se intentaba abrir.
+Al abrir la web, el frontend consulta `GET /health` antes de iniciar la vista
+solicitada. Al recibir `{"status":"UP"}`, recuerda el resultado en `sessionStorage`
+para que navegar y recargar en la misma pestaña no repitan la consulta. Si falla,
+muestra un aviso y permite reintentar en la misma dirección.
 
 ## Funcionalidades principales
 

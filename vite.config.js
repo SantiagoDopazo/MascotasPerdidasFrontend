@@ -3,11 +3,53 @@ import { basename } from "node:path";
 import { renderPageLayout } from "./src/shared/page-layout.js";
 import { readSession, SESSION } from "./src/auth/session-storage.js";
 import { renderSessionNavbar } from "./src/shared/navbar.js";
+import { markServiceCheck, SERVICE_READY } from "./src/shared/start-page.js";
 import react from "@vitejs/plugin-react";
+
+const pages = {
+  "index.html": "/src/shared/ui.js",
+  "publicaciones.html": "/src/main.jsx",
+  "detalle.html": "/src/main.jsx",
+  "login.html": "/src/auth/forms.js",
+  "registro.html": "/src/auth/forms.js",
+  "confirmar.html": "/src/auth/confirm.js",
+  "perfil.html": "/src/profile/main.js",
+  "notificaciones.html": "/src/notifications/main.jsx",
+  "mensajes.html": "/src/chat/main.jsx",
+  "publicar.html": "/src/publications/create/form.js",
+  "administracion.html": "/src/admin/main.jsx",
+  "zonas.html": "/src/admin/main.jsx",
+};
+
+function backendProxy(mode) {
+  const backend = process.env.BACKEND_URL || loadEnv(mode, process.cwd(), "BACKEND_").BACKEND_URL || "http://127.0.0.1:8080";
+  return { "/api": backend, "/health": backend };
+}
 
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    {
+      name: "page-startup",
+      transformIndexHtml: {
+        order: "pre",
+        handler(_, { filename }) {
+          const entry = pages[basename(filename)];
+          if (!entry) return [];
+          return [{
+            tag: "script",
+            children: `(${markServiceCheck.toString()})(${JSON.stringify(SERVICE_READY)})`,
+            injectTo: "head-prepend",
+          }, {
+            tag: "script",
+            attrs: { type: "module" },
+            children: `import { startPage } from "/src/shared/start-page.js";
+              startPage(() => import(${JSON.stringify(entry)}));`,
+            injectTo: "body",
+          }];
+        },
+      },
+    },
     {
       name: "navbar-fonts",
       transformIndexHtml: {
@@ -33,14 +75,7 @@ export default defineConfig(({ mode }) => ({
           const auth = (${readSession.toString()})(${JSON.stringify(SESSION)});
           (${renderSessionNavbar.toString()})(auth?.user);
         })()</script>`;
-        return {
-          html: html.includes("data-sesion") ? html.replace("</header>", () => script + "</header>") : html,
-          tags: [{
-            tag: "script",
-            children: 'document.documentElement.classList.add("checking-service")',
-            injectTo: "head-prepend",
-          }],
-        };
+        return html.includes("data-sesion") ? html.replace("</header>", () => script + "</header>") : html;
       },
     },
     {
@@ -60,11 +95,11 @@ export default defineConfig(({ mode }) => ({
     },
   ],
   server: {
-    proxy: { "/api": process.env.BACKEND_URL || loadEnv(mode, process.cwd(), "BACKEND_").BACKEND_URL || "http://127.0.0.1:8080" },
+    proxy: backendProxy(mode),
   },
   build: {
     rollupOptions: {
-      input: ["index.html", "publicaciones.html", "detalle.html", "login.html", "registro.html", "confirmar.html", "perfil.html", "notificaciones.html", "mensajes.html", "publicar.html", "administracion.html", "zonas.html"],
+      input: Object.keys(pages),
     },
   },
 }));
