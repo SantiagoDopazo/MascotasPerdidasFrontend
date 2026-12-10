@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usuarioActual } from "../auth/session.js";
 import Composer from "./Composer.jsx";
-import { contactUrl, rememberThread, threadLink } from "./api.js";
+import { contactUrl, threadLink } from "./api.js";
 
 export default function ContactAuthor({ publication }) {
   const [open, setOpen] = useState(false);
@@ -14,7 +14,6 @@ export default function ContactAuthor({ publication }) {
       onClick={() => setOpen(!open)}>Contactar al autor</button>
     {open && <Composer url={contactUrl(publication.id)} label={"Mensaje privado para " + publication.author.username}
       autoFocus onSent={message => {
-        rememberThread(message.conversationId, publication.title, publication.author.username);
         location.assign(threadLink(message.conversationId));
       }} />}
   </div>;

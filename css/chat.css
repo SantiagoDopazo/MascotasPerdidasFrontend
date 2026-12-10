@@ -20,4 +20,4 @@
 .chat-compose [aria-invalid=true] { border-color: #a02824; }
 .chat-contact { margin-block: 1rem; }
 .chat-compose button:disabled { opacity: .65; cursor: default; }
-
+.chat-publication a { color: var(--color-teal-dark); text-underline-offset: .18em; }
