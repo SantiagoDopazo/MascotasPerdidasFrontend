@@ -65,7 +65,7 @@
 
           <fieldset class="form-section">
             <legend>La mascota</legend>
-            <fieldset class="species-choice"><legend>Tipo de animal</legend>
+            <fieldset class="choice-group"><legend>Tipo de animal</legend>
               <div class="publication-choices">
                 <label><input type="radio" name="tipo" value="perro" checked> Perro</label>
                 <label><input type="radio" name="tipo" value="gato"> Gato</label>
@@ -402,20 +402,20 @@
                 </div>
               </div>
               <small id="contact-help" class="form-hint">Ingresá el código de área y el número. Para Argentina, por ejemplo, 11 1234 5678.</small>
-              <span class="field-error" id="error-contactPhone"></span>
+              <small class="form-error" id="error-contactPhone"></small>
             </div>
             <div class="form-group">
               <label for="contactEmail">Email (opcional)</label>
               <input type="email" id="contactEmail" name="contactEmail" maxlength="150" autocomplete="email" aria-describedby="error-contactEmail">
-              <span class="field-error" id="error-contactEmail"></span>
+              <small class="form-error" id="error-contactEmail"></small>
             </div>
-            <div class="form-group">
-              <label for="contact-visibility">¿Quién puede ver tu contacto?</label>
-              <select id="contact-visibility" name="contactVisibility">
-                <option value="members">Solo personas con sesión iniciada</option>
-                <option value="public">Cualquier persona</option>
-              </select>
-            </div>
+            <fieldset class="choice-group">
+              <legend>¿Quién puede ver tu contacto?</legend>
+              <div class="publication-choices">
+                <label><input type="radio" name="contactVisibility" value="members" checked> Solo personas con sesión iniciada</label>
+                <label><input type="radio" name="contactVisibility" value="public"> Cualquier persona</label>
+              </div>
+            </fieldset>
           </fieldset>
 
           <p class="form-message" id="form-message" role="alert"></p>

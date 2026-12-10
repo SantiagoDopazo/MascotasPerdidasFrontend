@@ -33,8 +33,8 @@
 .page-header.publication-heading { padding-block: 1.25rem; }
 .section-tight.publication-body { padding-top: 1.25rem; }
 .publication-heading .container { max-width: 780px; }
-.species-choice { border: 0; min-width: 0; }
-.species-choice legend { margin-bottom: .35rem; font-size: 1rem; }
+.choice-group { border: 0; min-width: 0; }
+.choice-group legend { margin-bottom: .35rem; font-size: 1rem; }
 .publication-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
 .publication-choices label {
   display: inline-flex;

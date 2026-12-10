@@ -86,6 +86,7 @@ function quitarFoto(indice) {
 }
 
 function renderFotos() {
+  const foco = gridFotos.contains(document.activeElement) ? document.activeElement : null;
   const miniaturas = fotos.map((foto, i) => `
     <div class="photo-item">
       <img src="${escapar(foto.src)}" alt="Foto ${i + 1}">
@@ -106,6 +107,11 @@ function renderFotos() {
 
   gridFotos.setAttribute("aria-busy", String(pendingPhotoCount() > 0));
   gridFotos.innerHTML = miniaturas + cargando + botonAgregar;
+  if (foco) {
+    const botones = gridFotos.querySelectorAll(".photo-remove");
+    const siguiente = botones[foco.dataset.quitar] || document.getElementById("btn-agregar-foto") || botones[0];
+    siguiente?.focus({ preventScroll: true });
+  }
 
   // No se puede enviar mientras se están convirtiendo fotos
   btnEnviar.disabled = enviando || pendingPhotoCount() > 0;
@@ -165,20 +171,12 @@ descripcion.addEventListener("input", actualizarContador);
 // ---------------------------------------------------------
 function mostrarError(campo, mensaje) {
   document.getElementById(`error-${campo}`).textContent = mensaje;
-  const input = document.getElementById(campo);
+  const input = document.getElementById(campo === "fotos" ? "btn-agregar-foto" : campo);
   if (input) {
     input.classList.toggle("input-error", Boolean(mensaje));
     input.setAttribute("aria-invalid", String(Boolean(mensaje)));
   }
 }
-
-form.addEventListener("input", event => {
-  const field = event.target;
-  if (field.getAttribute("aria-invalid") !== "true" || !field.validity?.valid) return;
-  if (field.id === "zona" || !field.value.trim()) return;
-  if (field.id === "descripcion" && field.value.trim().length < 10) return;
-  mostrarError(field.id, "");
-});
 
 function leerFormulario() {
   return {
@@ -196,30 +194,38 @@ function numeroDeContacto() {
   return phoneForCountry(form.elements.contactPhone.value, country.value, country.dataset.prefix);
 }
 
-function validar(datos) {
-  const phone = form.elements.contactPhone.value.trim();
-  const email = form.elements.contactEmail.value.trim();
-  const errores = {
-    contactPhone: phone && !numeroDeContacto() ? "Revisá el número y el país seleccionado." : "",
-    contactEmail: email && !emailLink(email) ? "Ingresá un email válido." : "",
-    nombre: datos.estado === "perdido" && !datos.nombre ? "Ingresá el nombre de tu mascota." : "",
-    tamano: form.tamano.value ? "" : "Elegí el tamaño de la mascota.",
-    colores: form.colores.value.trim() ? "" : "Indicá los colores de la mascota.",
-    descripcion: datos.descripcion.length < 10 ? "Escribí al menos 10 caracteres." : "",
-    fecha: !form.elements.fecha.value ? "Elegí la fecha del hecho." : form.elements.fecha.value > maxDate ? "Elegí hoy o una fecha anterior." : "",
-    zona: !datos.zoneId ? "Elegí un barrio o localidad de la lista." : "",
-    ubicacion: locationPoint ? "" : "Marcá en el mapa el lugar del hecho.",
-    fotos: datos.fotos.length === 0 ? "Subí al menos una foto." : ""
-  };
-  Object.entries(errores).forEach(([campo, msg]) => mostrarError(campo, msg));
-
-  // Lleva la pantalla al primer error
-  const primero = Object.keys(errores).find(campo => errores[campo]);
-  if (primero) {
-    const destino = primero === "fotos" ? document.getElementById("btn-agregar-foto") : document.getElementById(primero);
-    destino.scrollIntoView({ behavior: "smooth", block: "center" });
-    destino.focus({ preventScroll: true });
+const validaciones = {
+  nombre: () => form.nombre.required && !form.nombre.value.trim() ? "Ingresá el nombre de tu mascota." : "",
+  tamano: () => form.tamano.value ? "" : "Elegí el tamaño de la mascota.",
+  colores: () => form.colores.value.trim() ? "" : "Indicá los colores de la mascota.",
+  descripcion: () => descripcion.value.trim().length < descripcion.minLength ? `Escribí al menos ${descripcion.minLength} caracteres.` : "",
+  fecha: () => {
+    const fecha = form.elements.fecha.value;
+    if (!fecha) return "Elegí la fecha del hecho.";
+    return fecha > maxDate ? "Elegí hoy o una fecha anterior." : "";
+  },
+  zona: () => form.elements.zoneId?.value ? "" : "Elegí un barrio o localidad de la lista.",
+  ubicacion: () => locationPoint ? "" : "Marcá en el mapa el lugar del hecho.",
+  fotos: () => fotos.length ? "" : "Subí al menos una foto.",
+  contactPhone: () => form.elements.contactPhone.value.trim() && !numeroDeContacto() ? "Revisá el número y el país seleccionado." : "",
+  contactEmail: () => {
+    const email = form.elements.contactEmail;
+    return email.value && (!email.validity.valid || !emailLink(email.value)) ? "Ingresá un email válido." : "";
   }
+};
+
+form.addEventListener("input", event => {
+  const campo = event.target.id === "contactCountry" ? form.elements.contactPhone : event.target;
+  if (campo.getAttribute("aria-invalid") === "true" && Object.hasOwn(validaciones, campo.id)) {
+    mostrarError(campo.id, validaciones[campo.id]());
+  }
+});
+
+function validar() {
+  for (const [campo, mensaje] of Object.entries(validaciones)) mostrarError(campo, mensaje());
+  const primero = form.querySelector('[aria-invalid="true"]');
+  primero?.focus({ preventScroll: true });
+  primero?.scrollIntoView({ block: "center" });
   return !primero;
 }
 
@@ -228,8 +234,8 @@ form.addEventListener("submit", async (e) => {
   const mensaje = document.getElementById("form-message");
   mensaje.textContent = "";
 
+  if (enviando || pendingPhotoCount() || !validar() || !form.reportValidity()) return;
   const datos = leerFormulario();
-  if (enviando || pendingPhotoCount() || !validar(datos) || !form.reportValidity()) return;
   if (!datos.nombre) datos.nombre = "Sin nombre";
 
   const publication = {
