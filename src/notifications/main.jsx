@@ -55,16 +55,18 @@ function Inbox() {
   return <>
     <div className="inbox-toolbar"><span>{result.totalElements === 1 ? "1 notificación" : result.totalElements + " notificaciones"}</span>
       <button disabled={saving !== null} onClick={() => { load(0); window.dispatchEvent(new Event("notifications-changed")); }}>Actualizar</button></div>
-    {!result.totalElements && <p className="inbox-empty">Cuando alguien comente en una de tus publicaciones, vas a ver el aviso acá.</p>}
+    {!result.totalElements && <p className="inbox-empty">Acá vas a ver los mensajes privados y los comentarios que recibas.</p>}
     <ul className="inbox-list">{result.content.map(item => {
       const unread = item.readStatus === "UNREAD";
       return <li key={item.id} className={unread ? "is-unread" : ""}>
         <div className="inbox-heading">
           <p className="inbox-event">{item.type === "COMMENT"
             ? <><strong>{item.actor}</strong> comentó en tu publicación</>
-            : "Recibiste una notificación"}</p>
+            : item.type === "MESSAGE" ? <><strong>{item.actor}</strong> te envió un mensaje privado</> : "Recibiste una notificación"}</p>
           <span className="inbox-state">{unread ? "Sin leer" : "Leída"}</span>
         </div>
+        {item.type === "MESSAGE" && <p className="inbox-title"><a href={"mensajes.html?id=" + item.conversationId}>
+          Abrir conversación sobre «{item.publicationTitle}»</a></p>}
         {item.type === "COMMENT" && <p className="inbox-title">{item.activePublicationId
           ? <a href={"detalle.html?id=" + item.activePublicationId}>{item.publicationTitle || "Ver publicación"}</a>
           : (item.publicationTitle || "Publicación cerrada")}</p>}

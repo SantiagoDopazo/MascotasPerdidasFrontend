@@ -44,7 +44,7 @@ function bindNavbar() {
     }
   }
   refreshCount();
-  window.setInterval(() => { if (!document.hidden) refreshCount(); }, 60000);
+  window.setInterval(() => { if (!document.hidden) refreshCount(); }, 10000);
   window.addEventListener("notifications-changed", refreshCount);
   window.addEventListener("pageshow", event => { if (event.persisted) refreshCount(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCount(); });
