@@ -61,3 +61,35 @@
   height: 150px;
 }
 
+.profile-heading { padding-block: 1.25rem; }
+.perfil-identidad { min-width: 0; }
+.profile-confirm { overflow-wrap: anywhere; }
+.profile-confirm h2 { margin-bottom: .65rem; font-size: 1.25rem; }
+.profile-confirm .dialog-actions { flex-wrap: wrap; }
+@media (max-width: 420px) {
+  .profile-confirm { padding: 1.25rem; }
+  .profile-confirm .btn { width: 100%; }
+}
+.close-publication[aria-disabled="true"] { opacity: .7; cursor: wait; }
+.profile-notice { margin-block: .6rem; color: var(--color-teal-dark); }
+
+@media (max-width: 860px) {
+  .perfil-layout .perfil-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .75rem;
+    text-align: start;
+    padding: 1rem;
+  }
+  .perfil-card .avatar { width: 2.75rem; height: 2.75rem; font-size: 1.1rem; }
+  .perfil-card h2, .perfil-email { margin: 0; }
+  .perfil-card-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 0;
+    padding-top: .75rem;
+  }
+  .perfil-card-actions .btn { width: auto; flex: 1 1 auto; padding-inline: .7rem; }
+}
+

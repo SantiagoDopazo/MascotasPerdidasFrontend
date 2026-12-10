@@ -19,7 +19,7 @@ if (user) {
   document.getElementById("perfil-avatar").textContent = user.nombreUsuario.charAt(0).toUpperCase();
   document.getElementById("perfil-nombre").textContent = user.nombreUsuario;
   document.getElementById("perfil-email").textContent = user.email;
-  document.getElementById("perfil-rol").textContent = user.rol;
+  document.getElementById("perfil-rol").textContent = { ADMIN: "Administrador", USER: "Usuario" }[user.rol] || user.rol;
   document.getElementById("btn-logout").onclick = () => { cerrarSesion(); location.href = "index.html"; };
   const section = document.getElementById("borradores");
   for (const draft of borradoresDe(user.email)) {
