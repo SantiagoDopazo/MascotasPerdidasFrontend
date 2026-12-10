@@ -192,3 +192,13 @@
 .publication-date:focus-visible { outline: 2px solid var(--color-teal); }
 .publication-date[aria-invalid="true"] { border-color: var(--color-danger); }
 
+
+.phone-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+}
+.phone-fields select, .phone-fields input { width: 100%; }
+@media (max-width: 540px) {
+  .phone-fields { grid-template-columns: 1fr; }
+}

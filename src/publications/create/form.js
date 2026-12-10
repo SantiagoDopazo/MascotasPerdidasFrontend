@@ -1,4 +1,4 @@
-import { contactLink } from "../contact.js";
+import { emailLink, phoneForCountry } from "../contact.js";
 import { crearPublicacion } from "../user-api.js";
 import { borradoresDe, marcarPublicado } from "../drafts.js";
 import { avisarAlCargar, escapar, requerirSesion } from "../../shared/ui.js";
@@ -191,10 +191,17 @@ function leerFormulario() {
   };
 }
 
+function numeroDeContacto() {
+  const country = form.elements.contactCountry.selectedOptions[0];
+  return phoneForCountry(form.elements.contactPhone.value, country.value, country.dataset.prefix);
+}
+
 function validar(datos) {
-  const contact = form.elements.contact.value.trim();
+  const phone = form.elements.contactPhone.value.trim();
+  const email = form.elements.contactEmail.value.trim();
   const errores = {
-    contact: contact && !contactLink(contact) ? "Ingresá un email o un teléfono con código de país, por ejemplo +54 9 11 1234 5678." : "",
+    contactPhone: phone && !numeroDeContacto() ? "Revisá el número y el país seleccionado." : "",
+    contactEmail: email && !emailLink(email) ? "Ingresá un email válido." : "",
     nombre: datos.estado === "perdido" && !datos.nombre ? "Ingresá el nombre de tu mascota." : "",
     tamano: form.tamano.value ? "" : "Elegí el tamaño de la mascota.",
     colores: form.colores.value.trim() ? "" : "Indicá los colores de la mascota.",
@@ -230,7 +237,8 @@ form.addEventListener("submit", async (e) => {
     type: datos.estado === "perdido" ? "LOST" : "FOUND",
     title: datos.nombre, zoneId: datos.zoneId, description: datos.descripcion,
     date: form.elements.fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
-    contact: form.elements.contact.value.trim() || null,
+    contactPhone: numeroDeContacto(),
+    contactEmail: form.elements.contactEmail.value.trim() || null,
     contactPublic: form.elements.contactVisibility.value === "public",
     distinctiveMarks: form.marcas.value.trim(), ...locationPoint
   };
