@@ -9,14 +9,21 @@ function Time({ date }) {
   return <time dateTime={date}>{timestamp.format(new Date(date))}</time>;
 }
 
+function PublicationLink({ item }) {
+  if (item.publicationActive === false) return <span>Aviso inactivo</span>;
+  return <a href={"detalle.html?id=" + item.publicationId}
+    aria-label={"Ver publicación: " + item.publicationTitle}>Ver publicación</a>;
+}
+
 function Inbox({ items }) {
   if (!items.length) return <p className="inbox-empty">Todavía no tenés conversaciones. Podés contactar al autor desde una publicación.</p>;
   return <ul className="chat-list">{items.map(item => <li key={item.id}>
-    <a href={threadLink(item.id)}>
+    <a className="chat-thread-link" href={threadLink(item.id)}>
       <div className="chat-row"><strong>{item.otherParticipant.username}</strong><Time date={item.lastMessage.sentAt} /></div>
       <span className="chat-title">Sobre el aviso «{item.publicationTitle}»</span>
       <span className="chat-preview">{item.lastMessage.body}</span>
     </a>
+    <div className="chat-publication chat-list-publication"><PublicationLink item={item} /></div>
   </li>)}</ul>;
 }
 
@@ -63,9 +70,7 @@ function Chat({ id, user }) {
     <header className="chat-heading">
       <h1>{id ? result?.otherUsername || "Conversación" : "Mensajes"}</h1>
       {id && result?.publicationTitle && <p className="chat-publication">
-        Sobre el aviso {result.publicationActive
-          ? <a href={"detalle.html?id=" + result.publicationId}>{result.publicationTitle}</a>
-          : <><strong>{result.publicationTitle}</strong> · Aviso inactivo</>}
+        Sobre el aviso «{result.publicationTitle}» · <PublicationLink item={result} />
       </p>}
     </header>
     {error && <div role="alert"><p>{error}</p><button className="btn btn-outline" onClick={() => navigate(page)}>Reintentar</button></div>}
@@ -75,7 +80,7 @@ function Chat({ id, user }) {
         {result.content.slice().reverse().map(message => {
           const mine = message.senderId === user.id;
           return <li key={message.id} className={mine ? "mine" : ""}>
-            <strong>{mine ? "Vos" : context?.username || "Interlocutor"}</strong>
+            <strong>{mine ? "Vos" : result.otherUsername || "Interlocutor"}</strong>
             <p>{message.body}</p><Time date={message.sentAt} />
           </li>;
         })}

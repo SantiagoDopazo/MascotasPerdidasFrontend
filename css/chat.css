@@ -4,7 +4,7 @@
 .chat-list, .chat-history { padding: 0; list-style: none; }
 .chat-list { border-block: 1px solid var(--color-sage); }
 .chat-list li + li { border-top: 1px solid var(--color-sage); }
-.chat-list a { display: grid; gap: .2rem; padding: .9rem; text-decoration: none; color: inherit; overflow-wrap: anywhere; }
+.chat-thread-link { display: grid; gap: .2rem; padding: .9rem; text-decoration: none; color: inherit; overflow-wrap: anywhere; }
 .chat-list a:hover, .chat-list a:focus-visible { background: var(--color-mint); }
 .chat-row, .chat-send { display: flex; gap: .5rem 1rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
 .chat-title { color: var(--color-teal-dark); }
@@ -21,3 +21,5 @@
 .chat-contact { margin-block: 1rem; }
 .chat-compose button:disabled { opacity: .65; cursor: default; }
 .chat-publication a { color: var(--color-teal-dark); text-underline-offset: .18em; }
+
+.chat-list-publication { padding: 0 .9rem .75rem; }
