@@ -21,7 +21,8 @@ async function request(url, options, errors = {}) {
     error.status = response.status;
     throw error;
   }
-  return response.status === 204 ? null : response.json();
+  const body = await response.text();
+  return body ? JSON.parse(body) : null;
 }
 
 function postJson(url, data, errors) {

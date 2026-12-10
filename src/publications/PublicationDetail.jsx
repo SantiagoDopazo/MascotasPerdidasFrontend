@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
 import PublicationComments from "./PublicationComments.jsx";
+import ReportPublication from "../reports/ReportPublication.jsx";
 import ContactAuthor from "../chat/ContactAuthor.jsx";
 import { contactLink } from "./contact.js";
 import PhotoGallery from "./PhotoGallery.jsx";
@@ -65,6 +66,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
           {p.contact && <PublicationContact contact={p.contact} />}
           <ContactAuthor key={id} publication={p} />
           <SharePublication publication={p} />
+          <ReportPublication key={id} id={id} />
         </div>
       </div>
       <PublicationComments id={id} />
