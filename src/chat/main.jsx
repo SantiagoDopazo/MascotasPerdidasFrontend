@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { requerirSesion } from "../shared/ui.js";
-import { historyUrl, inboxUrl, readPage, rememberThread, threadContext, threadLink } from "./api.js";
+import { historyUrl, inboxUrl, readPage, threadLink } from "./api.js";
 import Composer from "./Composer.jsx";
 
 const timestamp = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" });
@@ -9,14 +9,21 @@ function Time({ date }) {
   return <time dateTime={date}>{timestamp.format(new Date(date))}</time>;
 }
 
+function PublicationLink({ item }) {
+  if (item.publicationActive === false) return <span>Aviso inactivo</span>;
+  return <a href={"detalle.html?id=" + item.publicationId}
+    aria-label={"Ver publicación: " + item.publicationTitle}>Ver publicación</a>;
+}
+
 function Inbox({ items }) {
   if (!items.length) return <p className="inbox-empty">Todavía no tenés conversaciones. Podés contactar al autor desde una publicación.</p>;
   return <ul className="chat-list">{items.map(item => <li key={item.id}>
-    <a href={threadLink(item.id)} onClick={() => rememberThread(item.id, item.publicationTitle, item.otherParticipant.username)}>
+    <a className="chat-thread-link" href={threadLink(item.id)}>
       <div className="chat-row"><strong>{item.otherParticipant.username}</strong><Time date={item.lastMessage.sentAt} /></div>
-      <span className="chat-title">{item.publicationTitle}</span>
+      <span className="chat-title">Sobre el aviso «{item.publicationTitle}»</span>
       <span className="chat-preview">{item.lastMessage.body}</span>
     </a>
+    <div className="chat-publication chat-list-publication"><PublicationLink item={item} /></div>
   </li>)}</ul>;
 }
 
@@ -26,7 +33,6 @@ function Chat({ id, user }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const url = id ? historyUrl(id) : inboxUrl;
-  const context = id && threadContext(id);
   useEffect(() => {
     let active = true;
     let loading = false;
@@ -62,8 +68,10 @@ function Chat({ id, user }) {
   return <>
     {id && <a href="mensajes.html">Volver a mensajes</a>}
     <header className="chat-heading">
-      <h1>{id ? context?.username || "Conversación" : "Mensajes"}</h1>
-      {id && context && <p>{context.title}</p>}
+      <h1>{id ? result?.otherUsername || "Conversación" : "Mensajes"}</h1>
+      {id && result?.publicationTitle && <p className="chat-publication">
+        Sobre el aviso «{result.publicationTitle}» · <PublicationLink item={result} />
+      </p>}
     </header>
     {error && <div role="alert"><p>{error}</p><button className="btn btn-outline" onClick={() => navigate(page)}>Reintentar</button></div>}
     {!result && !error && <p role="status">Cargando {id ? "mensajes" : "conversaciones"}…</p>}
@@ -72,7 +80,7 @@ function Chat({ id, user }) {
         {result.content.slice().reverse().map(message => {
           const mine = message.senderId === user.id;
           return <li key={message.id} className={mine ? "mine" : ""}>
-            <strong>{mine ? "Vos" : context?.username || "Interlocutor"}</strong>
+            <strong>{mine ? "Vos" : result.otherUsername || "Interlocutor"}</strong>
             <p>{message.body}</p><Time date={message.sentAt} />
           </li>;
         })}

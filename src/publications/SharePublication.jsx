@@ -28,11 +28,14 @@ export default function SharePublication({ publication }) {
     setMessage(copied ? "Enlace copiado." : "Seleccioná y copiá el enlace.");
   }
 
-  return <div className="share-actions">
-    <a className="btn" href={whatsapp.href} target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
-    <button type="button" className="btn btn-outline" onClick={copy}>Copiar enlace</button>
+  return <details className="detail-share">
+    <summary>Compartir aviso</summary>
+    <div className="share-actions">
+    <a href={whatsapp.href} target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
+    <button type="button" onClick={copy}>Copiar enlace</button>
     <input ref={input} hidden={!manual} aria-label="Enlace al aviso" value={url.href} readOnly onFocus={e => e.target.select()} />
     <span role="status">{message}</span>
-  </div>;
+  </div>
+  </details>;
 }
 

@@ -62,3 +62,17 @@
   gap: 0.6rem;
 }
 
+.nav-actions a[href="publicar.html"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  white-space: nowrap;
+  line-height: 1.2;
+  min-height: 44px;
+}
+
+@media (min-width: 1061px) {
+  .nav-menu { gap: 1rem; }
+  .nav-user-name { max-width: 10ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

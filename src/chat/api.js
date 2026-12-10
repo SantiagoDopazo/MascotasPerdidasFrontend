@@ -1,4 +1,4 @@
-import { authenticated, usuarioActual } from "../auth/session.js";
+import { authenticated } from "../auth/session.js";
 
 const root = "/api/user";
 const conversations = root + "/conversations";
@@ -20,14 +20,3 @@ export function sendMessage(url, body) {
     409: "Ya no podés iniciar una conversación en este aviso."
   });
 }
-
-// El historial devuelve mensajes sin repetir los datos de cabecera de la bandeja.
-const contextKey = () => "chat.context." + usuarioActual()?.id;
-export function rememberThread(id, title, username) {
-  sessionStorage.setItem(contextKey(), JSON.stringify({ id, title, username }));
-}
-export function threadContext(id) {
-  const saved = JSON.parse(sessionStorage.getItem(contextKey()) || "null");
-  return String(saved?.id) === id ? saved : null;
-}
-
