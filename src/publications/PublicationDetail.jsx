@@ -24,10 +24,48 @@ function loadMemberDetail(url, signal) {
   return authenticated(url, { signal }, { 404: "Esta publicación ya no está disponible." });
 }
 
+function PublicationContent({ publication, loginUrl }) {
+  return <article className="panel publication-detail">
+    <header className="detail-heading">
+      <Situation type={publication.type} />
+      <h1 id="detail-title">{publication.title}</h1>
+      <p>{publication.zone} · <time dateTime={publication.date}>{dateFormat.format(new Date(publication.date))}</time></p>
+      {Number.isFinite(publication.latitude) && Number.isFinite(publication.longitude) &&
+        <a href={"https://www.google.com/maps/search/?" + new URLSearchParams({
+          api: "1", query: publication.latitude + "," + publication.longitude
+        })} target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa</a>}
+    </header>
+    <PhotoGallery photos={publication.photos} title={publication.title} species={publication.species} />
+    <div className="publication-facts">
+      <section className="pet-description">
+        <h2>Descripción</h2>
+        <p>{publication.description}</p>
+        <dl className="pet-traits">
+          <div><dt>Tipo de animal</dt><dd>{speciesNames[publication.species]}</dd></div>
+          {publication.size && <div><dt>Tamaño</dt><dd>{sizeNames[publication.size]}</dd></div>}
+          {publication.colors && <div><dt>Colores</dt><dd>{publication.colors}</dd></div>}
+          {publication.distinctiveMarks && <div><dt>Señas particulares</dt><dd>{publication.distinctiveMarks}</dd></div>}
+        </dl>
+      </section>
+      <div className="detail-contact">
+        <p>Publicado por <strong>{publication.author.username}</strong></p>
+        {publication.contactPhone && <PublicationContact contact={publication.contactPhone} />}
+        {publication.contactEmail && <PublicationContact contact={publication.contactEmail} />}
+        {publication.contact && <PublicationContact contact={publication.contact} />}
+        <ContactAuthor publication={publication} loginUrl={loginUrl} />
+        <SharePublication publication={publication} />
+        <ReportPublication id={publication.id} loginUrl={loginUrl} />
+      </div>
+    </div>
+    <PublicationComments id={publication.id} loginUrl={loginUrl} />
+  </article>;
+}
+
 export default function PublicationDetail({ search, backToFeed, preview }) {
   const navigate = useNavigate();
   const id = search.get("id");
   const member = usuarioActual();
+  const loginUrl = "login.html?" + new URLSearchParams({ volver: "detalle.html?" + search });
   const back = new URLSearchParams(search);
   back.delete("id");
   return <>
@@ -37,40 +75,9 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
         navigate(-1);
       }
     }}><span aria-hidden="true">← </span>Volver al listado</a>
-    {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={member ? "/api/user/publications/" + id : detailUrl(id)} load={member ? loadMemberDetail : undefined} preview={preview} fallback={<DetailSkeleton />}>{p => <article className="panel publication-detail">
-      <header className="detail-heading">
-        <Situation type={p.type} />
-        <h1 id="detail-title">{p.title}</h1>
-        <p>{p.zone} · <time dateTime={p.date}>{dateFormat.format(new Date(p.date))}</time></p>
-        {Number.isFinite(p.latitude) && Number.isFinite(p.longitude) &&
-          <a href={"https://www.google.com/maps/search/?" + new URLSearchParams({
-            api: "1", query: p.latitude + "," + p.longitude
-          })} target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa</a>}
-      </header>
-      <PhotoGallery photos={p.photos} title={p.title} species={p.species} />
-      <div className="publication-facts">
-        <section className="pet-description">
-          <h2>Descripción</h2>
-          <p>{p.description}</p>
-          <dl className="pet-traits">
-            <div><dt>Tipo de animal</dt><dd>{speciesNames[p.species]}</dd></div>
-            {p.size && <div><dt>Tamaño</dt><dd>{sizeNames[p.size]}</dd></div>}
-            {p.colors && <div><dt>Colores</dt><dd>{p.colors}</dd></div>}
-            {p.distinctiveMarks && <div><dt>Señas particulares</dt><dd>{p.distinctiveMarks}</dd></div>}
-          </dl>
-        </section>
-        <div className="detail-contact">
-          <p>Publicado por <strong>{p.author.username}</strong></p>
-          {p.contactPhone && <PublicationContact contact={p.contactPhone} />}
-          {p.contactEmail && <PublicationContact contact={p.contactEmail} />}
-          {p.contact && <PublicationContact contact={p.contact} />}
-          <ContactAuthor publication={p} />
-          <SharePublication publication={p} />
-          <ReportPublication id={id} />
-        </div>
-      </div>
-      <PublicationComments id={id} />
-    </article>}</PublicationRequest> : <p role="alert">El enlace de la publicación es inválido.</p>}
+    {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={member ? "/api/user/publications/" + id : detailUrl(id)} load={member ? loadMemberDetail : undefined} preview={preview} fallback={<DetailSkeleton />}>
+      {publication => <PublicationContent publication={publication} loginUrl={loginUrl} />}
+    </PublicationRequest> : <p role="alert">El enlace de la publicación es inválido.</p>}
   </>;
 }
 

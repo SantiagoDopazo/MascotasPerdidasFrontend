@@ -3,7 +3,7 @@ import { authenticated, usuarioActual } from "../auth/session.js";
 import ReasonOptions from "./ReasonOptions.jsx";
 import "./reports.css";
 
-export default function ReportPublication({ id }) {
+export default function ReportPublication({ id, loginUrl }) {
   const [category, setCategory] = useState("");
   const [customReason, setCustomReason] = useState("");
   const [details, setDetails] = useState("");
@@ -52,7 +52,7 @@ export default function ReportPublication({ id }) {
       </label>
       {error && <p role="alert">{error}</p>}
       <button className="btn" disabled={sending}>{sending ? "Enviando…" : "Enviar reporte"}</button>
-    </form> : <a href={"login.html?volver=" + encodeURIComponent("detalle.html?id=" + id)}>
+    </form> : <a href={loginUrl}>
       Iniciá sesión para enviar un reporte
     </a>}
   </details>;

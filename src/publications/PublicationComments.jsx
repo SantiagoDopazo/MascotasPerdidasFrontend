@@ -15,7 +15,7 @@ function CommentList({ comments }) {
   </li>)}</ul>;
 }
 
-export default function PublicationComments({ id }) {
+export default function PublicationComments({ id, loginUrl }) {
   const [comments, setComments] = useState([]);
   const [posted, setPosted] = useState([]);
   const [page, setPage] = useState(0);
@@ -28,7 +28,6 @@ export default function PublicationComments({ id }) {
   const length = Array.from(text).length;
   const tooLong = length > MAX_COMMENT_LENGTH;
   const canSubmit = text.trim().length > 0 && !tooLong && !sending && !unavailable;
-  const loginUrl = "login.html?volver=" + encodeURIComponent("detalle.html?id=" + id);
 
   useEffect(() => {
     const controller = new AbortController();

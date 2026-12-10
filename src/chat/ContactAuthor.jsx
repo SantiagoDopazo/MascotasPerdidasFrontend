@@ -3,11 +3,11 @@ import { usuarioActual } from "../auth/session.js";
 import Composer from "./Composer.jsx";
 import { contactUrl, threadLink } from "./api.js";
 
-export default function ContactAuthor({ publication }) {
+export default function ContactAuthor({ publication, loginUrl }) {
   const [open, setOpen] = useState(false);
   const user = usuarioActual();
   if (user?.id === publication.author.id) return null;
-  if (!user) return <a title="Iniciar sesión para enviar un mensaje" className="btn" href={"login.html?volver=" + encodeURIComponent("detalle.html?id=" + publication.id)}>
+  if (!user) return <a title="Iniciar sesión para enviar un mensaje" className="btn" href={loginUrl}>
     Contactar al autor</a>;
   return <div className="chat-contact">
     <button type="button" className="btn" aria-expanded={open}

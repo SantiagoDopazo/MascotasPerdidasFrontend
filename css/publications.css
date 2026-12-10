@@ -110,6 +110,19 @@ html:has(.detail-dialog[open]) {
 
 .photo-gallery {
   min-width: 0;
+  position: relative;
+}
+
+.photo-gallery figcaption {
+  position: absolute;
+  z-index: 1;
+  inset: .6rem .6rem auto auto;
+  padding: .2rem .65rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-white);
+  background: var(--color-teal-dark);
+  font-size: .8rem;
+  font-weight: 600;
 }
 
 .gallery-stage {

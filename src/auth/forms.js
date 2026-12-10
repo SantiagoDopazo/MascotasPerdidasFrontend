@@ -10,7 +10,7 @@ enlaceAlternativo.search = location.search;
 
 function paginaDeVuelta() {
   const volver = new URLSearchParams(location.search).get("volver") || "";
-  return /^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(volver) ? volver : "index.html";
+  return /^[\w-]+\.html(\?[\w=&%.+*-]*)?$/.test(volver) ? volver : "index.html";
 }
 
 if (usuarioActual()) location.replace(paginaDeVuelta());
