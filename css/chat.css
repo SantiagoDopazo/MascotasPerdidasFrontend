@@ -23,3 +23,23 @@
 .chat-publication a { color: var(--color-teal-dark); text-underline-offset: .18em; }
 
 .chat-list-publication { padding: 0 .9rem .75rem; }
+
+.chat-load-error {
+  padding: .75rem 1rem;
+  border-inline-start: 3px solid var(--color-danger);
+  background: var(--color-white);
+}
+.chat-load-error .btn { margin-top: .5rem; }
+.chat-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-block: 1rem;
+}
+.chat-pagination span { margin-inline-end: auto; color: var(--color-text-soft); }
+.chat-pagination .btn { min-height: 44px; }
+@media (max-width: 420px) {
+  .chat-pagination span { flex-basis: 100%; }
+  .chat-pagination .btn { flex: 1 1 auto; padding-inline: .65rem; }
+}

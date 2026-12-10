@@ -16,7 +16,7 @@ function PublicationLink({ item }) {
 }
 
 function Inbox({ items }) {
-  if (!items.length) return <p className="inbox-empty">Todavía no tenés conversaciones. Podés contactar al autor desde una publicación.</p>;
+  if (!items.length) return <p className="inbox-empty">Todavía no tenés conversaciones. Podés contactar al autor desde una publicación. <a href="publicaciones.html">Ver publicaciones</a></p>;
   return <ul className="chat-list">{items.map(item => <li key={item.id}>
     <a className="chat-thread-link" href={threadLink(item.id)}>
       <div className="chat-row"><strong>{item.otherParticipant.username}</strong><Time date={item.lastMessage.sentAt} /></div>
@@ -33,6 +33,7 @@ function Chat({ id, user }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const url = id ? historyUrl(id) : inboxUrl;
+  const changingPage = result && result.number !== page;
   useEffect(() => {
     let active = true;
     let loading = false;
@@ -44,7 +45,10 @@ function Chat({ id, user }) {
         const data = await readPage(url, page, controller.signal);
         if (active) { setResult(data); setError(""); }
       } catch (failure) {
-        if (active && requerirSesion()) setError(failure.message);
+        if (active && requerirSesion()) {
+          if ([401, 403, 404].includes(failure.status)) setResult(null);
+          setError(failure.message);
+        }
       } finally { loading = false; }
     }
     load();
@@ -60,7 +64,6 @@ function Chat({ id, user }) {
   }, [url, page, version]);
 
   function navigate(nextPage) {
-    setResult(null);
     setError("");
     setPage(nextPage);
     setVersion(n => n + 1);
@@ -73,7 +76,11 @@ function Chat({ id, user }) {
         Sobre el aviso «{result.publicationTitle}» · <PublicationLink item={result} />
       </p>}
     </header>
-    {error && <div role="alert"><p>{error}</p><button className="btn btn-outline" onClick={() => navigate(page)}>Reintentar</button></div>}
+    {error && <div className="chat-load-error">
+      <p role="alert">{error}{result && ` Seguís viendo la página ${result.number + 1}.`}</p>
+      <button className="btn btn-outline" onClick={() => navigate(page)}>Reintentar</button>
+    </div>}
+    {changingPage && !error && <p role="status">Cargando página {page + 1}…</p>}
     {!result && !error && <p role="status">Cargando {id ? "mensajes" : "conversaciones"}…</p>}
     {result && <>
       {id ? <ol className="chat-history" aria-label="Mensajes de esta conversación">
@@ -85,18 +92,17 @@ function Chat({ id, user }) {
           </li>;
         })}
       </ol> : <Inbox items={result.content} />}
-      {result.totalPages > 1 && <nav aria-label="Paginación" className="notification-meta">
-        <button className="btn btn-outline" disabled={!page} onClick={() => navigate(page - 1)}>Más recientes</button>
-        <span>{page + 1} de {result.totalPages}</span>
-        <button className="btn btn-outline" disabled={page + 1 >= result.totalPages} onClick={() => navigate(page + 1)}>Anteriores</button>
+      {result.totalPages > 1 && <nav aria-label="Paginación" className="chat-pagination">
+        <span>Página {result.number + 1} de {result.totalPages}</span>
+        <button className="btn btn-outline" disabled={!result.number || (changingPage && !error)} onClick={() => navigate(result.number - 1)}>Más recientes</button>
+        <button className="btn btn-outline" disabled={result.number + 1 >= result.totalPages || (changingPage && !error)} onClick={() => navigate(result.number + 1)}>Anteriores</button>
       </nav>}
     </>}
     {id && result && <Composer url={url} label="Tu respuesta" onSent={message => {
-      if (page) navigate(0);
-      else {
-        setResult(current => ({ ...current, content: [message, ...current.content.filter(item => item.id !== message.id)].slice(0, current.size) }));
-        setVersion(n => n + 1);
-      }
+      setResult(current => current?.number === 0 ? {
+        ...current, content: [message, ...current.content.filter(item => item.id !== message.id)].slice(0, current.size)
+      } : current);
+      navigate(0);
     }} />}
   </>;
 }
