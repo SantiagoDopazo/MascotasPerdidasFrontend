@@ -70,7 +70,11 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", mapS
       aria-activedescendant={expanded && active >= 0 ? listId + "-" + active : undefined}
       aria-describedby={describedBy} required={required}
       placeholder="Ej. Núñez u Olivos" value={value}
-      onFocus={() => setOpen(true)} onBlur={() => { setOpen(false); setActive(-1); }} onKeyDown={handleKey}
+      onFocus={() => setOpen(true)} onBlur={() => {
+        setOpen(false);
+        setActive(-1);
+        if (mapSearch) setQuery(null);
+      }} onKeyDown={handleKey}
       onChange={event => {
         const text = event.target.value;
         setQuery(text || null); setActive(-1); setOpen(true);

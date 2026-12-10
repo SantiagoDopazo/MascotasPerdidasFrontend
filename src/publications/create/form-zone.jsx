@@ -1,15 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
 import ZonePicker from "../ZonePicker.jsx";
-
-function MapSearch({ initialText, goTo }) {
-  const [id, setId] = useState("");
-  return <ZonePicker id="zona" selectedId={id} initialText={initialText} mapSearch
-    onSelect={(value, place) => {
-      setId(value);
-      if (place) goTo(place);
-    }} />;
-}
 
 export function mountFormZone(element, initialText, onReady) {
   const root = createRoot(element);
@@ -19,6 +9,15 @@ export function mountFormZone(element, initialText, onReady) {
   const retry = document.getElementById("retry-location");
   let currentRequest;
   let currentPoint;
+  let goToPlace;
+
+  function showSearch(id, text = "") {
+    root.render(<ZonePicker id="zona" selectedId={id} initialText={text} mapSearch
+      onSelect={(value, place) => {
+        showSearch(value);
+        if (place) goToPlace(place);
+      }} />);
+  }
 
   function show(result) {
     const single = result.exact && result.zones.length === 1;
@@ -29,6 +28,13 @@ export function mountFormZone(element, initialText, onReady) {
     select.replaceChildren(...options);
     select.required = result.exact && !single;
     choice.hidden = single || !result.zones.length;
+    function syncSearch() {
+      const zone = result.zones.find(item => item.id === select.value);
+      if (zone) showSearch(zone.id, zone.name + ", " + zone.jurisdiction);
+      else showSearch(result.areaId ? "area:" + result.areaId : "", result.area || "");
+    }
+    select.onchange = syncSearch;
+    syncSearch();
     if (single) status.textContent = "Barrio del punto marcado: " + result.zones[0].name + ", " + result.area + ".";
     else if (result.exact) status.textContent = "El punto está en un límite compartido. Elegí el barrio que corresponde.";
     else if (result.area) status.textContent = "Zona del punto marcado: " + result.area + ".";
@@ -39,6 +45,7 @@ export function mountFormZone(element, initialText, onReady) {
   async function update(point) {
     currentRequest?.abort();
     currentPoint = point;
+    select.onchange = null;
     select.replaceChildren();
     select.required = false;
     choice.hidden = true;
@@ -48,6 +55,7 @@ export function mountFormZone(element, initialText, onReady) {
       status.textContent = "Marcá el lugar del hecho en esta parte del mapa.";
       return;
     }
+    showSearch("");
     const request = new AbortController();
     currentRequest = request;
     status.textContent = "Identificando la zona…";
@@ -66,6 +74,9 @@ export function mountFormZone(element, initialText, onReady) {
   retry.onclick = () => update(currentPoint);
   return {
     update,
-    enableSearch: goTo => root.render(<MapSearch initialText={initialText} goTo={goTo} />)
+    enableSearch: goTo => {
+      goToPlace = goTo;
+      showSearch("", initialText);
+    }
   };
 }
