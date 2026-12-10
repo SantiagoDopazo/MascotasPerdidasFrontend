@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { sendMessage } from "./api.js";
 import { requerirSesion } from "../shared/ui.js";
 import "../../css/chat.css";
@@ -6,6 +6,8 @@ import "../../css/chat.css";
 const MAX_LENGTH = 2000;
 
 export default function Composer({ url, label, onSent, autoFocus = false }) {
+  const fieldId = useId();
+  const lengthId = useId();
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -28,11 +30,11 @@ export default function Composer({ url, label, onSent, autoFocus = false }) {
     }
   }
   return <form className="chat-compose" onSubmit={submit}>
-    <label htmlFor="chat-body">{label}</label>
-    <textarea id="chat-body" rows="3" value={body} autoFocus={autoFocus}
-      aria-describedby="chat-length" aria-invalid={excess > 0}
+    <label htmlFor={fieldId}>{label}</label>
+    <textarea id={fieldId} rows="3" value={body} autoFocus={autoFocus}
+      aria-describedby={lengthId} aria-invalid={excess > 0}
       readOnly={pending} onChange={event => setBody(event.target.value)} />
-    <div className="chat-send"><small id="chat-length">
+    <div className="chat-send"><small id={lengthId}>
       {excess ? `Acortá el mensaje en ${excess} ${excess === 1 ? "carácter" : "caracteres"}.` : `${length} / ${MAX_LENGTH}`}
     </small>
       <button className="btn" disabled={!canSend}>
