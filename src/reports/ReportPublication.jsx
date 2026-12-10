@@ -3,13 +3,10 @@ import { authenticated, usuarioActual } from "../auth/session.js";
 import "./reports.css";
 
 export default function ReportPublication({ id }) {
-  const [open, setOpen] = useState(false);
+  const member = usuarioActual();
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
-  if (!usuarioActual()) return <a href={"login.html?volver=" + encodeURIComponent("detalle.html?id=" + id)}>
-    Iniciá sesión para reportar el aviso
-  </a>;
   if (sent) return <p role="status">Reporte enviado. Quedó pendiente de revisión.</p>;
 
   async function submit(event) {
@@ -33,18 +30,19 @@ export default function ReportPublication({ id }) {
     finally { setSending(false); }
   }
 
-  return <div className="report-publication">
-    <button className="report-toggle" aria-expanded={open} disabled={sending}
-      onClick={() => setOpen(!open)}>Reportar publicación</button>
-    {open && <form className="report-form" onSubmit={submit}>
+  return <details className="detail-share">
+    <summary>Reportar publicación</summary>
+    {member ? <form className="report-form" onSubmit={submit}>
       <label className="form-group">Motivo
-        <input name="reason" required maxLength={100} autoFocus />
+        <input name="reason" required maxLength={100} />
       </label>
       <label className="form-group">Aclaración (opcional)
         <textarea name="details" rows={3} maxLength={1000} />
       </label>
       {error && <p role="alert">{error}</p>}
       <button className="btn" disabled={sending}>{sending ? "Enviando…" : "Enviar reporte"}</button>
-    </form>}
-  </div>;
+    </form> : <a href={"login.html?volver=" + encodeURIComponent("detalle.html?id=" + id)}>
+      Iniciá sesión para enviar un reporte
+    </a>}
+  </details>;
 }

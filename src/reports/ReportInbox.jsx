@@ -1,71 +1,72 @@
 import { useEffect, useState } from "react";
 import { authenticated } from "../auth/session.js";
+import ReportCard from "./ReportCard.jsx";
 import "./reports.css";
 
-const endpoint = "/api/moderation/reports";
-const date = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" });
+const endpoint = "/api/moderation/publications";
 
 export default function ReportInbox() {
-  const [reports, setReports] = useState(null);
-  const [attempt, setAttempt] = useState(0);
+  const [term, setTerm] = useState("");
+  const [query, setQuery] = useState({ term: "", repeated: false, byCount: false, page: 0 });
+  const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [confirmId, setConfirmId] = useState(null);
-  const [busy, setBusy] = useState(null);
+  const [revision, setRevision] = useState(0);
+
+  function filter(changes) {
+    setQuery(current => ({ ...current, page: 0, ...changes }));
+    setResult(null);
+    setNotice("");
+  }
 
   useEffect(() => {
     const controller = new AbortController();
-    authenticated(endpoint, { signal: controller.signal }, { 403: "Necesitás permisos de administración." })
-      .then(rows => { if (!controller.signal.aborted) setReports(rows); })
-      .catch(err => { if (!controller.signal.aborted) setError(err.message); });
-    return () => controller.abort();
-  }, [attempt]);
-
-  async function resolve(report, action) {
-    setBusy(report.id);
     setError("");
-    setNotice("");
-    try {
-      await authenticated(endpoint + "/" + report.id + "/" + action, { method: "POST" });
-      setNotice(action === "dismiss" ? "Reporte descartado." : "Publicación retirada del listado.");
-    } catch (err) {
-      if (![404, 409].includes(err.status)) { setError(err.message); return; }
-      setNotice("Este reporte ya no está pendiente.");
-    } finally { setBusy(null); }
-    setConfirmId(null);
-    setReports(rows => rows.filter(row => row.id !== report.id));
-  }
+    authenticated(endpoint + "?" + new URLSearchParams(query), { signal: controller.signal })
+      .then(data => {
+        if (controller.signal.aborted) return;
+        const lastPage = Math.max(0, data.totalPages - 1);
+        if (query.page > lastPage) setQuery(current => ({ ...current, page: lastPage }));
+        else setResult(data);
+      }).catch(err => { if (!controller.signal.aborted) setError(err.message); });
+    return () => controller.abort();
+  }, [query, revision]);
 
-  const groups = new Map();
-  for (const report of reports || []) {
-    if (!groups.has(report.publicationId)) groups.set(report.publicationId, []);
-    groups.get(report.publicationId).push(report);
+  function refresh(message) {
+    setNotice(message);
+    setRevision(value => value + 1);
   }
 
   return <>
     <h1>Reportes pendientes</h1>
-    <p role="status">{notice || (!reports && !error ? "Cargando reportes…" : "")}</p>
-    {error && <div role="alert"><p>{error}</p>{!reports && <button className="btn btn-outline"
-      onClick={() => { setError(""); setAttempt(attempt + 1); }}>Reintentar</button>}</div>}
-    {reports?.length === 0 && <p>No hay reportes pendientes.</p>}
-    {Array.from(groups, ([id, rows]) => <section className="report-group" key={id}>
-      <h2>{rows[0].publicationTitle}</h2>
-      <a href={"detalle.html?id=" + id}>Ver publicación</a>
-      {rows.map(report => <article className="report-row" key={report.id}>
-        <h3>{report.reason}</h3>
-        {report.details && <p>{report.details}</p>}
-        <small>{report.reporterEmail} · <time dateTime={report.createdAt}>{date.format(new Date(report.createdAt))}</time></small>
-        {confirmId === report.id && <p>¿Retirar «{report.publicationTitle}» de la vista pública? La búsqueda conservará su etapa.</p>}
-        <div className="report-actions">
-          {confirmId === report.id ? <>
-            <button className="btn btn-danger" disabled={busy !== null} onClick={() => resolve(report, "reviewed")}>Confirmar retiro</button>
-            <button className="btn btn-outline" disabled={busy !== null} onClick={() => setConfirmId(null)}>Cancelar</button>
-          </> : <>
-            <button className="btn btn-outline" disabled={busy !== null} onClick={() => resolve(report, "dismiss")}>Descartar reporte</button>
-            <button className="btn btn-danger-outline" disabled={busy !== null} onClick={() => setConfirmId(report.id)}>Retirar publicación</button>
-          </>}
-        </div>
-      </article>)}
-    </section>)}
+    <form className="report-filters" role="search" onSubmit={event => {
+      event.preventDefault();
+      filter({ term: term.trim() });
+    }}>
+      <label className="form-group">Buscar por aviso, motivo o denunciante
+        <input type="search" value={term} placeholder="Título, número de aviso, motivo o email"
+          onChange={event => setTerm(event.target.value)} />
+      </label>
+      <button className="btn" type="submit">Buscar</button>
+      <label className="report-order">Ordenar por
+        <select value={query.byCount ? "count" : "recent"} onChange={event => filter({ byCount: event.target.value === "count" })}>
+          <option value="recent">Último reporte</option><option value="count">Más reportes</option>
+        </select>
+      </label>
+      <label className="report-repeated"><input type="checkbox" checked={query.repeated}
+        onChange={event => filter({ repeated: event.target.checked })} /> Solo con varios reportes</label>
+    </form>
+    <p role="status">{notice}</p>
+    {error ? <div role="alert">{error} <button className="btn btn-outline" onClick={() => refresh("")}>Reintentar</button></div>
+      : !result ? <p role="status">Buscando reportes…</p> : <>
+        {result.totalElements === 0 ? <p>{query.term || query.repeated ? "No hay publicaciones que coincidan con los filtros." : "No hay reportes pendientes."}</p>
+          : <p role="status">{result.totalElements} {result.totalElements === 1 ? "publicación" : "publicaciones"} con reportes pendientes</p>}
+        {result.content.map(group => <ReportCard key={group.publicationId} group={group} onResolve={refresh} />)}
+        {result.totalPages > 1 && <nav className="report-actions" aria-label="Páginas de publicaciones reportadas">
+          <button className="btn btn-outline" disabled={!query.page} onClick={() => filter({ page: query.page - 1 })}>Anterior</button>
+          <span>Página {query.page + 1} de {result.totalPages}</span>
+          <button className="btn btn-outline" disabled={query.page + 1 >= result.totalPages} onClick={() => filter({ page: query.page + 1 })}>Siguiente</button>
+        </nav>}
+      </>}
   </>;
 }
