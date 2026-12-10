@@ -1,4 +1,5 @@
 .date-dialog {
+  overscroll-behavior: contain;
   margin: auto;
   width: min(22rem, calc(100% - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
@@ -10,7 +11,7 @@
   box-shadow: var(--shadow-hover);
 }
 
-.date-dialog::backdrop { background: rgb(18 43 44 / 45%); }
+.date-dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(18 43 44 / 45%); }
 .date-dialog h2 { font-size: 1.15rem; }
 .date-dialog .btn { margin-top: .75rem; min-height: 44px; }
 

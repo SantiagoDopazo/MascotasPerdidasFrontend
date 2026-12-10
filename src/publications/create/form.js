@@ -4,7 +4,6 @@ import { borradoresDe, marcarPublicado } from "../drafts.js";
 import { avisarAlCargar, escapar, requerirSesion } from "../../shared/ui.js";
 import { mountPublicationDate } from "./form-date.jsx";
 import { mountFormZone } from "./form-zone.jsx";
-import { initLocationPicker } from "./location-picker.js";
 import { convertirAJpg } from "./photos.js";
 
 // Alta pública y recuperación de avisos guardados en este navegador.
@@ -184,7 +183,6 @@ function leerFormulario() {
     estado: form.estado.value,
     tipo: form.tipo.value,
     nombre: form.nombre.value.trim(),
-    zoneId: form.elements.zoneId.value || null,
     descripcion: form.descripcion.value.trim(),
     fotos: fotos.map(foto => foto.archivo)
   };
@@ -205,8 +203,11 @@ const validaciones = {
     if (!fecha) return "Elegí la fecha del hecho.";
     return fecha > maxDate ? "Elegí hoy o una fecha anterior." : "";
   },
-  ubicacion: () => !locationPoint ? "Marcá en el mapa el lugar del hecho." :
-    locationReady ? "" : "Esperá a que se identifique la zona o reintentá la consulta.",
+  ubicacion: () => {
+    if (!locationPoint) return "Marcá en el mapa el lugar del hecho.";
+    if (document.getElementById("locality")?.validity.valueMissing) return "Elegí el barrio del punto marcado.";
+    return locationReady ? "" : "Esperá a que se identifique la zona o reintentá la consulta.";
+  },
   fotos: () => fotos.length ? "" : "Subí al menos una foto.",
   contactPhone: () => form.elements.contactPhone.value.trim() && !numeroDeContacto() ? "Revisá el número y el país seleccionado." : "",
   contactEmail: () => {
@@ -242,7 +243,7 @@ form.addEventListener("submit", async (e) => {
   const publication = {
     species: datos.tipo === "perro" ? "DOG" : "CAT",
     type: datos.estado === "perdido" ? "LOST" : "FOUND",
-    title: datos.nombre, zoneId: datos.zoneId, description: datos.descripcion,
+    title: datos.nombre, description: datos.descripcion,
     date: form.elements.fecha.value, size: form.tamano.value, colors: form.colores.value.trim(),
     contactPhone: numeroDeContacto(),
     contactEmail: form.elements.contactEmail.value.trim() || null,
@@ -297,18 +298,12 @@ if (usuarioLogueado) {
   renderFotos();
   actualizarSegunEstado();
   const draft = draftId && borradoresDe(usuarioLogueado.email).find(p => p.id === draftId);
-  const resolvePoint = mountFormZone(document.getElementById("zone-picker"), draft?.zona || "", ready => {
-    locationReady = ready;
-    mostrarError("ubicacion", "");
-  });
-  initLocationPicker(point => {
-    locationPoint = point;
-    resolvePoint.update(point);
-  }, goTo => resolvePoint.enableSearch(place => {
-    goTo(place);
-    locationPoint = null;
-    resolvePoint.update(null);
-  }));
+  mountFormZone(document.getElementById("publication-location"), document.getElementById("zone-picker"), draft?.zona || "",
+    (resolved, point) => {
+      locationPoint = resolved ?? point;
+      locationReady = Boolean(resolved);
+      mostrarError("ubicacion", "");
+    });
   if (draftId) cargarBorrador(draft);
 }
 

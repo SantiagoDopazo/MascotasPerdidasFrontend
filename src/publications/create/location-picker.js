@@ -3,7 +3,7 @@ import { createTileMap } from "../map-tiles.js";
 const initialCenter = { lat: -34.6037, lng: -58.438 };
 const zoom = 12;
 
-export async function openStreetMap(element, select, status, center) {
+async function openStreetMap(element, select, status, center) {
   const L = await import("leaflet");
   await import("leaflet/dist/leaflet.css");
   const map = createTileMap(L, element, () => {
@@ -43,12 +43,12 @@ export async function openStreetMap(element, select, status, center) {
   };
 }
 
-async function googleMap(element, key, select) {
+async function googleMap(element, key, select, center) {
   const { setOptions, importLibrary } = await import("@googlemaps/js-api-loader");
   setOptions({ key, v: "weekly", language: "es", region: "AR" });
   const [{ Map }, { AdvancedMarkerElement }] = await Promise.all([importLibrary("maps"), importLibrary("marker")]);
   const map = new Map(element, {
-    center: initialCenter, zoom, gestureHandling: "greedy", mapId: import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID",
+    center: center ?? initialCenter, zoom: center ? 15 : zoom, gestureHandling: "greedy", mapId: import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID",
     streetViewControl: false, mapTypeControl: false, clickableIcons: false
   });
   const marker = new AdvancedMarkerElement({ map, title: "Lugar del hecho" });
@@ -57,8 +57,9 @@ async function googleMap(element, key, select) {
     marker.position = point;
     select(point.lat(), point.lng());
   }
-  map.addListener("click", event => mark(event.latLng));
+  const click = map.addListener("click", event => mark(event.latLng));
   return {
+    remove: () => { click.remove(); marker.map = null; },
     markCenter: () => mark(map.getCenter()),
     goTo: (place) => {
       marker.position = null;
@@ -68,51 +69,56 @@ async function googleMap(element, key, select) {
   };
 }
 
-export async function initLocationPicker(onSelect, onReady) {
-  const element = document.getElementById("location-map");
-  const button = document.getElementById("map-center");
-  const status = document.getElementById("map-status");
+export function initLocationPicker(host, status, center, select, ready) {
   const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-  const select = (latitude, longitude) => {
-    onSelect({ latitude, longitude });
-    status.textContent = "Ubicación marcada. Tocá otro punto para cambiarla.";
-  };
-  function ready(container, controls) {
-    container.classList.remove("skeleton");
-    container.setAttribute("aria-busy", "false");
-    button.onclick = controls.markCenter;
-    onReady(controls.goTo);
-    button.disabled = false;
-    status.textContent = "Elegí el lugar donde se perdió o apareció la mascota.";
+  let active = true;
+  let version = 0;
+  let controls;
+  function element() {
+    const map = document.createElement("div");
+    map.className = "location-map skeleton";
+    map.id = host.dataset.mapId;
+    map.setAttribute("role", "region");
+    map.setAttribute("aria-labelledby", host.getAttribute("aria-labelledby"));
+    map.setAttribute("aria-describedby", host.getAttribute("aria-describedby"));
+    map.setAttribute("aria-busy", "true");
+    host.replaceChildren(map);
+    return map;
   }
-  async function fallback() {
-    window.gm_authFailure = undefined;
-    const container = element.cloneNode(false);
-    container.classList.add("skeleton");
-    container.setAttribute("aria-busy", "true");
-    element.replaceWith(container);
+  async function load(google) {
+    const current = ++version;
+    controls?.remove();
+    controls = null;
+    ready(null);
+    const map = element();
     try {
-      ready(container, await openStreetMap(container, select, status));
+      const picker = google ? await googleMap(map, key, select, center)
+        : await openStreetMap(map, select, status, center);
+      if (!active || current !== version) return picker.remove();
+      controls = picker;
+      ready(picker);
+      status.textContent = "";
     } catch {
-      container.classList.remove("skeleton");
-      container.setAttribute("aria-busy", "false");
+      if (!active || current !== version) return;
+      if (google) return fallback();
       status.textContent = "No se pudo cargar el mapa. Revisá la conexión y recargá la página.";
+    } finally {
+      map.classList.remove("skeleton");
+      map.setAttribute("aria-busy", "false");
     }
   }
-  if (!key) return fallback();
-  // Google puede avisar que rechazó la clave incluso después de crear el mapa.
-  let switching = false;
-  const switchToFallback = () => {
-    if (switching) return;
-    switching = true;
-    return fallback();
-  };
-  window.gm_authFailure = switchToFallback;
-  try {
-    const controls = await googleMap(element, key, select);
-    if (!switching) ready(element, controls);
-  } catch {
-    await switchToFallback();
+  const previous = window.gm_authFailure;
+  function fallback() {
+    if (!active || window.gm_authFailure !== fallback) return;
+    window.gm_authFailure = previous;
+    load(false);
   }
+  if (key) window.gm_authFailure = fallback;
+  load(Boolean(key));
+  return () => {
+    active = false;
+    if (window.gm_authFailure === fallback) window.gm_authFailure = previous;
+    controls?.remove();
+    host.replaceChildren();
+  };
 }
-

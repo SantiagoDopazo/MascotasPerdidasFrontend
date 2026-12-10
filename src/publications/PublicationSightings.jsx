@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { authenticated, usuarioActual } from "../auth/session.js";
 import DateField from "./DateField.jsx";
 import { localDateKey } from "./DateDialog.jsx";
-import SightingLocation from "./SightingLocation.jsx";
+import LocationField from "./LocationField.jsx";
+import TimeField from "./TimeField.jsx";
 import { detailUrl, readPublicationData } from "./public-api.js";
 import "./sightings.css";
 
@@ -12,6 +13,8 @@ function SightingForm({ publication, onSaved, onCancel, onUnavailable }) {
   const [day, setDay] = useState("");
   const [location, setLocation] = useState(null);
   const time = useRef(null);
+  const [hour, setHour] = useState("");
+  const [timeError, setTimeError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = useRef(null);
@@ -33,15 +36,15 @@ function SightingForm({ publication, onSaved, onCancel, onUnavailable }) {
       first.current.focus();
       return;
     }
-    const seenAt = new Date(day + "T" + data.get("time"));
+    const seenAt = new Date(day + "T" + hour);
     if (!Number.isFinite(seenAt.getTime()) || seenAt > new Date()) {
-      time.current.setCustomValidity("Elegí una fecha y una hora que ya hayan pasado.");
-      time.current.reportValidity();
+      setTimeError(hour ? "Elegí una fecha y una hora que ya hayan pasado." : "Elegí la hora del avistamiento.");
+      time.current.focus();
       return;
     }
     if (!location) {
       setError("Marcá el lugar del avistamiento y confirmá la zona si el mapa te lo pide.");
-      form.querySelector(".sighting-location button.btn")?.focus();
+      form.querySelector(".location-field button.btn")?.focus();
       return;
     }
     for (const name of ["landmark", "details"]) {
@@ -81,12 +84,15 @@ function SightingForm({ publication, onSaved, onCancel, onUnavailable }) {
         <div className="form-group"><label id="sighting-date-label" htmlFor="sighting-date">Fecha del avistamiento</label>
           <DateField id="sighting-date" title="Elegí la fecha del avistamiento" max={localDateKey(new Date())}
             buttonRef={first} onSelect={value => {
-              setDay(value); setError(""); time.current.setCustomValidity("");
+              setDay(value); setError(""); setTimeError("");
             }} /></div>
-        <div className="form-group"><label htmlFor="sighting-time">Hora aproximada</label>
-          <input ref={time} id="sighting-time" type="time" name="time" required onInput={clearError} /></div>
+        <div className="form-group"><label id="sighting-time-label" htmlFor="sighting-time">Hora aproximada</label>
+          <TimeField id="sighting-time" value={hour} buttonRef={time} error={timeError} onSelect={value => {
+            setHour(value); setTimeError("");
+          }} />
+          {timeError && <small className="form-error" id="sighting-time-error" role="alert">{timeError}</small>}</div>
       </div>
-      <SightingLocation latitude={publication.latitude} longitude={publication.longitude} onChange={changeLocation} />
+      <LocationField prefix="sighting-" title="Marcá el lugar del avistamiento en el mapa" latitude={publication.latitude} longitude={publication.longitude} onChange={changeLocation} />
       <div className="form-group"><label htmlFor="sighting-landmark">Esquina o lugar de referencia</label>
         <input id="sighting-landmark" name="landmark" maxLength={160} required onInput={clearError}
           placeholder="Ej. entrada de la plaza sobre Sarmiento" /></div>

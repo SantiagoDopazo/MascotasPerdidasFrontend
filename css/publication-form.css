@@ -173,7 +173,8 @@
   background: var(--color-bg);
 }
 
-#map-center { align-self: flex-start; }
+.location-field > .btn { align-self: flex-start; }
+.location-field [role="status"]:empty { display: none; }
 
 
 .phone-fields {

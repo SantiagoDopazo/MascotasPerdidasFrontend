@@ -1,4 +1,6 @@
-import { lazy, Suspense, useId } from "react";
+import { lazy, Suspense } from "react";
+
+import PickerDialog from "./PickerDialog.jsx";
 
 const StartDateCalendar = lazy(() => import("./StartDateCalendar.jsx"));
 
@@ -7,15 +9,14 @@ export function localDateKey(date) {
     String(date.getDate()).padStart(2, "0")].join("-");
 }
 
-export default function DateDialog({ dialog, open, title, selected, maxDate, onSelect, onClose }) {
-  const titleId = useId();
-  return <dialog ref={dialog} className="date-dialog" aria-labelledby={titleId}
-      onClose={onClose}>
-      <h2 id={titleId}>{title}</h2>
-      {open && <Suspense fallback={<p role="status">Cargando calendario…</p>}>
-        <StartDateCalendar selected={selected} maxDate={maxDate} onSelect={onSelect} />
-      </Suspense>}
-      <button className="btn btn-outline" type="button" onClick={() => dialog.current.close()}>Cancelar</button>
-    </dialog>;
+export function Calendar({ selected, maxDate, onSelect }) {
+  return <Suspense fallback={<p role="status">Cargando calendario…</p>}>
+    <StartDateCalendar selected={selected} maxDate={maxDate} onSelect={onSelect} />
+  </Suspense>;
 }
 
+export default function DateDialog({ dialog, open, title, selected, maxDate, onSelect, onClose }) {
+  return <PickerDialog dialog={dialog} title={title} onClose={onClose}>
+    {open && <Calendar selected={selected} maxDate={maxDate} onSelect={onSelect} />}
+  </PickerDialog>;
+}

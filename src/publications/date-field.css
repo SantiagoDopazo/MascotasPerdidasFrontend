@@ -13,3 +13,6 @@
 .publication-date::after { content: "▾"; float: right; }
 .publication-date:focus-visible { outline: 2px solid var(--color-teal); }
 .publication-date[aria-invalid="true"] { border-color: var(--color-danger); }
+
+.time-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-block: 1rem; }
+.time-choice + .btn { margin-inline-end: .5rem; }
