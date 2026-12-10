@@ -33,7 +33,7 @@ export default function DateFilter({ type, value, onChange }) {
       return;
     }
     setExactChoice("");
-    onChange(field.current.form, choice ? periodStart(Number(choice), new Date()) : "");
+    onChange(choice ? periodStart(Number(choice), new Date()) : "");
   }
 
   function chooseDay(day) {
@@ -41,11 +41,10 @@ export default function DateFilter({ type, value, onChange }) {
     dialog.current.close();
     field.current.focus();
     setExactChoice(start);
-    onChange(field.current.form, start);
+    onChange(start);
   }
 
   return <div>
-    <input type="hidden" name="dateFrom" value={value} />
     <label>{labels[type] || "Pérdida o hallazgo"}
       <select ref={field} value={displayed} onChange={changePeriod}>
         <option value="">Cualquier fecha</option>

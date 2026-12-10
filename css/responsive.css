@@ -103,6 +103,20 @@
   }
 }
 @media (max-width: 390px) {
+  .navbar .container:has(.nav-actions a[href="registro.html"]) .nav-menu {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0;
+  }
+  .navbar .container:has(.nav-actions a[href="registro.html"]) .nav-menu a {
+    padding-inline: .3rem;
+    font-size: .9rem;
+  }
+  .navbar .container:has(.nav-actions a[href="registro.html"]) .nav-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-end;
+  }
   .nav-menu:has(a[href="administracion.html"]) { flex-wrap: wrap; gap: .25rem; }
   .nav-menu:has(a[href="administracion.html"]) a { padding-inline: .25rem; font-size: .88rem; }
 }

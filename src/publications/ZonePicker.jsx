@@ -43,7 +43,7 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
     setQuery(null);
     setOpen(false);
     setActive(-1);
-    onSelect(zone.id, input.current.form);
+    onSelect(zone.id);
   }
 
   function handleKey(event) {
@@ -71,7 +71,7 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
       onChange={event => {
         const text = event.target.value;
         setQuery(text || (required ? "" : null)); setActive(-1); setOpen(true);
-        if (!text && selectedId) onSelect("", input.current.form);
+        if (!text && selectedId) onSelect("");
       }} />
     {!required && (value || selectedId) && <button className="zone-clear" type="button" aria-label="Borrar filtro de zona"
       onClick={() => {
@@ -79,7 +79,7 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
         setQuery(null);
         setActive(-1);
         setOpen(false);
-        onSelect("", input.current.form);
+        onSelect("");
       }}>×</button>}
     <ul id={listId} role="listbox" aria-label="Zonas disponibles" hidden={!expanded}>
       {expanded && matches.map((zone, i) => <li key={zone.id} id={listId + "-" + i} role="option"

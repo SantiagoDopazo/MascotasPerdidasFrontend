@@ -58,4 +58,7 @@
 .initial-filters.skeleton-lines { gap: .75rem; }
 .initial-filters .skeleton-heading { width: min(10rem, 50%); }
 .initial-filters .initial-search { height: 44px; border-radius: .55rem; }
+@media (max-width: 420px) {
+  .initial-filters .initial-search { margin-bottom: calc(44px + .65rem); }
+}
 .initial-filters .skeleton-short { width: 6rem; margin-block: .5rem; }

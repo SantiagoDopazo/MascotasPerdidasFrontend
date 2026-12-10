@@ -45,6 +45,7 @@
   font-weight: 600;
   cursor: pointer;
 }
+.filter-summary { font-weight: 400; color: var(--color-text-soft); }
 .filter-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -69,6 +70,28 @@
   margin-top: 1.25rem;
   color: var(--color-text-soft);
   font-size: 0.9rem;
+}
+
+.results-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin-top: 1rem;
+  color: var(--color-text-soft);
+  font-size: .9rem;
+}
+.results-meta a, .feed-empty a {
+  display: inline-block;
+  padding-block: .4rem;
+  text-underline-offset: .18em;
+}
+.feed-empty { margin-top: 1rem; border-block: 1px solid var(--color-sage); }
+.feed-empty p { color: var(--color-teal-dark); font-weight: 600; }
+
+@media (max-width: 420px) {
+  .zone-search { grid-template-columns: 1fr; }
+  .zone-search .btn { width: 100%; }
 }
 
 .pets-grid {

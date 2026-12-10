@@ -7,9 +7,11 @@ import PublicationRequest from "./PublicationRequest.jsx";
 import ZonePicker from "./ZonePicker.jsx";
 import { listUrl } from "./public-api.js";
 import { feedLink } from "./navigation.js";
-import { speciesNames } from "./presentation.js";
 
 const PublicationMap = lazy(() => import("./PublicationMap.jsx"));
+const speciesOptions = { DOG: "Perros", CAT: "Gatos" };
+const situationOptions = { LOST: "Perdidos", FOUND: "Encontrados" };
+const shortDate = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeZone: "UTC" });
 
 function Pagination({ number, totalPages, search }) {
   if (totalPages < 2) return null;
@@ -32,10 +34,13 @@ export default function PublicationFeed({ search }) {
   const filters = {
     dateFrom: search.get("dateFrom") || "",
     zoneId: (search.get("zoneId") || "").trim(),
-    species: Object.hasOwn(speciesNames, search.get("species")) ? search.get("species") : "",
-    type: ["LOST", "FOUND"].includes(search.get("type")) ? search.get("type") : "",
+    species: Object.hasOwn(speciesOptions, search.get("species")) ? search.get("species") : "",
+    type: Object.hasOwn(situationOptions, search.get("type")) ? search.get("type") : "",
   };
-  const extraFilters = [filters.species, filters.type, filters.dateFrom].filter(Boolean).length;
+  const start = new Date(filters.dateFrom + "T00:00:00Z");
+  const summary = [speciesOptions[filters.species], situationOptions[filters.type],
+    filters.dateFrom && (Number.isNaN(start.getTime()) ? "Fecha inválida" : "Desde el " + shortDate.format(start))].filter(Boolean);
+  const hasFilters = Boolean(filters.zoneId || summary.length);
   const isMap = search.get("view") === "map";
   const alternate = new URLSearchParams(search);
   if (isMap) alternate.delete("view");
@@ -43,14 +48,14 @@ export default function PublicationFeed({ search }) {
   const page = Number(search.get("page"));
   const url = listUrl(filters, Number.isSafeInteger(page) && page >= 0 && page <= 2147483647 ? page : 0);
 
-  function applyFilters(form, changes = {}) {
+  const firstPage = new URLSearchParams(search);
+  firstPage.delete("page");
+  const resetLink = feedLink(new URLSearchParams(isMap ? { view: "map" } : {}));
+
+  function applyFilters(changes = {}) {
     const next = new URLSearchParams();
-    for (const [key, value] of new FormData(form)) {
-      if (value.trim()) next.set(key, value.trim());
-    }
-    for (const [key, value] of Object.entries(changes)) {
+    for (const [key, value] of Object.entries({ ...filters, ...changes })) {
       if (value) next.set(key, value);
-      else next.delete(key);
     }
     if (isMap) next.set("view", "map");
     const href = feedLink(next);
@@ -63,7 +68,7 @@ export default function PublicationFeed({ search }) {
     <form className="filters" action="publicaciones.html#publicaciones" method="get" role="search"
       onSubmit={event => {
         event.preventDefault();
-        applyFilters(event.currentTarget);
+        applyFilters();
         resultsHeading.current.focus({ preventScroll: true });
         resultsHeading.current.scrollIntoView({ block: "start", behavior: "instant" });
       }}>
@@ -71,21 +76,23 @@ export default function PublicationFeed({ search }) {
         <div>
           <label htmlFor="busqueda">Barrio o localidad</label>
           <ZonePicker id="busqueda" selectedId={filters.zoneId}
-            onSelect={(id, form) => applyFilters(form, { zoneId: id })} />
+            onSelect={zoneId => applyFilters({ zoneId })} />
         </div>
         <button className="btn" type="submit">Buscar</button>
       </div>
       <details>
-        <summary>Más filtros{extraFilters > 0 && ` (${extraFilters})`}</summary>
+        <summary>Más filtros{summary.length > 0 && <span className="filter-summary"> · {summary.join(" · ")}</span>}</summary>
         <div className="filter-options">
-          <label>Tipo de animal<select name="species" value={filters.species} onChange={event => applyFilters(event.currentTarget.form)}>
-            <option value="">Perros y gatos</option><option value="DOG">Perros</option><option value="CAT">Gatos</option>
+          <label>Tipo de animal<select name="species" value={filters.species} onChange={event => applyFilters({ species: event.target.value })}>
+            <option value="">Perros y gatos</option>
+            {Object.entries(speciesOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
-          <label>Situación<select name="type" value={filters.type} onChange={event => applyFilters(event.currentTarget.form)}>
-            <option value="">Perdidos y encontrados</option><option value="LOST">Perdidos</option><option value="FOUND">Encontrados</option>
+          <label>Situación<select name="type" value={filters.type} onChange={event => applyFilters({ type: event.target.value })}>
+            <option value="">Perdidos y encontrados</option>
+            {Object.entries(situationOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
 
-          <DateFilter type={filters.type} value={filters.dateFrom} onChange={(form, dateFrom) => applyFilters(form, { dateFrom })} />
+          <DateFilter type={filters.type} value={filters.dateFrom} onChange={dateFrom => applyFilters({ dateFrom })} />
         </div>
       </details>
     </form>
@@ -103,12 +110,23 @@ export default function PublicationFeed({ search }) {
       {isMap ? <MapSkeleton /> : <CardSkeletons />}
     </>}>{({ content, totalElements, number, totalPages }) => <>
       {content.length ? <>
-        <p className="results-count">{totalElements} {totalElements === 1 ? "publicación" : "publicaciones"}</p>
+        <div className="results-meta">
+          <p role="status">{totalElements} {totalElements === 1 ? "publicación" : "publicaciones"}</p>
+          {hasFilters && <a href={resetLink}>Limpiar filtros</a>}
+        </div>
         {isMap ? <Suspense fallback={<MapSkeleton />}>
           {totalPages > 1 && <p>En el mapa se muestran los {content.length} avisos de esta página.</p>}
           <PublicationMap items={content} search={search} />
         </Suspense> : <div className="pets-grid">{content.map(p => <PublicationCard key={p.id} publication={p} search={search} />)}</div>}
-      </> : <p className="empty-message">No se encontraron publicaciones. <Link to="/publicaciones.html">Ver todas</Link></p>}
+      </> : <div className="empty-message feed-empty">
+        {number > 0 ? <>
+          <p>Esta página no tiene publicaciones.</p>
+          <Link to={feedLink(firstPage)}>Volver a la primera página</Link>
+        </> : hasFilters ? <>
+          <p>No encontramos avisos con esos filtros.</p>
+          <a href={resetLink}>Limpiar filtros</a>
+        </> : <p>Todavía no hay avisos publicados.</p>}
+      </div>}
       {content.length > 0 && <Pagination search={search} number={number} totalPages={totalPages} />}
     </>}</PublicationRequest>
   </>;
