@@ -107,10 +107,15 @@ const REDES = [
 ];
 
 function renderRedes() {
+  const redesActivas = REDES.filter(red => red.url && red.url !== "#");
+  if (!redesActivas.length) return;
   document.querySelectorAll("[data-redes]").forEach(contenedor => {
-    contenedor.innerHTML = REDES.map(red => `
+    contenedor.hidden = false;
+    const grupo = contenedor.closest(".footer-social");
+    if (grupo) grupo.hidden = false;
+    contenedor.innerHTML = redesActivas.map(red => `
       <a href="${escapar(red.url)}" class="social-link" aria-label="${red.nombre}" title="${red.nombre}"
-         ${red.url !== "#" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+         target="_blank" rel="noopener noreferrer">
         ${red.icono}
       </a>
     `).join("");

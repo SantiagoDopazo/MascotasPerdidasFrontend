@@ -1,4 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
+import { basename } from "node:path";
+import { renderPageLayout } from "./src/shared/page-layout.js";
 import { SESSION } from "./src/auth/session.js";
 import { renderSessionNavbar } from "./src/shared/navbar.js";
 import react from "@vitejs/plugin-react";
@@ -23,8 +25,9 @@ export default defineConfig(({ mode }) => ({
       },
     },
     {
-      name: "session-navbar",
-      transformIndexHtml(html) {
+      name: "page-layout",
+      transformIndexHtml(source, { filename }) {
+        const html = renderPageLayout(source, basename(filename));
         if (!html.includes('data-sesion')) return html;
         // Populate the header while parsing, before its initial layout.
         const script = `<script>(function () {

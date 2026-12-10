@@ -1,14 +1,6 @@
 export function renderSessionNavbar(usuario) {
   const acciones = document.querySelector(".nav-actions[data-sesion]");
-  if (!acciones) return;
-
-  if (!usuario) {
-    acciones.innerHTML = `
-      <a href="login.html" class="btn btn-outline">Iniciar sesión</a>
-      <a href="registro.html" class="btn">Registrarse</a>
-    `;
-    return;
-  }
+  if (!acciones || !usuario) return;
 
   const messagesLink = document.createElement("a");
   messagesLink.href = "mensajes.html";
