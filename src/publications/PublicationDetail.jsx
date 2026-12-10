@@ -52,7 +52,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
           <h2>Descripción</h2>
           <p>{p.description}</p>
           <dl className="pet-traits">
-            <div><dt>Especie</dt><dd>{speciesNames[p.species]}</dd></div>
+            <div><dt>Tipo de animal</dt><dd>{speciesNames[p.species]}</dd></div>
             {p.size && <div><dt>Tamaño</dt><dd>{sizeNames[p.size]}</dd></div>}
             {p.colors && <div><dt>Colores</dt><dd>{p.colors}</dd></div>}
             {p.distinctiveMarks && <div><dt>Señas particulares</dt><dd>{p.distinctiveMarks}</dd></div>}

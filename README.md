@@ -35,7 +35,7 @@ yarn dev
 ```
 
 Abrí la dirección que imprime Vite (por defecto [localhost:5173](http://localhost:5173)).
-Abrí la pestaña **Publicaciones** y filtrá por zona, especie, situación o fecha del hecho
+Abrí la pestaña **Publicaciones** y filtrá por zona, tipo de animal, situación o fecha del hecho
 y abrí una tarjeta para ver el detalle. Si cargaste las seeds del backend, podés probar
 con la zona **Almagro**. Detené Vite con `Ctrl + C`.
 
