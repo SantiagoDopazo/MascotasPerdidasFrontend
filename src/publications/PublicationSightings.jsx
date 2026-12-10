@@ -107,11 +107,11 @@ function SightingForm({ publication, onSaved, onCancel, onUnavailable }) {
   </form>;
 }
 
-export default function PublicationSightings({ publication, loginUrl, startOpen }) {
+export default function PublicationSightings({ publication, loginUrl, startOpen, targetId }) {
   const id = publication.id;
   const member = usuarioActual();
   const [open, setOpen] = useState(Boolean(startOpen && member));
-  const [query, setQuery] = useState({ page: 0, attempt: 0 });
+  const [query, setQuery] = useState({ page: 0, attempt: 0, target: /^[1-9]\d*$/.test(targetId) ? targetId : null });
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [unavailable, setUnavailable] = useState(false);
@@ -120,7 +120,8 @@ export default function PublicationSightings({ publication, loginUrl, startOpen 
 
   useEffect(() => {
     const controller = new AbortController();
-    readPublicationData(detailUrl(id) + "/sightings?page=" + query.page, controller.signal)
+    const params = query.target ? { containingId: query.target } : { page: query.page };
+    readPublicationData(detailUrl(id) + "/sightings?" + new URLSearchParams(params), controller.signal)
       .then(data => { if (!controller.signal.aborted) setResult(data); })
       .catch(err => {
         if (controller.signal.aborted) return;
@@ -129,6 +130,14 @@ export default function PublicationSightings({ publication, loginUrl, startOpen 
       });
     return () => controller.abort();
   }, [id, query]);
+
+  const targetRow = useRef(null);
+  useEffect(() => {
+    if (result && query.target && targetRow.current) {
+      targetRow.current.focus({ preventScroll: true });
+      targetRow.current.scrollIntoView({ block: "center" });
+    }
+  }, [result, query.target]);
 
   function load(page) {
     setResult(null);
@@ -150,9 +159,10 @@ export default function PublicationSightings({ publication, loginUrl, startOpen 
         close(); setNotice("Avistamiento publicado."); load(0);
       }} />}
       <p role="status">{notice}</p>
-      {error ? <p role="alert">{error} <button type="button" className="btn btn-outline" onClick={() => load(query.page)}>Reintentar</button></p>
+      {error ? <p role="alert">{error} <button type="button" className="btn btn-outline" onClick={() => { setError(""); setQuery(q => ({ ...q, attempt: q.attempt + 1 })); }}>Reintentar</button></p>
         : !result ? <p role="status">Cargando avistamientos…</p> : <>
-          {result.content.length ? <ol className="sighting-list">{result.content.map(item => <li key={item.id}>
+          {result.content.length ? <ol className="sighting-list">{result.content.map(item => <li key={item.id} tabIndex={String(item.id) === query.target ? -1 : undefined}
+            ref={String(item.id) === query.target ? targetRow : null}>
             <time dateTime={item.seenAt}>{dateFormat.format(new Date(item.seenAt))}</time>
             <strong>{item.landmark} · {item.zone}</strong>
             {Number.isFinite(item.latitude) && Number.isFinite(item.longitude) &&
@@ -162,9 +172,9 @@ export default function PublicationSightings({ publication, loginUrl, startOpen 
             <p>{item.details}</p><small>Lo vio {item.username}</small>
           </li>)}</ol> : <p>Todavía no hay avistamientos.</p>}
           {result.totalPages > 1 && <nav className="sighting-actions" aria-label="Páginas de avistamientos">
-            <button className="btn btn-outline" disabled={!query.page} onClick={() => load(query.page - 1)}>Anteriores</button>
-            <span>{query.page + 1} de {result.totalPages}</span>
-            <button className="btn btn-outline" disabled={query.page + 1 >= result.totalPages} onClick={() => load(query.page + 1)}>Siguientes</button>
+            <button className="btn btn-outline" disabled={!result.number} onClick={() => load(result.number - 1)}>Anteriores</button>
+            <span>{result.number + 1} de {result.totalPages}</span>
+            <button className="btn btn-outline" disabled={result.number + 1 >= result.totalPages} onClick={() => load(result.number + 1)}>Siguientes</button>
           </nav>}
         </>}
     </>}

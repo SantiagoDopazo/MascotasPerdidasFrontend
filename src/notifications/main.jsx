@@ -9,16 +9,26 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeS
 
 function NotificationRow({ item, busy, saving, error, onChange }) {
   const unread = item.readStatus === "UNREAD";
+  const events = {
+    COMMENT: "comentó en tu publicación",
+    MESSAGE: "te envió un mensaje privado",
+    SIGHTING: "registró un avistamiento"
+  };
   return <li className={unread ? "is-unread" : ""}>
     <div className="inbox-heading">
-      <p className="inbox-event">{item.type === "COMMENT"
-        ? <><strong>{item.actor}</strong> comentó en tu publicación</>
-        : item.type === "MESSAGE" ? <><strong>{item.actor}</strong> te envió un mensaje privado</> : "Recibiste una notificación"}</p>
+      <p className="inbox-event">{events[item.type]
+        ? <><strong>{item.actor}</strong> {events[item.type]}</> : "Recibiste una notificación"}</p>
       <span className="inbox-state" role="status">{unread ? "Sin leer" : "Leída"}</span>
     </div>
     {item.type === "MESSAGE" && <p className="inbox-title">{item.conversationId
       ? <a href={threadLink(item.conversationId)}>Abrir conversación sobre «{item.publicationTitle}»</a>
       : "Conversación no disponible"}</p>}
+    {item.type === "SIGHTING" && <div className="inbox-title">
+      <p>{item.landmark} · <time dateTime={item.seenAt}>{dateFormat.format(new Date(item.seenAt))}</time></p>
+      {item.activePublicationId ? <a href={"detalle.html?" + new URLSearchParams({
+        id: item.activePublicationId, pista: item.sightingId
+      })}>Ver avistamiento de «{item.publicationTitle}»</a> : <small>{item.publicationTitle} · Publicación no disponible</small>}
+    </div>}
     {item.type === "COMMENT" && <p className="inbox-title">{item.activePublicationId
       ? <a href={"detalle.html?id=" + item.activePublicationId}>{item.publicationTitle || "Ver publicación"}</a>
       : <>{item.publicationTitle && <span>{item.publicationTitle}</span>} <small>Publicación no disponible</small></>}</p>}
@@ -102,7 +112,7 @@ function Inbox() {
       <button className="btn btn-outline" disabled={busy} onClick={() => load(request.page)}>Reintentar</button>
     </div>}
     {result && <>
-      {!result.totalElements && <p className="inbox-empty">Acá vas a ver los mensajes privados y los comentarios que recibas.</p>}
+      {!result.totalElements && <p className="inbox-empty">Acá vas a ver los avistamientos, comentarios y mensajes privados que recibas.</p>}
       <ul className="inbox-list">{result.content.map(item => <NotificationRow key={item.id}
         item={item} busy={busy} saving={saving === item.id} onChange={change}
         error={actionError?.id === item.id ? actionError.message : ""} />)}</ul>

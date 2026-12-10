@@ -25,7 +25,7 @@ function loadMemberDetail(url, signal) {
   return authenticated(url, { signal }, { 404: "Esta publicación ya no está disponible." });
 }
 
-function PublicationContent({ publication, loginUrl, sightingLoginUrl, startSighting }) {
+function PublicationContent({ publication, loginUrl, sightingLoginUrl, startSighting, targetSighting }) {
   return <article className="panel publication-detail">
     <header className="detail-heading">
       <Situation type={publication.type} />
@@ -58,7 +58,7 @@ function PublicationContent({ publication, loginUrl, sightingLoginUrl, startSigh
         <ReportPublication id={publication.id} loginUrl={loginUrl} />
       </div>
     </div>
-    <PublicationSightings key={publication.id} publication={publication} loginUrl={sightingLoginUrl} startOpen={startSighting} />
+    <PublicationSightings key={publication.id} publication={publication} loginUrl={sightingLoginUrl} startOpen={startSighting} targetId={targetSighting} />
     <PublicationComments id={publication.id} loginUrl={loginUrl} />
   </article>;
 }
@@ -71,6 +71,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
   const back = new URLSearchParams(search);
   back.delete("id");
   back.delete("avistamiento");
+  back.delete("pista");
   const sightingSearch = new URLSearchParams(search);
   sightingSearch.set("avistamiento", "1");
   const sightingLoginUrl = "login.html?" + new URLSearchParams({ volver: "detalle.html?" + sightingSearch });
@@ -83,7 +84,7 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
     }}><span aria-hidden="true">← </span>Volver al listado</a>
     {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={member ? "/api/user/publications/" + id : detailUrl(id)} load={member ? loadMemberDetail : undefined} preview={preview} fallback={<DetailSkeleton />}>
       {publication => <PublicationContent publication={publication} loginUrl={loginUrl}
-        sightingLoginUrl={sightingLoginUrl} startSighting={search.get("avistamiento") === "1"} />}
+        sightingLoginUrl={sightingLoginUrl} targetSighting={search.get("pista")} startSighting={search.get("avistamiento") === "1"} />}
     </PublicationRequest> : <p role="alert">El enlace de la publicación es inválido.</p>}
   </>;
 }
