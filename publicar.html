@@ -145,10 +145,269 @@
           <fieldset class="form-section">
             <legend>Contacto</legend>
             <div class="form-group">
-              <label for="contact">Teléfono o email (opcional)</label>
-              <input type="text" id="contact" name="contact" maxlength="150" aria-describedby="contact-help error-contact">
-              <small id="contact-help" class="form-hint">Para WhatsApp, incluí el código de país. Ejemplo: +54 9 11 1234 5678.</small>
-              <span class="field-error" id="error-contact"></span>
+              <div class="phone-fields">
+                <div>
+                  <label for="contactCountry">País</label>
+                  <select id="contactCountry" name="contactCountry" autocomplete="country">
+                <option value="AR" data-prefix="+54" selected>Argentina (+54)</option>
+                <option value="AF" data-prefix="+93">Afganistán (+93)</option>
+                <option value="AL" data-prefix="+355">Albania (+355)</option>
+                <option value="DE" data-prefix="+49">Alemania (+49)</option>
+                <option value="AD" data-prefix="+376">Andorra (+376)</option>
+                <option value="AO" data-prefix="+244">Angola (+244)</option>
+                <option value="AI" data-prefix="+1">Anguila (+1)</option>
+                <option value="AG" data-prefix="+1">Antigua y Barbuda (+1)</option>
+                <option value="SA" data-prefix="+966">Arabia Saudita (+966)</option>
+                <option value="DZ" data-prefix="+213">Argelia (+213)</option>
+                <option value="AM" data-prefix="+374">Armenia (+374)</option>
+                <option value="AW" data-prefix="+297">Aruba (+297)</option>
+                <option value="AU" data-prefix="+61">Australia (+61)</option>
+                <option value="AT" data-prefix="+43">Austria (+43)</option>
+                <option value="AZ" data-prefix="+994">Azerbaiyán (+994)</option>
+                <option value="BS" data-prefix="+1">Bahamas (+1)</option>
+                <option value="BD" data-prefix="+880">Bangladés (+880)</option>
+                <option value="BB" data-prefix="+1">Barbados (+1)</option>
+                <option value="BH" data-prefix="+973">Baréin (+973)</option>
+                <option value="BE" data-prefix="+32">Bélgica (+32)</option>
+                <option value="BZ" data-prefix="+501">Belice (+501)</option>
+                <option value="BJ" data-prefix="+229">Benín (+229)</option>
+                <option value="BM" data-prefix="+1">Bermudas (+1)</option>
+                <option value="BY" data-prefix="+375">Bielorrusia (+375)</option>
+                <option value="BO" data-prefix="+591">Bolivia (+591)</option>
+                <option value="BA" data-prefix="+387">Bosnia y Herzegovina (+387)</option>
+                <option value="BW" data-prefix="+267">Botsuana (+267)</option>
+                <option value="BR" data-prefix="+55">Brasil (+55)</option>
+                <option value="BN" data-prefix="+673">Brunéi (+673)</option>
+                <option value="BG" data-prefix="+359">Bulgaria (+359)</option>
+                <option value="BF" data-prefix="+226">Burkina Faso (+226)</option>
+                <option value="BI" data-prefix="+257">Burundi (+257)</option>
+                <option value="BT" data-prefix="+975">Bután (+975)</option>
+                <option value="CV" data-prefix="+238">Cabo Verde (+238)</option>
+                <option value="KH" data-prefix="+855">Camboya (+855)</option>
+                <option value="CM" data-prefix="+237">Camerún (+237)</option>
+                <option value="CA" data-prefix="+1">Canadá (+1)</option>
+                <option value="BQ" data-prefix="+599">Caribe neerlandés (+599)</option>
+                <option value="QA" data-prefix="+974">Catar (+974)</option>
+                <option value="TD" data-prefix="+235">Chad (+235)</option>
+                <option value="CZ" data-prefix="+420">Chequia (+420)</option>
+                <option value="CL" data-prefix="+56">Chile (+56)</option>
+                <option value="CN" data-prefix="+86">China (+86)</option>
+                <option value="CY" data-prefix="+357">Chipre (+357)</option>
+                <option value="VA" data-prefix="+39">Ciudad del Vaticano (+39)</option>
+                <option value="CO" data-prefix="+57">Colombia (+57)</option>
+                <option value="KM" data-prefix="+269">Comoras (+269)</option>
+                <option value="KP" data-prefix="+850">Corea del Norte (+850)</option>
+                <option value="KR" data-prefix="+82">Corea del Sur (+82)</option>
+                <option value="CI" data-prefix="+225">Costa de Marfil (+225)</option>
+                <option value="CR" data-prefix="+506">Costa Rica (+506)</option>
+                <option value="HR" data-prefix="+385">Croacia (+385)</option>
+                <option value="CU" data-prefix="+53">Cuba (+53)</option>
+                <option value="CW" data-prefix="+599">Curazao (+599)</option>
+                <option value="DK" data-prefix="+45">Dinamarca (+45)</option>
+                <option value="DM" data-prefix="+1">Dominica (+1)</option>
+                <option value="EC" data-prefix="+593">Ecuador (+593)</option>
+                <option value="EG" data-prefix="+20">Egipto (+20)</option>
+                <option value="SV" data-prefix="+503">El Salvador (+503)</option>
+                <option value="AE" data-prefix="+971">Emiratos Árabes Unidos (+971)</option>
+                <option value="ER" data-prefix="+291">Eritrea (+291)</option>
+                <option value="SK" data-prefix="+421">Eslovaquia (+421)</option>
+                <option value="SI" data-prefix="+386">Eslovenia (+386)</option>
+                <option value="ES" data-prefix="+34">España (+34)</option>
+                <option value="US" data-prefix="+1">Estados Unidos (+1)</option>
+                <option value="EE" data-prefix="+372">Estonia (+372)</option>
+                <option value="SZ" data-prefix="+268">Esuatini (+268)</option>
+                <option value="ET" data-prefix="+251">Etiopía (+251)</option>
+                <option value="PH" data-prefix="+63">Filipinas (+63)</option>
+                <option value="FI" data-prefix="+358">Finlandia (+358)</option>
+                <option value="FJ" data-prefix="+679">Fiyi (+679)</option>
+                <option value="FR" data-prefix="+33">Francia (+33)</option>
+                <option value="GA" data-prefix="+241">Gabón (+241)</option>
+                <option value="GM" data-prefix="+220">Gambia (+220)</option>
+                <option value="GE" data-prefix="+995">Georgia (+995)</option>
+                <option value="GH" data-prefix="+233">Ghana (+233)</option>
+                <option value="GI" data-prefix="+350">Gibraltar (+350)</option>
+                <option value="GD" data-prefix="+1">Granada (+1)</option>
+                <option value="GR" data-prefix="+30">Grecia (+30)</option>
+                <option value="GL" data-prefix="+299">Groenlandia (+299)</option>
+                <option value="GP" data-prefix="+590">Guadalupe (+590)</option>
+                <option value="GU" data-prefix="+1">Guam (+1)</option>
+                <option value="GT" data-prefix="+502">Guatemala (+502)</option>
+                <option value="GF" data-prefix="+594">Guayana Francesa (+594)</option>
+                <option value="GG" data-prefix="+44">Guernesey (+44)</option>
+                <option value="GN" data-prefix="+224">Guinea (+224)</option>
+                <option value="GQ" data-prefix="+240">Guinea Ecuatorial (+240)</option>
+                <option value="GW" data-prefix="+245">Guinea-Bisáu (+245)</option>
+                <option value="GY" data-prefix="+592">Guyana (+592)</option>
+                <option value="HT" data-prefix="+509">Haití (+509)</option>
+                <option value="HN" data-prefix="+504">Honduras (+504)</option>
+                <option value="HK" data-prefix="+852">Hong Kong (+852)</option>
+                <option value="HU" data-prefix="+36">Hungría (+36)</option>
+                <option value="IN" data-prefix="+91">India (+91)</option>
+                <option value="ID" data-prefix="+62">Indonesia (+62)</option>
+                <option value="IQ" data-prefix="+964">Irak (+964)</option>
+                <option value="IR" data-prefix="+98">Irán (+98)</option>
+                <option value="IE" data-prefix="+353">Irlanda (+353)</option>
+                <option value="AC" data-prefix="+247">Isla Ascensión (+247)</option>
+                <option value="IM" data-prefix="+44">Isla de Man (+44)</option>
+                <option value="CX" data-prefix="+61">Isla de Navidad (+61)</option>
+                <option value="NF" data-prefix="+672">Isla Norfolk (+672)</option>
+                <option value="IS" data-prefix="+354">Islandia (+354)</option>
+                <option value="AX" data-prefix="+358">Islas Åland (+358)</option>
+                <option value="KY" data-prefix="+1">Islas Caimán (+1)</option>
+                <option value="CC" data-prefix="+61">Islas Cocos (+61)</option>
+                <option value="CK" data-prefix="+682">Islas Cook (+682)</option>
+                <option value="FO" data-prefix="+298">Islas Feroe (+298)</option>
+                <option value="FK" data-prefix="+500">Islas Malvinas (Islas Falkland) (+500)</option>
+                <option value="MP" data-prefix="+1">Islas Marianas del Norte (+1)</option>
+                <option value="MH" data-prefix="+692">Islas Marshall (+692)</option>
+                <option value="SB" data-prefix="+677">Islas Salomón (+677)</option>
+                <option value="TC" data-prefix="+1">Islas Turcas y Caicos (+1)</option>
+                <option value="VG" data-prefix="+1">Islas Vírgenes Británicas (+1)</option>
+                <option value="VI" data-prefix="+1">Islas Vírgenes de EE. UU. (+1)</option>
+                <option value="IL" data-prefix="+972">Israel (+972)</option>
+                <option value="IT" data-prefix="+39">Italia (+39)</option>
+                <option value="JM" data-prefix="+1">Jamaica (+1)</option>
+                <option value="JP" data-prefix="+81">Japón (+81)</option>
+                <option value="JE" data-prefix="+44">Jersey (+44)</option>
+                <option value="JO" data-prefix="+962">Jordania (+962)</option>
+                <option value="KZ" data-prefix="+7">Kazajistán (+7)</option>
+                <option value="KE" data-prefix="+254">Kenia (+254)</option>
+                <option value="KG" data-prefix="+996">Kirguistán (+996)</option>
+                <option value="KI" data-prefix="+686">Kiribati (+686)</option>
+                <option value="XK" data-prefix="+383">Kosovo (+383)</option>
+                <option value="KW" data-prefix="+965">Kuwait (+965)</option>
+                <option value="LA" data-prefix="+856">Laos (+856)</option>
+                <option value="LS" data-prefix="+266">Lesoto (+266)</option>
+                <option value="LV" data-prefix="+371">Letonia (+371)</option>
+                <option value="LB" data-prefix="+961">Líbano (+961)</option>
+                <option value="LR" data-prefix="+231">Liberia (+231)</option>
+                <option value="LY" data-prefix="+218">Libia (+218)</option>
+                <option value="LI" data-prefix="+423">Liechtenstein (+423)</option>
+                <option value="LT" data-prefix="+370">Lituania (+370)</option>
+                <option value="LU" data-prefix="+352">Luxemburgo (+352)</option>
+                <option value="MO" data-prefix="+853">Macao (+853)</option>
+                <option value="MK" data-prefix="+389">Macedonia del Norte (+389)</option>
+                <option value="MG" data-prefix="+261">Madagascar (+261)</option>
+                <option value="MY" data-prefix="+60">Malasia (+60)</option>
+                <option value="MW" data-prefix="+265">Malaui (+265)</option>
+                <option value="MV" data-prefix="+960">Maldivas (+960)</option>
+                <option value="ML" data-prefix="+223">Mali (+223)</option>
+                <option value="MT" data-prefix="+356">Malta (+356)</option>
+                <option value="MA" data-prefix="+212">Marruecos (+212)</option>
+                <option value="MQ" data-prefix="+596">Martinica (+596)</option>
+                <option value="MU" data-prefix="+230">Mauricio (+230)</option>
+                <option value="MR" data-prefix="+222">Mauritania (+222)</option>
+                <option value="YT" data-prefix="+262">Mayotte (+262)</option>
+                <option value="MX" data-prefix="+52">México (+52)</option>
+                <option value="FM" data-prefix="+691">Micronesia (+691)</option>
+                <option value="MD" data-prefix="+373">Moldavia (+373)</option>
+                <option value="MC" data-prefix="+377">Mónaco (+377)</option>
+                <option value="MN" data-prefix="+976">Mongolia (+976)</option>
+                <option value="ME" data-prefix="+382">Montenegro (+382)</option>
+                <option value="MS" data-prefix="+1">Montserrat (+1)</option>
+                <option value="MZ" data-prefix="+258">Mozambique (+258)</option>
+                <option value="MM" data-prefix="+95">Myanmar (Birmania) (+95)</option>
+                <option value="NA" data-prefix="+264">Namibia (+264)</option>
+                <option value="NR" data-prefix="+674">Nauru (+674)</option>
+                <option value="NP" data-prefix="+977">Nepal (+977)</option>
+                <option value="NI" data-prefix="+505">Nicaragua (+505)</option>
+                <option value="NE" data-prefix="+227">Níger (+227)</option>
+                <option value="NG" data-prefix="+234">Nigeria (+234)</option>
+                <option value="NU" data-prefix="+683">Niue (+683)</option>
+                <option value="NO" data-prefix="+47">Noruega (+47)</option>
+                <option value="NC" data-prefix="+687">Nueva Caledonia (+687)</option>
+                <option value="NZ" data-prefix="+64">Nueva Zelanda (+64)</option>
+                <option value="OM" data-prefix="+968">Omán (+968)</option>
+                <option value="NL" data-prefix="+31">Países Bajos (+31)</option>
+                <option value="PK" data-prefix="+92">Pakistán (+92)</option>
+                <option value="PW" data-prefix="+680">Palaos (+680)</option>
+                <option value="PS" data-prefix="+970">Palestina (+970)</option>
+                <option value="PA" data-prefix="+507">Panamá (+507)</option>
+                <option value="PG" data-prefix="+675">Papúa Nueva Guinea (+675)</option>
+                <option value="PY" data-prefix="+595">Paraguay (+595)</option>
+                <option value="PE" data-prefix="+51">Perú (+51)</option>
+                <option value="PF" data-prefix="+689">Polinesia Francesa (+689)</option>
+                <option value="PL" data-prefix="+48">Polonia (+48)</option>
+                <option value="PT" data-prefix="+351">Portugal (+351)</option>
+                <option value="PR" data-prefix="+1">Puerto Rico (+1)</option>
+                <option value="GB" data-prefix="+44">Reino Unido (+44)</option>
+                <option value="CF" data-prefix="+236">República Centroafricana (+236)</option>
+                <option value="CG" data-prefix="+242">República del Congo (+242)</option>
+                <option value="CD" data-prefix="+243">República Democrática del Congo (+243)</option>
+                <option value="DO" data-prefix="+1">República Dominicana (+1)</option>
+                <option value="RE" data-prefix="+262">Reunión (+262)</option>
+                <option value="RW" data-prefix="+250">Ruanda (+250)</option>
+                <option value="RO" data-prefix="+40">Rumania (+40)</option>
+                <option value="RU" data-prefix="+7">Rusia (+7)</option>
+                <option value="EH" data-prefix="+212">Sáhara Occidental (+212)</option>
+                <option value="WS" data-prefix="+685">Samoa (+685)</option>
+                <option value="AS" data-prefix="+1">Samoa Americana (+1)</option>
+                <option value="BL" data-prefix="+590">San Bartolomé (+590)</option>
+                <option value="KN" data-prefix="+1">San Cristóbal y Nieves (+1)</option>
+                <option value="SM" data-prefix="+378">San Marino (+378)</option>
+                <option value="MF" data-prefix="+590">San Martín (+590)</option>
+                <option value="PM" data-prefix="+508">San Pedro y Miquelón (+508)</option>
+                <option value="VC" data-prefix="+1">San Vicente y las Granadinas (+1)</option>
+                <option value="SH" data-prefix="+290">Santa Elena (+290)</option>
+                <option value="LC" data-prefix="+1">Santa Lucía (+1)</option>
+                <option value="ST" data-prefix="+239">Santo Tomé y Príncipe (+239)</option>
+                <option value="SN" data-prefix="+221">Senegal (+221)</option>
+                <option value="RS" data-prefix="+381">Serbia (+381)</option>
+                <option value="SC" data-prefix="+248">Seychelles (+248)</option>
+                <option value="SL" data-prefix="+232">Sierra Leona (+232)</option>
+                <option value="SG" data-prefix="+65">Singapur (+65)</option>
+                <option value="SX" data-prefix="+1">Sint Maarten (+1)</option>
+                <option value="SY" data-prefix="+963">Siria (+963)</option>
+                <option value="SO" data-prefix="+252">Somalia (+252)</option>
+                <option value="LK" data-prefix="+94">Sri Lanka (+94)</option>
+                <option value="ZA" data-prefix="+27">Sudáfrica (+27)</option>
+                <option value="SD" data-prefix="+249">Sudán (+249)</option>
+                <option value="SS" data-prefix="+211">Sudán del Sur (+211)</option>
+                <option value="SE" data-prefix="+46">Suecia (+46)</option>
+                <option value="CH" data-prefix="+41">Suiza (+41)</option>
+                <option value="SR" data-prefix="+597">Surinam (+597)</option>
+                <option value="SJ" data-prefix="+47">Svalbard y Jan Mayen (+47)</option>
+                <option value="TH" data-prefix="+66">Tailandia (+66)</option>
+                <option value="TW" data-prefix="+886">Taiwán (+886)</option>
+                <option value="TZ" data-prefix="+255">Tanzania (+255)</option>
+                <option value="TJ" data-prefix="+992">Tayikistán (+992)</option>
+                <option value="IO" data-prefix="+246">Territorio Británico del Océano Índico (+246)</option>
+                <option value="TL" data-prefix="+670">Timor-Leste (+670)</option>
+                <option value="TG" data-prefix="+228">Togo (+228)</option>
+                <option value="TK" data-prefix="+690">Tokelau (+690)</option>
+                <option value="TO" data-prefix="+676">Tonga (+676)</option>
+                <option value="TT" data-prefix="+1">Trinidad y Tobago (+1)</option>
+                <option value="TA" data-prefix="+290">Tristán de Acuña (+290)</option>
+                <option value="TN" data-prefix="+216">Túnez (+216)</option>
+                <option value="TM" data-prefix="+993">Turkmenistán (+993)</option>
+                <option value="TR" data-prefix="+90">Turquía (+90)</option>
+                <option value="TV" data-prefix="+688">Tuvalu (+688)</option>
+                <option value="UA" data-prefix="+380">Ucrania (+380)</option>
+                <option value="UG" data-prefix="+256">Uganda (+256)</option>
+                <option value="UY" data-prefix="+598">Uruguay (+598)</option>
+                <option value="UZ" data-prefix="+998">Uzbekistán (+998)</option>
+                <option value="VU" data-prefix="+678">Vanuatu (+678)</option>
+                <option value="VE" data-prefix="+58">Venezuela (+58)</option>
+                <option value="VN" data-prefix="+84">Vietnam (+84)</option>
+                <option value="WF" data-prefix="+681">Wallis y Futuna (+681)</option>
+                <option value="YE" data-prefix="+967">Yemen (+967)</option>
+                <option value="DJ" data-prefix="+253">Yibuti (+253)</option>
+                <option value="ZM" data-prefix="+260">Zambia (+260)</option>
+                <option value="ZW" data-prefix="+263">Zimbabue (+263)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="contactPhone">Número de WhatsApp (opcional)</label>
+                  <input type="tel" id="contactPhone" name="contactPhone" maxlength="40" autocomplete="tel-national" aria-describedby="contact-help error-contactPhone">
+                </div>
+              </div>
+              <small id="contact-help" class="form-hint">Ingresá el código de área y el número. Para Argentina, por ejemplo, 11 1234 5678.</small>
+              <span class="field-error" id="error-contactPhone"></span>
+            </div>
+            <div class="form-group">
+              <label for="contactEmail">Email (opcional)</label>
+              <input type="email" id="contactEmail" name="contactEmail" maxlength="150" autocomplete="email" aria-describedby="error-contactEmail">
+              <span class="field-error" id="error-contactEmail"></span>
             </div>
             <div class="form-group">
               <label for="contact-visibility">¿Quién puede ver tu contacto?</label>

@@ -60,6 +60,8 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
         </section>
         <div className="detail-contact">
           <p>Publicado por <strong>{p.author.username}</strong></p>
+          {p.contactPhone && <PublicationContact contact={p.contactPhone} />}
+          {p.contactEmail && <PublicationContact contact={p.contactEmail} />}
           {p.contact && <PublicationContact contact={p.contact} />}
           <ContactAuthor key={id} publication={p} />
           <SharePublication publication={p} />
