@@ -1,7 +1,7 @@
 import { authenticated } from "../auth/session.js";
 
-export async function listZones(signal) {
-  const response = await fetch("/api/public/zones", { signal });
+export async function listPlaces(signal) {
+  const response = await fetch("/api/public/places", { signal });
   if (!response.ok) throw new Error("No se pudieron cargar las zonas.");
   return response.json();
 }
