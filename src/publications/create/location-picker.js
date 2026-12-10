@@ -3,12 +3,12 @@ import { createTileMap } from "../map-tiles.js";
 const initialCenter = { lat: -34.6037, lng: -58.438 };
 const zoom = 12;
 
-async function openStreetMap(element, select, status) {
+export async function openStreetMap(element, select, status, center) {
   const L = await import("leaflet");
   await import("leaflet/dist/leaflet.css");
   const map = createTileMap(L, element, () => {
     status.textContent = "Algunas partes del mapa no cargaron. Revisá tu conexión.";
-  }).setView(initialCenter, zoom);
+  }).setView(center ?? initialCenter, center ? 15 : zoom);
   let marker;
   let zooming = false;
   let pendingView;
@@ -33,6 +33,7 @@ async function openStreetMap(element, select, status) {
   }
   map.on("click", event => mark(event.latlng));
   return {
+    remove: () => map.remove(),
     markCenter: () => mark(pendingView?.center ?? map.getCenter()),
     goTo: (place) => {
       if (marker) { marker.remove(); marker = null; }

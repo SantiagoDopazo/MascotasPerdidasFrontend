@@ -58,7 +58,7 @@ function PublicationContent({ publication, loginUrl, sightingLoginUrl, startSigh
         <ReportPublication id={publication.id} loginUrl={loginUrl} />
       </div>
     </div>
-    <PublicationSightings key={publication.id} id={publication.id} loginUrl={sightingLoginUrl} startOpen={startSighting} />
+    <PublicationSightings key={publication.id} publication={publication} loginUrl={sightingLoginUrl} startOpen={startSighting} />
     <PublicationComments id={publication.id} loginUrl={loginUrl} />
   </article>;
 }

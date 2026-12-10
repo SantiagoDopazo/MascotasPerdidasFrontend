@@ -1,28 +1,47 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { authenticated, usuarioActual } from "../auth/session.js";
-import ZonePicker from "./ZonePicker.jsx";
+import DateField from "./DateField.jsx";
+import { localDateKey } from "./DateDialog.jsx";
+import SightingLocation from "./SightingLocation.jsx";
 import { detailUrl, readPublicationData } from "./public-api.js";
 import "./sightings.css";
 
 const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" });
 
-function SightingForm({ id, onSaved, onCancel, onUnavailable }) {
-  const [zone, setZone] = useState("");
+function SightingForm({ publication, onSaved, onCancel, onUnavailable }) {
+  const [day, setDay] = useState("");
+  const [location, setLocation] = useState(null);
+  const time = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = useRef(null);
   const submitting = useRef(false);
   useEffect(() => { first.current?.focus(); }, []);
 
+  const changeLocation = useCallback(value => {
+    setLocation(value);
+    setError("");
+  }, []);
+
   async function submit(event) {
     event.preventDefault();
     if (submitting.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const seenAt = new Date(data.get("seenAt"));
+    if (!day) {
+      setError("Elegí la fecha del avistamiento.");
+      first.current.focus();
+      return;
+    }
+    const seenAt = new Date(day + "T" + data.get("time"));
     if (!Number.isFinite(seenAt.getTime()) || seenAt > new Date()) {
-      first.current.setCustomValidity("Elegí una fecha y una hora que ya hayan pasado.");
-      first.current.reportValidity();
+      time.current.setCustomValidity("Elegí una fecha y una hora que ya hayan pasado.");
+      time.current.reportValidity();
+      return;
+    }
+    if (!location) {
+      setError("Marcá el lugar del avistamiento y confirmá la zona si el mapa te lo pide.");
+      form.querySelector(".sighting-location button.btn")?.focus();
       return;
     }
     for (const name of ["landmark", "details"]) {
@@ -37,11 +56,12 @@ function SightingForm({ id, onSaved, onCancel, onUnavailable }) {
     setBusy(true);
     setError("");
     try {
-      await authenticated("/api/user/publications/" + id + "/sightings", {
+      await authenticated("/api/user/publications/" + publication.id + "/sightings", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seenAt: seenAt.toISOString(), zoneId: data.get("zoneId"),
+        body: JSON.stringify({ seenAt: seenAt.toISOString(), ...location,
           landmark: data.get("landmark").trim(), details: data.get("details").trim() })
       }, { 400: "Revisá la fecha, la zona y los datos del avistamiento.",
+        422: "Revisá el barrio del punto marcado.",
         409: "Esta publicación ya no recibe avistamientos." });
       onSaved();
     } catch (err) {
@@ -57,10 +77,16 @@ function SightingForm({ id, onSaved, onCancel, onUnavailable }) {
   return <form onSubmit={submit} aria-label="Registrar avistamiento">
     <fieldset disabled={busy}>
       <legend>¿Cuándo y dónde la viste?</legend>
-      <div className="form-group"><label htmlFor="sighting-date">Fecha y hora aproximada</label>
-        <input ref={first} id="sighting-date" type="datetime-local" name="seenAt" required onInput={clearError} /></div>
-      <div className="form-group"><label htmlFor="sighting-zone">Barrio o localidad</label>
-        <ZonePicker id="sighting-zone" selectedId={zone} zonesOnly required onSelect={setZone} describedBy="sighting-help" /></div>
+      <div className="sighting-datetime">
+        <div className="form-group"><label id="sighting-date-label" htmlFor="sighting-date">Fecha del avistamiento</label>
+          <DateField id="sighting-date" title="Elegí la fecha del avistamiento" max={localDateKey(new Date())}
+            buttonRef={first} onSelect={value => {
+              setDay(value); setError(""); time.current.setCustomValidity("");
+            }} /></div>
+        <div className="form-group"><label htmlFor="sighting-time">Hora aproximada</label>
+          <input ref={time} id="sighting-time" type="time" name="time" required onInput={clearError} /></div>
+      </div>
+      <SightingLocation latitude={publication.latitude} longitude={publication.longitude} onChange={changeLocation} />
       <div className="form-group"><label htmlFor="sighting-landmark">Esquina o lugar de referencia</label>
         <input id="sighting-landmark" name="landmark" maxLength={160} required onInput={clearError}
           placeholder="Ej. entrada de la plaza sobre Sarmiento" /></div>
@@ -75,7 +101,8 @@ function SightingForm({ id, onSaved, onCancel, onUnavailable }) {
   </form>;
 }
 
-export default function PublicationSightings({ id, loginUrl, startOpen }) {
+export default function PublicationSightings({ publication, loginUrl, startOpen }) {
+  const id = publication.id;
   const member = usuarioActual();
   const [open, setOpen] = useState(Boolean(startOpen && member));
   const [query, setQuery] = useState({ page: 0, attempt: 0 });
@@ -113,7 +140,7 @@ export default function PublicationSightings({ id, loginUrl, startOpen }) {
         setNotice(""); setOpen(true);
       }}>Vi a esta mascota</button> : <div><a className="btn btn-primary" href={loginUrl}>Vi a esta mascota</a>
         <small className="sighting-login">Iniciá sesión para registrar dónde y cuándo la viste.</small></div>)}
-      {open && <SightingForm id={id} onCancel={close} onUnavailable={() => setUnavailable(true)} onSaved={() => {
+      {open && <SightingForm publication={publication} onCancel={close} onUnavailable={() => setUnavailable(true)} onSaved={() => {
         close(); setNotice("Avistamiento publicado."); load(0);
       }} />}
       <p role="status">{notice}</p>
@@ -121,7 +148,12 @@ export default function PublicationSightings({ id, loginUrl, startOpen }) {
         : !result ? <p role="status">Cargando avistamientos…</p> : <>
           {result.content.length ? <ol className="sighting-list">{result.content.map(item => <li key={item.id}>
             <time dateTime={item.seenAt}>{dateFormat.format(new Date(item.seenAt))}</time>
-            <strong>{item.landmark} · {item.zone}</strong><p>{item.details}</p><small>Lo vio {item.username}</small>
+            <strong>{item.landmark} · {item.zone}</strong>
+            {Number.isFinite(item.latitude) && Number.isFinite(item.longitude) &&
+              <a href={"https://www.google.com/maps/search/?" + new URLSearchParams({
+                api: "1", query: item.latitude + "," + item.longitude
+              })} target="_blank" rel="noopener noreferrer">Ver lugar del avistamiento en el mapa</a>}
+            <p>{item.details}</p><small>Lo vio {item.username}</small>
           </li>)}</ol> : <p>Todavía no hay avistamientos.</p>}
           {result.totalPages > 1 && <nav className="sighting-actions" aria-label="Páginas de avistamientos">
             <button className="btn btn-outline" disabled={!query.page} onClick={() => load(query.page - 1)}>Anteriores</button>

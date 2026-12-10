@@ -23,3 +23,12 @@
 .sighting-list strong, .sighting-list time { display: block; }
 .sighting-list time, .sighting-list small { color: var(--color-text-soft); }
 .sighting-list p { margin-block: .3rem; white-space: pre-line; }
+
+.sighting-datetime { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .9rem; }
+.sighting-location { display: grid; gap: .45rem; }
+.sighting-location > .btn { justify-self: start; }
+.sighting-location small:empty, .sighting-location div[role="status"]:empty { display: none; }
+.sighting-map { height: clamp(17rem, 45vh, 25rem); isolation: isolate; border-radius: var(--radius); }
+@media (max-width: 540px) {
+  .sighting-datetime { grid-template-columns: minmax(0, 1fr); }
+}
