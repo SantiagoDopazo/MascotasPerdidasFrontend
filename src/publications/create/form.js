@@ -25,6 +25,7 @@ const maxDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Argentina/
   year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 let enviando = false;
 let locationPoint = null;
+let locationReady = false;
 
 // Máximo de fotos por publicación (acordado con el equipo).
 // La conversión a JPG, la compresión y el borrado de metadatos están en photos.js.
@@ -183,7 +184,7 @@ function leerFormulario() {
     estado: form.estado.value,
     tipo: form.tipo.value,
     nombre: form.nombre.value.trim(),
-    zoneId: form.elements.zoneId?.value || "",
+    zoneId: form.elements.zoneId.value || null,
     descripcion: form.descripcion.value.trim(),
     fotos: fotos.map(foto => foto.archivo)
   };
@@ -204,8 +205,8 @@ const validaciones = {
     if (!fecha) return "Elegí la fecha del hecho.";
     return fecha > maxDate ? "Elegí hoy o una fecha anterior." : "";
   },
-  zona: () => form.elements.zoneId?.value ? "" : "Elegí un barrio o localidad de la lista.",
-  ubicacion: () => locationPoint ? "" : "Marcá en el mapa el lugar del hecho.",
+  ubicacion: () => !locationPoint ? "Marcá en el mapa el lugar del hecho." :
+    locationReady ? "" : "Esperá a que se identifique la zona o reintentá la consulta.",
   fotos: () => fotos.length ? "" : "Subí al menos una foto.",
   contactPhone: () => form.elements.contactPhone.value.trim() && !numeroDeContacto() ? "Revisá el número y el país seleccionado." : "",
   contactEmail: () => {
@@ -292,14 +293,22 @@ async function cargarBorrador(draft) {
 
 if (usuarioLogueado) {
   mountPublicationDate(document.getElementById("publication-date"), maxDate, () => mostrarError("fecha", ""));
-  initLocationPicker(point => {
-    locationPoint = point;
-    mostrarError("ubicacion", "");
-  });
+
   renderFotos();
   actualizarSegunEstado();
   const draft = draftId && borradoresDe(usuarioLogueado.email).find(p => p.id === draftId);
-  mountFormZone(document.getElementById("zone-picker"), draft?.zona || "");
+  const resolvePoint = mountFormZone(document.getElementById("zone-picker"), draft?.zona || "", ready => {
+    locationReady = ready;
+    mostrarError("ubicacion", "");
+  });
+  initLocationPicker(point => {
+    locationPoint = point;
+    resolvePoint.update(point);
+  }, goTo => resolvePoint.enableSearch(place => {
+    goTo(place);
+    locationPoint = null;
+    resolvePoint.update(null);
+  }));
   if (draftId) cargarBorrador(draft);
 }
 

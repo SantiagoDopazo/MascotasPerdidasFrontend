@@ -3,6 +3,7 @@ import { authenticated } from "../auth/session.js";
 function requestPublication(suffix, options) {
   return authenticated("/api/user/publications" + suffix, options, {
     400: "Revisá los datos y el formato de las fotos.",
+    422: "La zona ya no coincide con el punto. Volvé a marcar el lugar en el mapa.",
     413: "Las fotos superan el tamaño permitido."
   });
 }

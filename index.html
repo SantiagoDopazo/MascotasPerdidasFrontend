@@ -7,7 +7,7 @@
     // Preserve links to the feed from before it had its own page.
     const params = new URLSearchParams(location.search);
     if (["#publicaciones", "#busqueda"].includes(location.hash) ||
-        ["zoneId", "species", "type", "dateFrom", "dateTo", "view", "page"].some(key => params.has(key))) {
+        ["zoneId", "areaId", "species", "type", "dateFrom", "dateTo", "view", "page"].some(key => params.has(key))) {
       location.replace("/publicaciones.html" + location.search + location.hash);
     }
   </script>

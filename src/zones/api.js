@@ -1,10 +1,13 @@
 import { authenticated } from "../auth/session.js";
 
-export async function listZones(signal) {
-  const response = await fetch("/api/public/zones", { signal });
+async function listCatalog(url, signal) {
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error("No se pudieron cargar las zonas.");
   return response.json();
 }
+
+export const listPlaces = signal => listCatalog("/api/public/places", signal);
+export const listZones = signal => listCatalog("/api/public/zones", signal);
 
 const catalog = "/api/admin/territories";
 

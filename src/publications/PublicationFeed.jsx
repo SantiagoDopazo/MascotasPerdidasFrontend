@@ -33,6 +33,7 @@ export default function PublicationFeed({ search }) {
   const resultsHeading = useRef(null);
   const filters = {
     dateFrom: search.get("dateFrom") || "",
+    areaId: (search.get("areaId") || "").trim(),
     zoneId: (search.get("zoneId") || "").trim(),
     species: Object.hasOwn(speciesOptions, search.get("species")) ? search.get("species") : "",
     type: Object.hasOwn(situationOptions, search.get("type")) ? search.get("type") : "",
@@ -40,7 +41,7 @@ export default function PublicationFeed({ search }) {
   const start = new Date(filters.dateFrom + "T00:00:00Z");
   const summary = [speciesOptions[filters.species], situationOptions[filters.type],
     filters.dateFrom && (Number.isNaN(start.getTime()) ? "Fecha inválida" : "Desde el " + shortDate.format(start))].filter(Boolean);
-  const hasFilters = Boolean(filters.zoneId || summary.length);
+  const hasFilters = Boolean(filters.zoneId || filters.areaId || summary.length);
   const isMap = search.get("view") === "map";
   const alternate = new URLSearchParams(search);
   if (isMap) alternate.delete("view");
@@ -74,9 +75,10 @@ export default function PublicationFeed({ search }) {
       }}>
       <div className="zone-search">
         <div>
-          <label htmlFor="busqueda">Barrio o localidad</label>
-          <ZonePicker id="busqueda" selectedId={filters.zoneId}
-            onSelect={zoneId => applyFilters({ zoneId })} />
+          <label htmlFor="busqueda">Barrio, localidad o partido</label>
+          <ZonePicker id="busqueda" selectedId={filters.areaId ? "area:" + filters.areaId : filters.zoneId}
+            onSelect={(id, place) => applyFilters(place?.kind === "AREA"
+              ? { areaId: place.id, zoneId: "" } : { zoneId: id, areaId: "" })} />
         </div>
         <button className="btn" type="submit">Buscar</button>
       </div>

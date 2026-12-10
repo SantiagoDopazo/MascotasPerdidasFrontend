@@ -6,7 +6,7 @@ const zoom = 12;
 async function openStreetMap(element, select, status) {
   const L = await import("leaflet");
   await import("leaflet/dist/leaflet.css");
-  const map = L.map(element, { scrollWheelZoom: false }).setView(initialCenter, zoom);
+  const map = L.map(element, { scrollWheelZoom: true, zoomAnimation: false }).setView(initialCenter, zoom);
   addMapTiles(L, map, () => { status.textContent = "Algunas partes del mapa no cargaron. Revisá tu conexión."; });
   let marker;
   function mark(point) {
@@ -18,7 +18,14 @@ async function openStreetMap(element, select, status) {
     select(lat, lng);
   }
   map.on("click", event => mark(event.latlng));
-  return () => mark(map.getCenter());
+  return {
+    markCenter: () => mark(map.getCenter()),
+    goTo: (place) => {
+      if (marker) { marker.remove(); marker = null; }
+      map.stop();
+      map.setView([place.latitude, place.longitude], place.kind === "ZONE" ? 15 : 12, { animate: false });
+    }
+  };
 }
 
 async function googleMap(element, key, select) {
@@ -26,7 +33,7 @@ async function googleMap(element, key, select) {
   setOptions({ key, v: "weekly", language: "es", region: "AR" });
   const [{ Map }, { AdvancedMarkerElement }] = await Promise.all([importLibrary("maps"), importLibrary("marker")]);
   const map = new Map(element, {
-    center: initialCenter, zoom, mapId: import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID",
+    center: initialCenter, zoom, gestureHandling: "greedy", mapId: import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID",
     streetViewControl: false, mapTypeControl: false, clickableIcons: false
   });
   const marker = new AdvancedMarkerElement({ map, title: "Lugar del hecho" });
@@ -36,10 +43,17 @@ async function googleMap(element, key, select) {
     select(point.lat(), point.lng());
   }
   map.addListener("click", event => mark(event.latLng));
-  return () => mark(map.getCenter());
+  return {
+    markCenter: () => mark(map.getCenter()),
+    goTo: (place) => {
+      marker.position = null;
+      map.setCenter({ lat: place.latitude, lng: place.longitude });
+      map.setZoom(place.kind === "ZONE" ? 15 : 12);
+    }
+  };
 }
 
-export async function initLocationPicker(onSelect) {
+export async function initLocationPicker(onSelect, onReady) {
   const element = document.getElementById("location-map");
   const button = document.getElementById("map-center");
   const status = document.getElementById("map-status");
@@ -48,10 +62,11 @@ export async function initLocationPicker(onSelect) {
     onSelect({ latitude, longitude });
     status.textContent = "Ubicación marcada. Tocá otro punto para cambiarla.";
   };
-  function ready(container, markCenter) {
+  function ready(container, controls) {
     container.classList.remove("skeleton");
     container.setAttribute("aria-busy", "false");
-    button.onclick = markCenter;
+    button.onclick = controls.markCenter;
+    onReady(controls.goTo);
     button.disabled = false;
     status.textContent = "Elegí el lugar donde se perdió o apareció la mascota.";
   }
@@ -79,8 +94,8 @@ export async function initLocationPicker(onSelect) {
   };
   window.gm_authFailure = switchToFallback;
   try {
-    const markCenter = await googleMap(element, key, select);
-    if (!switching) ready(element, markCenter);
+    const controls = await googleMap(element, key, select);
+    if (!switching) ready(element, controls);
   } catch {
     await switchToFallback();
   }

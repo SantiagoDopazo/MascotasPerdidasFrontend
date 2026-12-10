@@ -60,7 +60,7 @@ function SightingForm({ id, onSaved, onCancel, onUnavailable }) {
       <div className="form-group"><label htmlFor="sighting-date">Fecha y hora aproximada</label>
         <input ref={first} id="sighting-date" type="datetime-local" name="seenAt" required onInput={clearError} /></div>
       <div className="form-group"><label htmlFor="sighting-zone">Barrio o localidad</label>
-        <ZonePicker id="sighting-zone" selectedId={zone} required onSelect={setZone} describedBy="sighting-help" /></div>
+        <ZonePicker id="sighting-zone" selectedId={zone} zonesOnly required onSelect={setZone} describedBy="sighting-help" /></div>
       <div className="form-group"><label htmlFor="sighting-landmark">Esquina o lugar de referencia</label>
         <input id="sighting-landmark" name="landmark" maxLength={160} required onInput={clearError}
           placeholder="Ej. entrada de la plaza sobre Sarmiento" /></div>
