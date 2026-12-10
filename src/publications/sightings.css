@@ -1,0 +1,25 @@
+.publication-sightings {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--color-sage);
+  padding-top: 1.25rem;
+  min-width: 0;
+}
+.publication-sightings h2 { margin-bottom: .75rem; }
+.publication-sightings fieldset {
+  display: grid;
+  gap: .9rem;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  max-width: 42rem;
+}
+.publication-sightings legend { font-weight: 600; padding: 0 0 .75rem; }
+.publication-sightings input, .publication-sightings textarea { box-sizing: border-box; max-width: 100%; }
+.sighting-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.sighting-login { display: block; margin-top: .4rem; }
+.publication-sightings [role="status"]:empty { margin: 0; }
+.sighting-list { list-style: none; padding: 0; }
+.sighting-list li { border-inline-start: 3px solid var(--color-sage); margin-block: 1rem; padding-inline-start: 1rem; overflow-wrap: anywhere; }
+.sighting-list strong, .sighting-list time { display: block; }
+.sighting-list time, .sighting-list small { color: var(--color-text-soft); }
+.sighting-list p { margin-block: .3rem; white-space: pre-line; }

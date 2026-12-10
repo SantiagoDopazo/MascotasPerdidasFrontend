@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Situation } from "./PetMedia.jsx";
 import SharePublication from "./SharePublication.jsx";
 import PublicationComments from "./PublicationComments.jsx";
+import PublicationSightings from "./PublicationSightings.jsx";
 import ReportPublication from "../reports/ReportPublication.jsx";
 import ContactAuthor from "../chat/ContactAuthor.jsx";
 import { contactLink } from "./contact.js";
@@ -24,7 +25,7 @@ function loadMemberDetail(url, signal) {
   return authenticated(url, { signal }, { 404: "Esta publicación ya no está disponible." });
 }
 
-function PublicationContent({ publication, loginUrl }) {
+function PublicationContent({ publication, loginUrl, sightingLoginUrl, startSighting }) {
   return <article className="panel publication-detail">
     <header className="detail-heading">
       <Situation type={publication.type} />
@@ -57,6 +58,7 @@ function PublicationContent({ publication, loginUrl }) {
         <ReportPublication id={publication.id} loginUrl={loginUrl} />
       </div>
     </div>
+    <PublicationSightings key={publication.id} id={publication.id} loginUrl={sightingLoginUrl} startOpen={startSighting} />
     <PublicationComments id={publication.id} loginUrl={loginUrl} />
   </article>;
 }
@@ -68,6 +70,10 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
   const loginUrl = "login.html?" + new URLSearchParams({ volver: "detalle.html?" + search });
   const back = new URLSearchParams(search);
   back.delete("id");
+  back.delete("avistamiento");
+  const sightingSearch = new URLSearchParams(search);
+  sightingSearch.set("avistamiento", "1");
+  const sightingLoginUrl = "login.html?" + new URLSearchParams({ volver: "detalle.html?" + sightingSearch });
   return <>
     <a className="detail-back" href={feedLink(back)} onClick={event => {
       if (backToFeed && plainClick(event)) {
@@ -76,7 +82,8 @@ export default function PublicationDetail({ search, backToFeed, preview }) {
       }
     }}><span aria-hidden="true">← </span>Volver al listado</a>
     {/^[1-9]\d*$/.test(id || "") ? <PublicationRequest url={member ? "/api/user/publications/" + id : detailUrl(id)} load={member ? loadMemberDetail : undefined} preview={preview} fallback={<DetailSkeleton />}>
-      {publication => <PublicationContent publication={publication} loginUrl={loginUrl} />}
+      {publication => <PublicationContent publication={publication} loginUrl={loginUrl}
+        sightingLoginUrl={sightingLoginUrl} startSighting={search.get("avistamiento") === "1"} />}
     </PublicationRequest> : <p role="alert">El enlace de la publicación es inválido.</p>}
   </>;
 }

@@ -4,7 +4,7 @@ import { filterZones } from "../zones/search.js";
 import "./zone-picker.css";
 
 const label = zone => zone.name + ", " + zone.jurisdiction;
-export default function ZonePicker({ id, selectedId = "", initialText = "", required = false, onSelect }) {
+export default function ZonePicker({ id, selectedId = "", initialText = "", required = false, onSelect, describedBy = "error-zona" }) {
   const listId = useId();
   const input = useRef(null);
   const [zones, setZones] = useState([]);
@@ -65,7 +65,7 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", requ
     <input ref={input} id={id} type="search" role="combobox" autoComplete="off"
       aria-autocomplete="list" aria-expanded={expanded} aria-controls={listId}
       aria-activedescendant={expanded && active >= 0 ? listId + "-" + active : undefined}
-      aria-describedby={required ? "error-zona" : undefined} required={required}
+      aria-describedby={required ? describedBy : undefined} required={required}
       placeholder="Ej. Núñez u Olivos" value={value}
       onFocus={() => setOpen(true)} onBlur={() => { setOpen(false); setActive(-1); }} onKeyDown={handleKey}
       onChange={event => {
