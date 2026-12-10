@@ -6,42 +6,50 @@ const date = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "
 
 function ReportReview({ group, onResolve }) {
   const [preview, setPreview] = useState(null);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(null);
+  const [actionError, setActionError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [confirmId, setConfirmId] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    setError("");
+    setPreview(null);
+    setLoadError(null);
+    setConfirmId(null);
+    setActionError(null);
     authenticated("/api/moderation/publications/" + group.publicationId, { signal: controller.signal },
       { 404: "Ya no quedan reportes pendientes para este aviso." })
       .then(data => { if (!controller.signal.aborted) setPreview(data); })
-      .catch(err => { if (!controller.signal.aborted) setError(err.message); });
+      .catch(err => { if (!controller.signal.aborted) setLoadError(err); });
     return () => controller.abort();
-  }, [group.publicationId, group.reportCount, group.lastReportedAt, attempt]);
+  }, [group, attempt]);
 
   async function resolve(id, action) {
     setBusy(true);
-    setError("");
+    setActionError(null);
     let message;
     try {
       await authenticated("/api/moderation/reports/" + id + "/" + action, { method: "POST" });
       if (action === "dismiss") message = "Reporte descartado.";
       else message = preview.visible ? "Publicación retirada del listado." : "Reporte aceptado.";
     } catch (err) {
-      if (![404, 409].includes(err.status)) { setError(err.message); return; }
+      if (![404, 409].includes(err.status)) {
+        setActionError({ id, message: err.message });
+        return;
+      }
       message = "Este reporte ya no está pendiente.";
     } finally { setBusy(false); }
     setConfirmId(null);
-    setPreview(current => ({ ...current, visible: current.visible && action !== "reviewed",
-      reports: current.reports.filter(report => report.id !== id) }));
+    setPreview(null);
     onResolve(message);
   }
 
   return <div className="report-review">
-    {error && <div role="alert">{error} <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Reintentar</button></div>}
-    {!preview ? !error && <p role="status">Cargando vista previa…</p> : <>
+    {loadError && <div role="alert">{loadError.message} {loadError.status === 404
+      ? <button className="btn btn-outline" onClick={() => onResolve(loadError.message)}>Actualizar bandeja</button>
+      : <button className="btn btn-outline" onClick={() => setAttempt(value => value + 1)}>Reintentar</button>}</div>}
+    {!preview ? !loadError && <p role="status">Cargando vista previa…</p> : <>
       <section className="report-preview" aria-label="Vista previa de la publicación">
         {preview.coverUrl && preview.visible && <img src={preview.coverUrl} alt={"Foto de " + group.title} />}
         <div><h3>Vista previa del aviso</h3>
@@ -54,6 +62,7 @@ function ReportReview({ group, onResolve }) {
         <h3>{report.category === "OTHER" ? "Otro · " : ""}{report.reason}</h3>
         {report.details && <p>{report.details}</p>}
         <small>{report.reporterEmail} · <time dateTime={report.createdAt}>{date.format(new Date(report.createdAt))}</time></small>
+        {actionError?.id === report.id && <p role="alert">{actionError.message}</p>}
         {confirmId === report.id && <p>{preview.visible
           ? "¿Retirar «" + group.title + "» del listado público? La búsqueda conservará su etapa."
           : "El aviso ya está fuera del listado público. ¿Aceptar este reporte?"}</p>}

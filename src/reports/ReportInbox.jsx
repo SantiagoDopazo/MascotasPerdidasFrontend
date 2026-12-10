@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { authenticated } from "../auth/session.js";
 import ReasonOptions from "./ReasonOptions.jsx";
 import ReportCard from "./ReportCard.jsx";
+import PageControls from "../shared/PageControls.jsx";
 import "./reports.css";
 
 const endpoint = "/api/moderation/publications";
@@ -69,11 +70,8 @@ export default function ReportInbox() {
         {result.totalElements === 0 ? <p>{query.term || query.category || query.repeated ? "No hay publicaciones que coincidan con los filtros." : "No hay reportes pendientes."}</p>
           : <p role="status">{result.totalElements} {result.totalElements === 1 ? "publicación" : "publicaciones"} con reportes pendientes</p>}
         {result.content.map(group => <ReportCard key={group.publicationId} group={group} onResolve={refresh} />)}
-        {result.totalPages > 1 && <nav className="report-actions" aria-label="Páginas de publicaciones reportadas">
-          <button className="btn btn-outline" disabled={!query.page} onClick={() => filter({ page: query.page - 1 })}>Anterior</button>
-          <span>Página {query.page + 1} de {result.totalPages}</span>
-          <button className="btn btn-outline" disabled={query.page + 1 >= result.totalPages} onClick={() => filter({ page: query.page + 1 })}>Siguiente</button>
-        </nav>}
+        <PageControls className="report-actions" label="Páginas de publicaciones reportadas"
+          page={query.page} totalPages={result.totalPages} onPageChange={page => filter({ page })} />
       </>}
   </>;
 }

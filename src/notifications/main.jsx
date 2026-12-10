@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { requerirSesion } from "../shared/ui.js";
+import PageControls from "../shared/PageControls.jsx";
 import { threadLink } from "../chat/api.js";
 import { listNotifications, setReadStatus } from "./api.js";
 
@@ -105,12 +106,8 @@ function Inbox() {
       <ul className="inbox-list">{result.content.map(item => <NotificationRow key={item.id}
         item={item} busy={busy} saving={saving === item.id} onChange={change}
         error={actionError?.id === item.id ? actionError.message : ""} />)}</ul>
-      {result.totalPages > 1 && <nav className="notification-meta" aria-label="Páginas de notificaciones">
-        <button className="btn btn-outline" disabled={!result.number || busy} onClick={() => load(result.number - 1)}>Anterior</button>
-        <span>Página {result.number + 1} de {result.totalPages}</span>
-        <button className="btn btn-outline" disabled={result.number + 1 >= result.totalPages || busy}
-          onClick={() => load(result.number + 1)}>Siguiente</button>
-      </nav>}
+      <PageControls className="notification-meta" label="Páginas de notificaciones" disabled={busy}
+        page={result.number} totalPages={result.totalPages} onPageChange={load} />
     </>}
   </>;
 }
