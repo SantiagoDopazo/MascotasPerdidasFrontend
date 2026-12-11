@@ -191,6 +191,10 @@ html:has(.detail-dialog[open]) {
 .share-actions, .feed-views { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .share-actions input { max-width: 100%; }
 .feed-views { margin-block: 1rem; }
+.radius-picker { display: grid; gap: .65rem; margin-block: .75rem; }
+.radius-picker .btn { justify-self: start; }
+.radius-picker .location-map { height: clamp(14rem, 45vh, 22rem); isolation: isolate; }
+
 .feed-map { height: clamp(20rem, 60vh, 34rem); isolation: isolate; border-radius: var(--radius); }
 .feed-pin { background: var(--color-teal-dark); color: white; border: 2px solid white;
   border-radius: 50%; display: grid; place-items: center; box-shadow: 0 1px 5px #333; font-weight: bold; }
