@@ -1,10 +1,12 @@
 import { CardSkeletons } from "../publications/PublicationSkeletons.jsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { closePublication, obtenerMisPublicaciones } from "../publications/user-api.js";
+import EditPublication from "./EditPublication.jsx";
 import PublicationCard from "../publications/PublicationCard.jsx";
 
 function ConfirmClose({ item, onCancel, onConfirm }) {
   const dialog = useRef(null);
+  const [outcome, setOutcome] = useState("");
   useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
@@ -17,11 +19,18 @@ function ConfirmClose({ item, onCancel, onConfirm }) {
     <p id="close-description">{item.moderationStatus === "WITHDRAWN"
       ? "El aviso ya fue retirado del listado. Al cerrar la búsqueda, quedará como cerrado en tu perfil."
       : "Dejará de aparecer en las búsquedas. Vas a poder seguir viéndolo en tu perfil."}</p>
+    <label className="outcome-field">¿Cómo terminó la búsqueda?
+      <select value={outcome} onChange={event => setOutcome(event.target.value)}>
+        <option value="">Elegí un resultado</option>
+        <option value="REUNITED">Volvió a casa</option>
+        <option value="SEARCH_ENDED">Dejé de buscar</option>
+      </select>
+    </label>
     <div className="dialog-actions">
       <button type="button" className="btn btn-outline" autoFocus onClick={() => dialog.current.close()}>Cancelar</button>
-      <button type="button" className="btn" onClick={() => {
+      <button type="button" className="btn" disabled={!outcome} onClick={() => {
         dialog.current.close();
-        onConfirm(item);
+        onConfirm(item, outcome);
       }}>Cerrar publicación</button>
     </div>
   </dialog>;
@@ -37,6 +46,7 @@ export default function MyPublications() {
   const [attempt, setAttempt] = useState(0);
 
   const [closingId, setClosingId] = useState(null);
+  const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
   const [notice, setNotice] = useState(null);
   const trigger = useRef(null);
@@ -46,12 +56,12 @@ export default function MyPublications() {
     if (notice?.focus) noticeElement.current?.focus();
   }, [notice]);
 
-  async function close(item) {
+  async function close(item, outcome) {
     setClosingId(item.id);
     setNotice(null);
     try {
-      await closePublication(item.id);
-      setItems(previous => previous.map(p => p.id === item.id ? { ...p, status: "CLOSED" } : p));
+      await closePublication(item.id, outcome);
+      setItems(previous => previous.map(p => p.id === item.id ? { ...p, status: "CLOSED", closureOutcome: outcome } : p));
       setNotice({ id: item.id, text: "Se cerró el aviso «" + item.title + "».", focus: document.activeElement === trigger.current });
     } catch (err) {
       if ([403, 404, 409].includes(err.status)) {
@@ -93,7 +103,11 @@ export default function MyPublications() {
     {!notice?.id && feedback}
     <div className="pets-grid pets-grid-sm">
       {items.map(item => <PublicationCard key={item.id} publication={item}>
-        {item.status === "ACTIVE" && <button type="button" className="btn btn-outline close-publication"
+        {item.closureOutcome && <p>{item.closureOutcome === "REUNITED" ? "Volvió a casa" : "Dejé de buscar"}</p>}
+        {item.status === "ACTIVE" && item.moderationStatus !== "WITHDRAWN" &&
+          <button type="button" className="btn btn-outline publication-action" aria-haspopup="dialog"
+            onClick={() => setEditing(item)}>Editar aviso</button>}
+        {item.status === "ACTIVE" && <button type="button" className="btn btn-outline publication-action"
           aria-haspopup="dialog" aria-disabled={closingId !== null} onClick={event => {
             if (closingId !== null) return;
             trigger.current = event.currentTarget;
@@ -109,7 +123,15 @@ export default function MyPublications() {
       onClick={() => setAttempt(attempt + 1)}>Reintentar</button></div>}
     {!loading && !error && (more ? <button className="btn btn-outline" onClick={() => setPage(page + 1)}>Ver más</button>
       : items.length === 0 && <p>Todavía no publicaste ninguna mascota.</p>)}
+    {editing && <EditPublication item={editing} onDismiss={() => setEditing(null)} onSaved={() => {
+      setEditing(null);
+      setPage(0);
+      setItems([]);
+      setLoading(true);
+      setMore(false);
+      setAttempt(value => value + 1);
+      setNotice({ text: "Se guardaron los cambios del aviso.", focus: true });
+    }} />}
     {selected && <ConfirmClose item={selected} onCancel={() => setSelected(null)} onConfirm={close} />}
   </>;
 }
-

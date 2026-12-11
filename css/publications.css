@@ -186,7 +186,7 @@ html:has(.detail-dialog[open]) {
 }
 
 
-.close-publication { position: relative; z-index: 2; margin-top: .6rem; }
+.publication-action { position: relative; z-index: 2; margin-top: .6rem; }
 .profile-notice { grid-column: 1 / -1; }
 .share-actions, .feed-views { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .share-actions input { max-width: 100%; }
@@ -280,4 +280,3 @@ html:has(.detail-dialog[open]) {
     75%, 100% { clip-path: inset(0); }
   }
 }
-
