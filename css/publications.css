@@ -191,6 +191,14 @@ html:has(.detail-dialog[open]) {
 .share-actions, .feed-views { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .share-actions input { max-width: 100%; }
 .feed-views { margin-block: 1rem; }
+.publication-matches { margin-block: 1.5rem; }
+.match-list { list-style: none; margin: 1rem 0; padding: 0; }
+.match-list li { display: grid; grid-template-columns: minmax(3.5rem, 5rem) minmax(0, 1fr); gap: .8rem; padding-block: .75rem; }
+.match-list h3, .match-list p { margin: 0 0 .25rem; }
+.match-list time { display: block; margin-bottom: .5rem; }
+.match-photo { aspect-ratio: 1; overflow: hidden; border-radius: var(--radius); }
+.match-photo img { width: 100%; height: 100%; object-fit: contain; }
+
 .radius-picker { display: grid; gap: .65rem; margin-block: .75rem; }
 .radius-picker .btn { justify-self: start; }
 .radius-picker .location-map { height: clamp(14rem, 45vh, 22rem); isolation: isolate; }

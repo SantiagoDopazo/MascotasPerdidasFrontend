@@ -5,6 +5,7 @@ import SharePublication from "./SharePublication.jsx";
 import PublicationComments from "./PublicationComments.jsx";
 import PublicationSightings from "./PublicationSightings.jsx";
 import ReportPublication from "../reports/ReportPublication.jsx";
+import PublicationMatches from "./PublicationMatches.jsx";
 import ContactAuthor from "../chat/ContactAuthor.jsx";
 import { contactLink } from "./contact.js";
 import PhotoGallery from "./PhotoGallery.jsx";
@@ -60,6 +61,7 @@ function PublicationContent({ publication, loginUrl, sightingLoginUrl, startSigh
     </div>
     <PublicationSightings key={publication.id} publication={publication} loginUrl={sightingLoginUrl} startOpen={startSighting} targetId={targetSighting} />
     <PublicationComments id={publication.id} loginUrl={loginUrl} />
+    {usuarioActual()?.id === publication.author.id && <PublicationMatches publication={publication} loginUrl={loginUrl} />}
   </article>;
 }
 
