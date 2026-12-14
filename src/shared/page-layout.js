@@ -26,7 +26,7 @@ function header(page) {
   function navLink(href, label) {
     let current = "";
     if (page === href) current = ' aria-current="page"';
-    if (page === "detalle.html" && href === "publicaciones.html") current = ' aria-current="location"';
+    if (["detalle.html", "similares.html"].includes(page) && href === "publicaciones.html") current = ' aria-current="location"';
     return `<a href="${href}"${current}>${label}</a>`;
   }
 

@@ -62,6 +62,37 @@ muestra un aviso y permite reintentar en la misma dirección.
 - Abrir el detalle de una mascota, recorrer sus fotos y compartir el enlace por WhatsApp o copiarlo.
 - Registrarse e iniciar sesión para publicar con fotos y elegir el lugar del hecho en el mapa.
 - Consultar los avisos propios y cerrarlos desde el perfil. Los avisos cerrados dejan de aparecer en el listado público.
+- Ver mascotas similares: cada aviso activo con fotos tiene el botón **Ver similares**, en su tarjeta y en el detalle.
+  Abre `similares.html?id={id}`, que lista los avisos con fotos más parecidas, de la más parecida a la menos parecida.
+
+### Búsqueda por parecido: contrato con el backend
+
+La página consulta `GET /api/public/publications/{id}/similar`. El backend genera los embeddings de las fotos
+con el servicio de IA (`pet-identification`, `POST /api/pets/embedding`) y busca las fotos más parecidas con pgvector.
+La respuesta es un arreglo, idealmente ordenado de la más parecida a la menos parecida (el frontend lo reordena igual),
+con un elemento por publicación:
+
+```json
+[
+  {
+    "id": 12,
+    "title": "Gata tricolor en Almagro",
+    "type": "FOUND",
+    "species": "CAT",
+    "zone": "Almagro",
+    "date": "2026-12-01",
+    "coverUrl": "/api/public/photos/...",
+    "photoUrl": "/api/public/photos/...",
+    "similarity": 0.93
+  }
+]
+```
+
+- `similarity` va de 0 a 1 (similitud del coseno normalizada, igual que `pet_comparison.py`). Si en su lugar se envía
+  `distance` (distancia de coseno de pgvector, de 0 a 2), el frontend la convierte.
+- `photoUrl` es opcional: la foto que más se parece. Si falta, se muestra `coverUrl`.
+- El aviso consultado se excluye de los resultados. Mientras el endpoint responda 404, la página avisa que la búsqueda
+  todavía no está disponible.
 
 ## Equipo
 

@@ -2,6 +2,7 @@ import OwnerPhoto from "../profile/OwnerPhoto.jsx";
 import { Link } from "react-router-dom";
 import { PetPhoto, Situation } from "./PetMedia.jsx";
 import { dateFormat, speciesNames } from "./presentation.js";
+import { SimilarLink } from "./SimilarLink.jsx";
 
 export default function PublicationCard({ publication, search, children }) {
   const { id, photos, type, species, title, zone, date, description, author, createdAt, status } = publication;
@@ -38,6 +39,7 @@ export default function PublicationCard({ publication, search, children }) {
         {dateFormat.format(new Date(createdAt.slice(0, 10)))}</time></p>
       {status && <p className="pet-fecha">Publicación {stages[status]?.toLowerCase()}</p>}
       {moderationLabels[publication.moderationStatus] && <p className="pet-moderation">{moderationLabels[publication.moderationStatus]}</p>}
+      {active && photos.length > 0 && <SimilarLink id={id} title={title} />}
       {children}
     </div>
   </article>;

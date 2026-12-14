@@ -10,6 +10,7 @@ const pages = {
   "index.html": "/src/shared/ui.js",
   "publicaciones.html": "/src/main.jsx",
   "detalle.html": "/src/main.jsx",
+  "similares.html": "/src/publications/similar.jsx",
   "cartel.html": "/src/publications/poster.jsx",
   "login.html": "/src/auth/forms.js",
   "registro.html": "/src/auth/forms.js",
