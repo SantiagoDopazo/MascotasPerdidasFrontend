@@ -10,6 +10,7 @@ import ContactAuthor from "../chat/ContactAuthor.jsx";
 import { contactLink } from "./contact.js";
 import PhotoGallery from "./PhotoGallery.jsx";
 import { SimilarCallout } from "./SimilarLink.jsx";
+import { canCompare } from "./similar-api.js";
 import PublicationRequest from "./PublicationRequest.jsx";
 import { usuarioActual, authenticated } from "../auth/session.js";
 import { detailUrl } from "./public-api.js";
@@ -37,7 +38,7 @@ function PublicationContent({ publication, loginUrl, sightingLoginUrl, startSigh
         <a href={"https://www.google.com/maps/search/?" + new URLSearchParams({
           api: "1", query: publication.latitude + "," + publication.longitude
         })} target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa</a>}
-      {(!publication.status || publication.status === "ACTIVE") && publication.photos?.length > 0 &&
+      {(!publication.status || publication.status === "ACTIVE") && canCompare(publication.photos) &&
         <SimilarCallout publication={publication} />}
     </header>
     <PhotoGallery photos={publication.photos} title={publication.title} species={publication.species} />

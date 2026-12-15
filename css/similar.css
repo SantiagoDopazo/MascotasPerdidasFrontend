@@ -57,6 +57,7 @@
 .pet-card:has(.similar-link) { display: flex; flex-direction: column; }
 .pet-card:has(.similar-link) .pet-info { display: flex; flex-direction: column; flex: 1; }
 .pet-card .pet-info > .similar-link { margin-top: auto; }
+.pets-grid-sm .pet-info > .similar-link { margin-top: .75rem; padding-inline: .4rem; }
 .pet-card .pet-byline:has(+ .similar-link) { margin-bottom: 1rem; }
 
 /* Llamado a la acción en el detalle del aviso. */
@@ -76,32 +77,26 @@
 .detail-heading .similar-callout .similar-link { display: inline-flex; justify-self: start; padding-block: .6rem; }
 
 /* Página de resultados */
-#similar-page { max-width: 60rem; }
+#similar-page { max-width: 60rem; padding: 1rem clamp(.9rem, 3vw, 1.5rem) 3rem; }
 
 .similar-hero {
   display: grid;
   grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
   align-items: center;
-  gap: 1.25rem;
+  gap: .5rem 1.25rem;
   margin-block: .5rem 1.5rem;
   padding: clamp(1rem, 3vw, 1.75rem);
   border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--color-teal-dark) 0%, var(--color-teal) 60%, var(--color-teal-light) 100%);
+  background: linear-gradient(135deg, var(--color-teal-dark), var(--color-teal));
   color: var(--color-white);
   overflow-wrap: anywhere;
 }
 
-.similar-hero h1 { color: var(--color-white); font-size: clamp(1.4rem, 3.5vw, 2rem); margin-block: .2rem .5rem; }
-.similar-hero p { opacity: .92; }
-
-.similar-eyebrow {
-  font-size: .8rem;
-  font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
+.similar-hero h1 { color: var(--color-white); font-size: clamp(1.25rem, 3.5vw, 2rem); align-self: end; }
+.similar-hero p { align-self: start; }
 
 .similar-reference {
+  grid-row: 1 / 3;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -112,7 +107,7 @@
   font-size: 3rem;
 }
 
-.similar-reference img { width: 100%; height: 100%; object-fit: cover; }
+.similar-reference img { width: 100%; height: 100%; object-fit: contain; }
 
 .similar-toolbar {
   display: flex;
@@ -124,8 +119,6 @@
 }
 
 .similar-toolbar .results-count { margin: 0; }
-.similar-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
-.similar-filters .btn { min-height: 40px; }
 
 .similar-list {
   display: grid;
@@ -186,19 +179,6 @@
 .similar-body h2 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
 .similar-body .pet-zona { margin-bottom: .1rem; }
 
-.similar-best-label {
-  width: fit-content;
-  margin-bottom: .3rem;
-  padding: .1rem .65rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-teal);
-  color: var(--color-white);
-  font-size: .75rem;
-  font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
 .similarity { margin-top: .6rem; }
 .similarity p { font-size: .9rem; color: var(--color-text-soft); }
 .similarity strong { color: var(--color-teal-dark); }
@@ -212,9 +192,7 @@
   background: var(--color-mint);
 }
 
-.similarity-bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-sky); }
-.similarity-high .similarity-bar span { background: var(--color-teal); }
-.similarity-medium .similarity-bar span { background: var(--color-teal-light); }
+.similarity-bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-teal); }
 
 .similar-item .skeleton-lines { gap: .6rem; }
 
@@ -222,7 +200,10 @@
 .similar-empty p:first-child { color: var(--color-teal-dark); font-weight: 600; }
 
 @media (max-width: 560px) {
-  .similar-hero { grid-template-columns: 5rem minmax(0, 1fr); align-items: start; }
+  .similar-hero { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .75rem; }
+  .similar-reference { grid-row: 1; }
+  .similar-hero h1 { align-self: center; }
+  .similar-hero p { grid-column: 1 / -1; font-size: .9rem; }
   .similar-item { grid-template-columns: minmax(0, 1fr); }
   .similar-rank { position: absolute; z-index: 1; top: 1.3rem; right: 1.3rem; }
   .similar-item .similar-photo .badge { top: .5rem; left: .5rem; }
@@ -232,3 +213,4 @@
   .similar-link, .similar-item { transition: none; }
   .similar-link:hover, .similar-item:hover { transform: none; }
 }
+

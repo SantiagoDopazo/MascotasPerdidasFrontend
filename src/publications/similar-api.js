@@ -11,6 +11,10 @@ export function similarPageLink(id) {
   return "/similares.html?" + new URLSearchParams({ id });
 }
 
+export function canCompare(photos) {
+  return photos?.some(photo => photo.url?.startsWith("/api/public/photos/"));
+}
+
 // La IA compara con la similitud del coseno normalizada entre 0 y 1.
 // Si el backend envía la distancia de pgvector (0 a 2), se convierte.
 function similarityOf(item) {
@@ -29,15 +33,10 @@ export function rankSimilar(items, referenceId) {
 
 export async function loadSimilar(url, signal) {
   const response = await fetch(url, { signal, headers: { Accept: "application/json" } });
-  if (response.status === 404 || response.status === 501) {
-    throw new Error("La búsqueda por parecido todavía no está disponible. Probá de nuevo más tarde.");
-  }
+  if (response.status === 404) throw new Error("Esta publicación ya no está disponible.");
+  if (response.status === 422) return { undetected: true };
+  if (response.status === 503) throw new Error("El servicio de comparación de fotos no está disponible. Probá de nuevo en unos minutos.");
   if (!response.ok) throw new Error("No pudimos buscar mascotas parecidas. Volvé a intentar en unos minutos.");
-  return response.json();
+  return { items: await response.json(), processing: response.status === 202 };
 }
 
-export function similarityLevel(value) {
-  if (value >= 0.9) return { label: "Muy parecida", tone: "high" };
-  if (value >= 0.75) return { label: "Parecida", tone: "medium" };
-  return { label: "Poco parecida", tone: "low" };
-}

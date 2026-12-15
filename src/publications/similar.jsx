@@ -1,10 +1,10 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../shared/ui.js";
 import { PetPhoto, PhotoLoader, Situation } from "./PetMedia.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
 import { detailUrl } from "./public-api.js";
-import { loadSimilar, rankSimilar, similarUrl, similarityLevel } from "./similar-api.js";
+import { canCompare, loadSimilar, rankSimilar, similarUrl } from "./similar-api.js";
 import { dateFormat, speciesNames } from "./presentation.js";
 
 const percent = new Intl.NumberFormat("es-AR", { style: "percent", maximumFractionDigits: 0 });
@@ -15,10 +15,9 @@ function detailLink(id) {
 
 function Similarity({ value }) {
   if (value === null) return null;
-  const { label, tone } = similarityLevel(value);
-  return <div className={"similarity similarity-" + tone}>
-    <p><strong>{label}</strong> · {percent.format(value)} de parecido</p>
-    <span className="similarity-bar" aria-hidden="true"><span style={{ width: percent.format(value) }} /></span>
+  return <div className="similarity">
+    <p>Parecido visual <strong>{percent.format(value)}</strong></p>
+    <span className="similarity-bar" aria-hidden="true"><span style={{ width: (value * 100) + "%" }} /></span>
   </div>;
 }
 
@@ -31,7 +30,6 @@ function SimilarItem({ item }) {
       <Situation type={item.type} />
     </div>
     <div className="similar-body">
-      {best && <p className="similar-best-label">Mejor coincidencia</p>}
       <h2><a href={detailLink(item.id)}>{item.title}</a></h2>
       <p className="pet-zona">{[speciesNames[item.species], item.zone].filter(Boolean).join(" · ")}</p>
       {item.date && <p className="pet-fecha">{item.type === "LOST" ? "Se perdió el " : "Se encontró el "}
@@ -41,35 +39,45 @@ function SimilarItem({ item }) {
   </li>;
 }
 
-const filters = [
-  { value: "ALL", label: "Todos" },
-  { value: "FOUND", label: "Encontrados" },
-  { value: "LOST", label: "Perdidos" },
-];
+function SimilarResults({ publication, initial }) {
+  const [result, setResult] = useState(initial);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!result.processing || error) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const data = await loadSimilar(similarUrl(publication.id), controller.signal);
+        if (!controller.signal.aborted) setResult(data);
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(failure instanceof TypeError ? "No pudimos actualizar los resultados." : failure.message);
+      }
+    }, 3000);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [publication.id, result, error]);
 
-function SimilarResults({ items }) {
-  const [filter, setFilter] = useState("ALL");
-  if (!items.length) return <div className="empty-message similar-empty">
-    <p>Todavía no encontramos mascotas parecidas.</p>
-    <p>Cuando se publiquen avisos con fotos parecidas, van a aparecer acá.</p>
+  if (error) return <div className="empty-message" role="alert">
+    <p>{error}</p>
+    <button className="btn btn-outline" onClick={() => setError("")}>Reintentar</button>
+  </div>;
+  if (result.undetected) return <div className="empty-message similar-empty" role="status">
+    <p>No pudimos reconocer un {speciesNames[publication.species].toLowerCase()} en las fotos del aviso.</p>
+    <p>Si el aviso es tuyo, agregá una foto con buena luz donde se vea la mascota completa.</p>
+  </div>;
+  const items = rankSimilar(result.items, publication.id);
+  if (!items.length && !result.processing) return <div className="empty-message similar-empty" role="status">
+    <p>Todavía no hay otros avisos con fotos para comparar.</p>
     <a className="btn btn-outline" href="/publicaciones.html#publicaciones">Ver todas las publicaciones</a>
   </div>;
-  const visible = filter === "ALL" ? items : items.filter(item => item.type === filter);
   return <>
     <div className="similar-toolbar">
       <p className="results-count" role="status">
-        {items.length === 1 ? "1 aviso parecido" : items.length + " avisos parecidos"}, del más parecido al menos parecido
+        {result.processing ? "Estamos analizando fotos. Los resultados se actualizan solos."
+          : items.length === 1 ? "1 aviso para comparar" : items.length + " avisos ordenados por parecido"}
       </p>
-      <div className="similar-filters" role="group" aria-label="Filtrar por situación">
-        {filters.map(option => <button key={option.value} type="button" aria-pressed={filter === option.value}
-          className={"btn btn-sm" + (filter === option.value ? "" : " btn-outline")}
-          onClick={() => setFilter(option.value)}>
-          {option.label} ({option.value === "ALL" ? items.length : items.filter(item => item.type === option.value).length})
-        </button>)}
-      </div>
     </div>
-    {visible.length ? <ol className="similar-list">{visible.map(item => <SimilarItem key={item.id} item={item} />)}</ol>
-      : <p className="empty-message">No hay avisos {filter === "LOST" ? "de pérdida" : "de hallazgo"} entre los parecidos.</p>}
+    {items.length ? <ol className="similar-list">{items.map(item => <SimilarItem key={item.id} item={item} />)}</ol>
+      : <SimilarSkeleton />}
   </>;
 }
 
@@ -97,16 +105,13 @@ function SimilarPage({ publication }) {
       <div className="similar-reference">
         <PetPhoto url={cover?.url} title={publication.title} species={publication.species} priority />
       </div>
-      <div>
-        <p className="similar-eyebrow">Búsqueda por parecido</p>
-        <h1>Mascotas similares a «{publication.title}»</h1>
-        <p>Comparamos las fotos de este aviso con las de otros avisos activos y te mostramos primero las más parecidas.
-          Revisá cada aviso para confirmar si es la misma mascota.</p>
-      </div>
+      <h1>Mascotas similares a «{publication.title}»</h1>
+      <p>Comparamos fotos de {publication.species === "DOG" ? "perros" : "gatos"} {publication.type === "LOST" ? "encontrados" : "perdidos"}.
+        Revisá cada aviso para saber si es la misma mascota.</p>
     </header>
-    {cover ? <PublicationRequest url={similarUrl(publication.id)} load={loadSimilar} fallback={<SimilarSkeleton />}>
-      {items => <SimilarResults items={rankSimilar(items, publication.id)} />}
-    </PublicationRequest> : <p className="empty-message">Este aviso no tiene fotos, así que no podemos buscar mascotas parecidas.</p>}
+    {canCompare(publication.photos) ? <PublicationRequest url={similarUrl(publication.id)} load={loadSimilar} fallback={<SimilarSkeleton />}>
+      {result => <SimilarResults initial={result} publication={publication} />}
+    </PublicationRequest> : <p className="empty-message">Este aviso no tiene fotos subidas a la aplicación para comparar.</p>}
   </>;
 }
 
@@ -116,3 +121,4 @@ createRoot(document.getElementById("similar-page")).render(/^[1-9]\d*$/.test(id 
       {publication => <SimilarPage publication={publication} />}
     </PublicationRequest>
   : <p role="alert">El enlace de la publicación es inválido.</p>);
+

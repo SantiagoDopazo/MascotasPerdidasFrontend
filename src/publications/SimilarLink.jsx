@@ -23,8 +23,9 @@ export function SimilarCallout({ publication }) {
   return <div className="similar-callout">
     <div className="similar-callout-text">
       <p className="similar-callout-title">{lost ? "¿Alguien la encontró?" : "¿Es la mascota de alguien?"}</p>
-      <p className="similar-callout-hint">Comparamos sus fotos con las de otros avisos y te mostramos primero las más parecidas.</p>
+      <p className="similar-callout-hint">Buscá por foto entre los avisos de mascotas {lost ? "encontradas" : "perdidas"} de la misma especie.</p>
     </div>
     <SimilarLink id={publication.id} />
   </div>;
 }
+
