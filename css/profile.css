@@ -53,12 +53,29 @@
 }
 
 .pets-grid-sm {
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   margin-top: 0;
 }
 
 .pets-grid-sm .pet-photo {
   height: 150px;
+}
+
+.pets-grid-sm .pet-card, .pets-grid-sm .pet-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.pets-grid-sm .pet-info { flex: 1; padding-inline: 1rem; }
+.pets-grid-sm .pet-byline + .pet-fecha { margin-top: auto; padding-top: .75rem; }
+.publication-action {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 44px;
+  margin-top: .6rem;
+  padding-inline: .5rem;
+  text-align: center;
 }
 
 .profile-heading { padding-block: 1.25rem; }
@@ -102,3 +119,4 @@
   width: 100%; min-width: 0; padding: .5rem; font: inherit; border: 1px solid #799390; border-radius: .4rem;
 }
 .edit-publication textarea { min-height: 5rem; resize: vertical; }
+
