@@ -8,7 +8,9 @@ export const contactUrl = id => root + "/publications/" + id + "/messages";
 export const threadLink = id => "mensajes.html?id=" + id;
 
 export function readPage(url, page, signal) {
-  return authenticated(url + "?page=" + page, { signal }, { 404: "Esta conversación no está disponible." });
+  return authenticated(url + "?page=" + page, { signal }, {
+    404: url === inboxUrl ? "No pudimos cargar tus mensajes." : "Esta conversación no está disponible."
+  });
 }
 
 export function sendMessage(url, body) {
@@ -20,3 +22,4 @@ export function sendMessage(url, body) {
     409: "Ya no podés iniciar una conversación en este aviso."
   });
 }
+

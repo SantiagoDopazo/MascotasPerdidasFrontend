@@ -16,7 +16,11 @@ function PublicationLink({ item }) {
 }
 
 function Inbox({ items }) {
-  if (!items.length) return <p className="inbox-empty">Todavía no tenés conversaciones. Podés contactar al autor desde una publicación. <a href="publicaciones.html">Ver publicaciones</a></p>;
+  if (!items.length) return <div className="chat-empty">
+    <p role="status">Todavía no tenés mensajes.</p>
+    <p>Podés escribirle al autor desde su publicación.</p>
+    <a href="publicaciones.html">Ver publicaciones</a>
+  </div>;
   return <ul className="chat-list">{items.map(item => <li key={item.id}>
     <a className="chat-thread-link" href={threadLink(item.id)}>
       <div className="chat-row"><strong>{item.otherParticipant.username}</strong><Time date={item.lastMessage.sentAt} /></div>
