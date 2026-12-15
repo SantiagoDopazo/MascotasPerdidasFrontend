@@ -15,19 +15,21 @@ function ConfirmClose({ item, onCancel, onConfirm }) {
     return () => element.close();
   }, []);
 
-  return <dialog ref={dialog} className="dialog profile-confirm" aria-labelledby="close-title"
+  return <dialog ref={dialog} className="dialog profile-confirm close-publication" aria-labelledby="close-title"
     aria-describedby="close-description" onClose={onCancel}>
     <h2 id="close-title">¿Cerrar el aviso «{item.title}»?</h2>
     <p id="close-description">{item.moderationStatus === "WITHDRAWN"
       ? "El aviso ya fue retirado del listado. Al cerrar la búsqueda, quedará como cerrado en tu perfil."
       : "Dejará de aparecer en las búsquedas. Vas a poder seguir viéndolo en tu perfil."}</p>
-    <label className="outcome-field">¿Cómo terminó la búsqueda?
-      <select value={outcome} onChange={event => setOutcome(event.target.value)}>
-        <option value="">Elegí un resultado</option>
-        <option value="REUNITED">Volvió a casa</option>
-        <option value="SEARCH_ENDED">Dejé de buscar</option>
-      </select>
-    </label>
+    <fieldset className="choice-group">
+      <legend>¿Cómo terminó la búsqueda?</legend>
+      <div className="publication-choices">
+        <label><input type="radio" name="outcome" value="REUNITED" checked={outcome === "REUNITED"}
+          onChange={event => setOutcome(event.target.value)} />Volvió a casa</label>
+        <label><input type="radio" name="outcome" value="SEARCH_ENDED" checked={outcome === "SEARCH_ENDED"}
+          onChange={event => setOutcome(event.target.value)} />Dejé de buscar</label>
+      </div>
+    </fieldset>
     <div className="dialog-actions">
       <button type="button" className="btn btn-outline" autoFocus onClick={() => dialog.current.close()}>Cancelar</button>
       <button type="button" className="btn" disabled={!outcome} onClick={() => {
