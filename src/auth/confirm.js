@@ -14,13 +14,14 @@ button.addEventListener("click", async () => {
   try {
     await confirmarCorreo(token);
     history.replaceState(null, "", location.pathname);
-    status.textContent = "Tu correo está confirmado. Ya podés iniciar sesión.";
+    status.textContent = "Confirmaste tu correo y se creó tu cuenta. Ya podés iniciar sesión.";
     button.hidden = true;
     login.focus();
   } catch (error) {
     status.textContent = error.message;
-    if (error.status === 400) {
+    if ([400, 409].includes(error.status)) {
       button.hidden = true;
+      document.getElementById("new-registration").hidden = false;
       login.focus();
     } else {
       button.disabled = false;

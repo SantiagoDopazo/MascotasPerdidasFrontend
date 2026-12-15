@@ -53,19 +53,21 @@ function postJson(url, data, errors) {
 export function registrarUsuario(username, email, password) {
   return postJson("/api/auth/register", { username, email, password }, {
     400: "Revisá los datos de registro.", 409: "El email o el nombre de usuario ya está registrado.",
-    503: "No pudimos enviar el correo. Volvé a intentar el registro."
+    429: "Ya se envió un enlace a ese correo. Esperá un minuto antes de pedir otro.",
+    503: "No pudimos enviar el correo. No se creó la cuenta. Volvé a intentar el registro."
   });
 }
 
 export function confirmarCorreo(token) {
   return postJson("/api/auth/confirm", { token }, {
-    400: "El enlace ya se usó, venció o es inválido. Si todavía no confirmaste tu cuenta, pedí otro desde Iniciar sesión."
+    400: "El enlace ya se usó, venció o es inválido. Si todavía no confirmaste tu correo, volvé a registrarte.",
+    409: "El email o el nombre de usuario ya está en uso. Iniciá sesión o volvé a registrarte con otros datos."
   });
 }
 
 export function reenviarConfirmacion(email, password) {
   return postJson("/api/auth/resend-confirmation", { email, password }, {
-    401: "Email o contraseña incorrectos.",
+    401: "Revisá el email y la contraseña. Si ya pasaron 24 horas, volvé a registrarte.",
     429: "Esperá un minuto desde el último envío para pedir otro correo.",
     503: "No pudimos enviar el correo. Volvé a intentar."
   });

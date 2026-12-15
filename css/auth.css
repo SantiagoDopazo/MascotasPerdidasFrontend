@@ -29,6 +29,10 @@
   font-size: clamp(1.65rem, 4vw, 2rem);
 }
 
+#auth-status { overflow-wrap: anywhere; }
+#registration-pending { display: grid; gap: 1rem; margin-top: .75rem; }
+#registration-pending a { text-align: center; font-weight: 600; }
+
 .auth-form input {
   scroll-margin-block: 8rem 2rem;
 }

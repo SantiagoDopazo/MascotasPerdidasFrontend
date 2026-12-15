@@ -11,6 +11,47 @@ const reenviar = document.getElementById("resend-confirmation");
 const enlaceAlternativo = document.querySelector(".auth-switch a");
 enlaceAlternativo.search = location.search;
 
+function mostrarRegistroPendiente(email, password) {
+  form.reset();
+  form.hidden = true;
+  document.querySelector(".auth-card h1").textContent = "Revisá tu correo";
+  document.getElementById("registration-pending").hidden = false;
+  document.getElementById("change-registration").search = location.search;
+  const boton = document.getElementById("resend-registration");
+  estado.textContent = `Te enviamos un enlace a ${email}. Tu cuenta se creará cuando confirmes el correo.`;
+  estado.focus();
+
+  function esperarReenvio() {
+    const disponible = Date.now() + 60000;
+    boton.disabled = true;
+    function actualizar() {
+      const segundos = Math.ceil((disponible - Date.now()) / 1000);
+      if (segundos > 0) {
+        boton.textContent = `Reenviar en ${segundos} s`;
+        setTimeout(actualizar, 1000);
+      } else {
+        boton.textContent = "Reenviar correo";
+        boton.disabled = false;
+      }
+    }
+    actualizar();
+  }
+
+  esperarReenvio();
+  boton.onclick = async () => {
+    boton.disabled = true;
+    estado.textContent = "Enviando…";
+    try {
+      await reenviarConfirmacion(email, password);
+      estado.textContent = `Reenviamos el correo a ${email}. Usá el último enlace para crear tu cuenta.`;
+      esperarReenvio();
+    } catch (error) {
+      estado.textContent = error.message;
+      boton.disabled = false;
+    }
+  };
+}
+
 function paginaDeVuelta() {
   const volver = new URLSearchParams(location.search).get("volver") || "";
   return /^[\w-]+\.html(\?[\w=&%.+*-]*)?$/.test(volver) ? volver : "index.html";
@@ -75,16 +116,13 @@ form.addEventListener("submit", async event => {
   botonEnviar.disabled = true;
   const esReenvio = reenviar && event.submitter === reenviar;
   if (reenviar) reenviar.disabled = true;
-  if (!esReenvio) botonEnviar.textContent = esRegistro ? "Creando cuenta…" : "Ingresando…";
+  if (!esReenvio) botonEnviar.textContent = esRegistro ? "Enviando…" : "Ingresando…";
   const email = campos.email.value.trim().toLowerCase();
   const password = campos.password.value;
   try {
     if (esRegistro) {
       await registrarUsuario(campos.username.value.trim(), email, password);
-      form.reset();
-      form.hidden = true;
-      estado.textContent = `Te enviamos un enlace a ${email}. Abrilo para confirmar tu cuenta. Si no lo encontrás, revisá la carpeta de spam.`;
-      estado.focus();
+      mostrarRegistroPendiente(email, password);
     } else if (esReenvio) {
       await reenviarConfirmacion(email, password);
       estado.textContent = "Revisá tu correo y usá el último enlace que recibiste.";
