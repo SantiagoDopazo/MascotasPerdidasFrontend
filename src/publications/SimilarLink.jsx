@@ -11,21 +11,9 @@ function SimilarIcon() {
 
 // Botón destacado para abrir la búsqueda por parecido de un aviso.
 export function SimilarLink({ id, title }) {
-  return <a className="similar-link" href={similarPageLink(id)}
-    aria-label={title ? "Ver mascotas similares a «" + title + "»" : undefined}>
+  return <a className="similar-link publication-action" href={similarPageLink(id)}
+    aria-label={"Ver similares a «" + title + "»"}>
     <SimilarIcon /><span>Ver similares</span>
   </a>;
-}
-
-// Llamado a la acción para el detalle del aviso.
-export function SimilarCallout({ publication }) {
-  const lost = publication.type === "LOST";
-  return <div className="similar-callout">
-    <div className="similar-callout-text">
-      <p className="similar-callout-title">{lost ? "¿Alguien la encontró?" : "¿Es la mascota de alguien?"}</p>
-      <p className="similar-callout-hint">Buscá por foto entre los avisos de mascotas {lost ? "encontradas" : "perdidas"} de la misma especie.</p>
-    </div>
-    <SimilarLink id={publication.id} />
-  </div>;
 }
 

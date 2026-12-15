@@ -9,8 +9,7 @@
   align-items: center;
   justify-content: center;
   gap: .5rem;
-  min-height: 44px;
-  padding: .6rem 1.3rem;
+  padding-block: .6rem;
   border: 2px solid var(--color-teal-dark);
   border-radius: var(--radius-pill);
   background-color: var(--color-teal-dark);
@@ -34,47 +33,14 @@
 .similar-link:active { transform: translateY(1px); box-shadow: none; }
 
 /* La lupa se destaca en menta, el color suave de la paleta. */
-.similar-icon { color: var(--color-mint); }
+.similar-icon { color: var(--color-mint); flex-shrink: 0; }
 
 .similar-link:focus-visible {
   outline: 3px solid var(--color-teal-dark);
   outline-offset: 3px;
 }
 
-.similar-icon { flex-shrink: 0; }
-
-/* En las tarjetas el botón ocupa el ancho y queda por encima del enlace que cubre la tarjeta. */
-.pet-card .similar-link {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  margin-top: 1rem;
-}
-
 .pet-card .similar-link::after { content: none; }
-
-/* Todas las tarjetas de una fila muestran el botón a la misma altura. */
-.pet-card:has(.similar-link) { display: flex; flex-direction: column; }
-.pet-card:has(.similar-link) .pet-info { display: flex; flex-direction: column; flex: 1; }
-.pet-card .pet-info > .similar-link { margin-top: auto; }
-.pets-grid-sm .pet-info > .similar-link { margin-top: .75rem; padding-inline: .4rem; }
-.pet-card .pet-byline:has(+ .similar-link) { margin-bottom: 1rem; }
-
-/* Llamado a la acción en el detalle del aviso. */
-.similar-callout {
-  display: grid;
-  gap: .8rem;
-  margin-top: 1rem;
-  padding: 1rem 1.1rem;
-  border-radius: var(--radius);
-  background-color: var(--color-mint);
-  border: 1px solid var(--color-sage);
-}
-
-.similar-callout-text { display: grid; gap: .2rem; }
-.similar-callout-title { color: var(--color-teal-dark); font-size: 1.05rem; font-weight: 700; }
-.similar-callout-hint { color: var(--color-text-soft); font-size: .9rem; line-height: 1.45; }
-.detail-heading .similar-callout .similar-link { display: inline-flex; justify-self: start; padding-block: .6rem; }
 
 /* Página de resultados */
 #similar-page { max-width: 60rem; padding: 1rem clamp(.9rem, 3vw, 1.5rem) 3rem; }

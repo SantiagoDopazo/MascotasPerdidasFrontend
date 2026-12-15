@@ -62,7 +62,7 @@ muestra un aviso y permite reintentar en la misma dirección.
 - Abrir el detalle de una mascota, recorrer sus fotos y compartir el enlace por WhatsApp o copiarlo.
 - Registrarse e iniciar sesión para publicar con fotos y elegir el lugar del hecho en el mapa.
 - Consultar los avisos propios y cerrarlos desde el perfil. Los avisos cerrados dejan de aparecer en el listado público.
-- Cada aviso activo con fotos subidas a la app tiene el botón **Ver similares** en su tarjeta y en el detalle.
+- El botón **Ver similares** aparece solo en **Mi perfil → Mis publicaciones**, en avisos activos, visibles y con fotos subidas a la app.
   Abre `similares.html?id={id}`, que lista los avisos con fotos más parecidas, de la más parecida a la menos parecida.
 
 ### Búsqueda por parecido: contrato con el backend

@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { closePublication, obtenerMisPublicaciones } from "../publications/user-api.js";
 import EditPublication from "./EditPublication.jsx";
 import PublicationCard from "../publications/PublicationCard.jsx";
+import { SimilarLink } from "../publications/SimilarLink.jsx";
+import { canCompare } from "../publications/similar-api.js";
 
 function ConfirmClose({ item, onCancel, onConfirm }) {
   const dialog = useRef(null);
@@ -104,9 +106,11 @@ export default function MyPublications() {
     <div className="pets-grid pets-grid-sm">
       {items.map(item => <PublicationCard key={item.id} publication={item}>
         {item.closureOutcome && <p>{item.closureOutcome === "REUNITED" ? "Volvió a casa" : "Dejé de buscar"}</p>}
-        {item.status === "ACTIVE" && item.moderationStatus !== "WITHDRAWN" &&
+        {item.status === "ACTIVE" && item.moderationStatus !== "WITHDRAWN" && <>
+          {canCompare(item.photos) && <SimilarLink id={item.id} title={item.title} />}
           <button type="button" className="btn btn-outline publication-action" aria-haspopup="dialog"
-            onClick={() => setEditing(item)}>Editar aviso</button>}
+            onClick={() => setEditing(item)}>Editar aviso</button>
+        </>}
         {item.status === "ACTIVE" && <button type="button" className="btn btn-outline publication-action"
           aria-haspopup="dialog" aria-disabled={closingId !== null} onClick={event => {
             if (closingId !== null) return;
