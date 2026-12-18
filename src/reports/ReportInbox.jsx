@@ -46,17 +46,17 @@ export default function ReportInbox() {
       filter({ term: term.trim() });
     }}>
       <label className="form-group">Buscar por aviso, motivo o denunciante
-        <input type="search" value={term} placeholder="Título, número de aviso, motivo o email"
+        <input type="search" value={term} placeholder="Título, número o email"
           onChange={event => setTerm(event.target.value)} />
       </label>
       <button className="btn" type="submit">Buscar</button>
-      <label className="report-order"><span id="filter-reason-label">Motivo</span>
+      <label className="form-group"><span id="filter-reason-label">Motivo</span>
         <select aria-labelledby="filter-reason-label" value={query.category} onChange={event => filter({ category: event.target.value })}>
           <option value="">Todos los motivos</option>
           <ReasonOptions />
         </select>
       </label>
-      <label className="report-order">Ordenar por
+      <label className="form-group">Ordenar por
         <select value={query.byCount ? "count" : "recent"} onChange={event => filter({ byCount: event.target.value === "count" })}>
           <option value="recent">Último reporte</option><option value="count">Más reportes</option>
         </select>
@@ -75,3 +75,4 @@ export default function ReportInbox() {
       </>}
   </>;
 }
+

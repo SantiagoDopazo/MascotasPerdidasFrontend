@@ -37,10 +37,6 @@
   scroll-margin-block: 8rem 2rem;
 }
 
-.auth-form .form-group input {
-  font-size: 1rem;
-}
-
 .auth-form .form-error:empty {
   display: none;
 }
@@ -53,41 +49,6 @@
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.form-group label {
-  font-weight: 600;
-  font-size: 0.92rem;
-}
-
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 0.75rem 1.1rem;
-  border: 2px solid var(--color-sage);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-white);
-  font-family: inherit;
-  font-size: 0.95rem;
-  color: var(--color-teal-dark);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--color-teal);
-  box-shadow: 0 0 0 4px rgba(2, 117, 120, 0.12);
-}
-
-.form-group input.input-error,
-.auth-form input[aria-invalid="true"] {
-  border-color: var(--color-danger);
 }
 
 .form-error {

@@ -28,13 +28,14 @@
   width: 100%;
   min-height: 44px;
   padding: .55rem .8rem;
-  border: 1px solid var(--color-text-soft);
-  border-radius: .55rem;
+  border: 2px solid var(--color-sage);
+  border-radius: var(--radius-pill);
   background: var(--color-white);
-  font: inherit;
-  font-weight: 400;
+  font: 400 1rem var(--font-main);
   color: var(--color-teal-dark);
 }
+.filters :is(input, select):focus { outline: 2px solid var(--color-teal); outline-offset: 1px; }
+.filters select { padding-inline: .65rem .3rem; }
 .filters input::placeholder { color: var(--color-text-soft); }
 .zone-search .btn { min-height: 44px; }
 .filters details { margin-top: .5rem; }
@@ -213,3 +214,4 @@
 .pet-byline { color: var(--color-text-soft); font-size: .82rem; }
 
 .pet-moderation { color: var(--color-teal-dark); font-size: .9rem; font-weight: 600; }
+
