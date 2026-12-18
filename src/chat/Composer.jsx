@@ -29,7 +29,7 @@ export default function Composer({ url, label, onSent, autoFocus = false }) {
       setPending(false);
     }
   }
-  return <form className="chat-compose" onSubmit={submit}>
+  return <form className="chat-compose form-group" onSubmit={submit}>
     <label htmlFor={fieldId}>{label}</label>
     <textarea id={fieldId} rows="3" value={body} autoFocus={autoFocus}
       aria-describedby={lengthId} aria-invalid={excess > 0}

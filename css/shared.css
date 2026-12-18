@@ -181,49 +181,62 @@
   margin-bottom: 1.25rem;
 }
 
-/* Formularios (complementa a .form-group de la sección 9) */
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+/* Campos compartidos por alta, edición, acceso y administración. */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-width: 0;
 }
 
-.form-label {
+.form-group label, label.form-group, .form-label {
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: .92rem;
 }
 
-.label-opcional {
+.label-opcional, label.form-group small {
   color: var(--color-text-soft);
   font-weight: 400;
 }
 
-.form-group textarea {
+.form-group :where(input, select, textarea, .publication-date) {
+  min-width: 0;
   width: 100%;
-  padding: 0.75rem 1.1rem;
+  padding: .75rem 1.1rem;
   border: 2px solid var(--color-sage);
-  border-radius: var(--radius);
-  font-family: inherit;
-  font-size: 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  font: 400 1rem var(--font-main);
   color: var(--color-teal-dark);
-  resize: vertical;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color .2s, box-shadow .2s;
 }
 
-.form-group textarea:focus {
+.form-group textarea {
+  border-radius: var(--radius);
+  resize: vertical;
+}
+
+.form-group :where(input, select, textarea, .publication-date):focus {
   outline: none;
   border-color: var(--color-teal);
-  box-shadow: 0 0 0 4px rgba(2, 117, 120, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 117, 120, .12);
 }
 
-.form-group textarea.input-error {
+.form-group :where(input, select, textarea, .publication-date)[aria-invalid="true"],
+.form-group .input-error {
   border-color: var(--color-danger);
 }
 
-.form-group input:disabled {
+.form-group :where(input, select, textarea, .publication-date):disabled {
   background-color: var(--color-bg);
   color: var(--color-text-soft);
   cursor: not-allowed;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .form-hint {

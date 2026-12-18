@@ -6,9 +6,8 @@
 .report-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
 .admin-sections { display: grid; gap: .75rem; }
 .report-filters { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .85rem 1rem; align-items: end; margin: 1.25rem 0; }
-.report-filters .form-group { margin: 0; }
-.report-order, .report-repeated { display: flex; align-items: center; gap: .55rem; }
-.report-order select { padding: .5rem; border: 1px solid var(--color-sage); border-radius: .5rem; font: inherit; color: inherit; background: white; }
+.report-repeated { display: flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; }
+.report-repeated input { accent-color: var(--color-teal); width: 1.1rem; height: 1.1rem; }
 .report-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin: .25rem 0 1rem; }
 .report-count { flex: none; color: var(--color-teal-dark); background: var(--color-mint); border-radius: 1rem; padding: .15rem .65rem; font-weight: 600; }
 .report-preview { display: flex; gap: 1rem; background: var(--color-mint); margin-top: 1rem; padding: 1rem; border-radius: var(--radius); }
@@ -20,4 +19,4 @@
   .report-preview, .report-heading { flex-wrap: wrap; }
 }
 .report-form small { color: var(--color-text-soft); }
-.report-order select, .report-form select { max-width: 100%; min-width: 0; }
+

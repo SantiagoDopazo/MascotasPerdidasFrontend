@@ -3,6 +3,7 @@ import { lazy, Suspense, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import RadiusFilter from "./RadiusFilter.jsx";
 import DateFilter from "./DateFilter.jsx";
+import { prepareCalendar } from "./DateDialog.jsx";
 import PublicationCard from "./PublicationCard.jsx";
 import PublicationRequest from "./PublicationRequest.jsx";
 import ZonePicker from "./ZonePicker.jsx";
@@ -90,7 +91,7 @@ export default function PublicationFeed({ search }) {
         <button className="btn" type="submit">Buscar</button>
       </div>
       <RadiusFilter filters={filters} onApply={applyFilters} />
-      <details>
+      <details onToggle={event => { if (event.currentTarget.open) prepareCalendar(); }}>
         <summary>Más filtros{summary.length > 0 && <span className="filter-summary"> · {summary.join(" · ")}</span>}</summary>
         <div className="filter-options">
           <label>Tipo de animal<select name="species" value={filters.species} onChange={event => applyFilters({ species: event.target.value })}>

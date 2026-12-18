@@ -114,13 +114,64 @@
   .perfil-card-actions .btn { width: auto; flex: 1 1 auto; padding-inline: .7rem; }
 }
 
-
-.edit-publication { max-height: 90dvh; overflow: auto; }
-.edit-publication fieldset { display: grid; gap: .75rem; min-width: 0; padding: 0; border: 0; }
-.edit-publication label { display: grid; gap: .3rem; }
-.edit-publication label:has(input[type="checkbox"]) { display: block; }
-.edit-publication input:not([type="checkbox"]), .edit-publication textarea {
-  width: 100%; min-width: 0; padding: .5rem; font: inherit; border: 1px solid #799390; border-radius: .4rem;
+.edit-publication {
+  max-width: 42rem;
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 4vw, 1.75rem);
+  overscroll-behavior: contain;
 }
-.edit-publication textarea { min-height: 5rem; resize: vertical; }
+.edit-publication h2 { margin-bottom: 1rem; }
+.edit-publication .form-row { align-items: end; }
+.edit-publication .choice-group legend { font-size: .92rem; font-weight: 600; }
+.edit-publication .publication-choices label { font-size: .9rem; }
+.edit-publication .photo-uploader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: .65rem;
+  padding: .75rem;
+}
+.edit-photo { min-width: 0; width: 100%; display: flex; gap: .5rem; align-items: center; justify-content: space-between; }
+.edit-photo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.edit-photo .btn { flex-shrink: 0; }
+.edit-publication [role="alert"] {
+  color: var(--color-danger);
+  font-size: .9rem;
+  margin-bottom: .75rem;
+}
+.edit-footer {
+  margin-top: 1rem;
+  border-top: 1px solid var(--color-mint);
+  padding-top: 1rem;
+  background: var(--color-white);
+}
+@media (min-height: 36rem) {
+  .edit-publication[open], .edit-publication form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .edit-fields {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: .3rem;
+    margin: -.3rem;
+  }
+}
+@media (max-width: 36rem) {
+  .edit-publication .form-row { grid-template-columns: 1fr; }
+  .edit-publication .publication-choices label { width: 100%; }
+}
+@media (max-width: 420px) {
+  .edit-publication .form-section { gap: .75rem; }
+  .edit-publication .dialog-actions .btn {
+    flex: 1 0 auto;
+    width: auto;
+    min-height: 44px;
+    padding-inline: .55rem;
+    font-size: .875rem;
+  }
+  .edit-publication .btn-sm { width: auto; min-height: 44px; }
+}
 

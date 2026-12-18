@@ -95,7 +95,7 @@ export default function ZonePicker({ id, selectedId = "", initialText = "", mapS
         <strong>{zone.name}</strong><small>{zone.jurisdiction}</small>
       </li>)}
     </ul>
-    {state === "error" && <div role="status">No se pudieron cargar las zonas. <button type="button"
+    {state === "error" && <div role="status">No se pudieron cargar las zonas. <button type="button" className="btn btn-sm btn-outline"
       onClick={() => retry(attempt + 1)}>Reintentar</button></div>}
     {open && state === "loading" && <small role="status">Cargando zonas…</small>}
     {open && state === "ready" && !matches.length && <small role="status">Sin coincidencias. Probá con otro lugar.</small>}
