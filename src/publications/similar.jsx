@@ -97,7 +97,7 @@ function SimilarSkeleton() {
 function SimilarPage({ publication }) {
   const cover = publication.photos?.[0];
   useLayoutEffect(() => {
-    document.title = "Similares a " + publication.title + " | Mascotas Perdidas";
+    document.title = "Similares a " + publication.title + " | Huella Mía";
   }, [publication.title]);
   return <>
     <a className="detail-back" href={detailLink(publication.id)}><span aria-hidden="true">← </span>Volver al aviso</a>

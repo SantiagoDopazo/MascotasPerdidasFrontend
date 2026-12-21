@@ -53,7 +53,7 @@ export async function startPage(loadPage) {
       await checkService();
     } catch {
       title.textContent = "Servicio temporalmente no disponible";
-      message.textContent = "No pudimos conectar con Mascotas Perdidas. Volvé a intentar en un momento.";
+      message.textContent = "No pudimos conectar con Huella Mía. Volvé a intentar en un momento.";
       retry.hidden = false;
       retry.disabled = false;
       return;

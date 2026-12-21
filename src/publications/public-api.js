@@ -20,7 +20,7 @@ export async function readPublicationData(url, signal) {
       error.status = response.status;
       throw error;
     }
-    throw new Error("No se pudo consultar el servidor de Mascotas Perdidas.");
+    throw new Error("No se pudo consultar el servidor de Huella Mía.");
   }
   return response.json();
 }
