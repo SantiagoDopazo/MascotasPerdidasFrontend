@@ -4,7 +4,7 @@ const paw = readFileSync(new URL("../../public/paw.svg", import.meta.url), "utf8
 const footerPaw = '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><use href="#paw"></use></svg>';
 
 function brand(icon) {
-  return `<a href="index.html" class="logo">${icon} Mascotas Perdidas</a>`;
+  return `<a href="index.html" class="logo">${icon} Huella Mía</a>`;
 }
 
 const guestActions = `<div class="nav-actions" data-sesion>
@@ -15,7 +15,7 @@ const guestActions = `<div class="nav-actions" data-sesion>
 const serviceStatus = `<section id="service-status" role="main" aria-labelledby="service-title">
   <div class="container">
     <div aria-live="polite">
-      <h1 id="service-title">Conectando con Mascotas Perdidas…</h1>
+      <h1 id="service-title">Conectando con Huella Mía…</h1>
       <p id="service-message"></p>
     </div>
     <button id="service-retry" type="button" class="btn" hidden>Reintentar</button>
@@ -46,14 +46,14 @@ function header(page) {
 const tagline = "Ayudamos a las mascotas a volver a casa";
 const socialLinks = '<div class="social-links" data-redes hidden></div>';
 const compactFooter = `<div class="footer-compact">
-  <span>Mascotas Perdidas · ${tagline}</span>
+  <span>Huella Mía · ${tagline}</span>
   ${socialLinks}
 </div>`;
 const fullFooter = `<div class="footer-top">
   <div>${brand(footerPaw)}<p class="footer-text">${tagline}.</p></div>
   <div class="footer-social" hidden><span class="footer-social-title">Seguinos</span>${socialLinks}</div>
 </div>
-<div class="footer-bottom">© 2026 Mascotas Perdidas · Hecho con 🐾 para que vuelvan a casa</div>`;
+<div class="footer-bottom">© 2026 Huella Mía · Hecho con 🐾 para que vuelvan a casa</div>`;
 
 export function renderPageLayout(html, page) {
   return html.replace("<!-- site-header -->", () => serviceStatus + header(page))

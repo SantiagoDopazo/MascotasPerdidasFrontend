@@ -1,4 +1,4 @@
-# Mascotas Perdidas
+# Huella Mía
 
 <!-- impeccable:product-schema 1 -->
 
@@ -28,7 +28,7 @@ Se requiere una cuenta para publicar con fotos y ubicación, consultar los aviso
 
 ## Brand Commitments
 
-El nombre de la aplicación es Mascotas Perdidas y su ícono de pestaña es la huella del proyecto. La interfaz usa español rioplatense y voseo.
+El nombre de la aplicación es Huella Mía y su ícono de pestaña es la huella del proyecto. La interfaz usa español rioplatense y voseo.
 
 ## Accessibility & Inclusion
 

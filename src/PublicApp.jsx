@@ -52,7 +52,7 @@ export default function PublicApp() {
   }, []);
 
   useLayoutEffect(() => {
-    document.title = detail ? "Detalle de publicación | Mascotas Perdidas" : "Publicaciones | Mascotas Perdidas";
+    document.title = detail ? "Detalle de publicación | Huella Mía" : "Publicaciones | Huella Mía";
     if (returning) {
       window.scrollTo({ top: saved.current.y, behavior: "instant" });
       return;
